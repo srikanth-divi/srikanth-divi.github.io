@@ -1,0 +1,6 @@
+# E(Li bcc) = -1.904800 eV/atom from D7_licoo2_voltage/01_li_bcc/03_static; same Li reference for every U
+U_eV,E_LiCoO2_eV_fu,E_CoO2_eV_fu,V_volt
+0,-24.881492,-19.556637,3.420055
+2,-23.670206,-18.011320,3.754086
+4,-22.550895,-16.812410,3.833684
+6,-21.536668,-15.719866,3.912002

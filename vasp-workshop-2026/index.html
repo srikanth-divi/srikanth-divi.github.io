@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VASP Workshop 2026: hands-on DFT tutorials — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html" class=on>Home</a><a href="start-here.html">Start here</a><a href="S05.02.html">S05.02</a><a href="S08.02.html">S08.02</a><a href="S15.04.html">S15.04</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>VASP Workshop 2026: hands-on DFT tutorials</h1><p class="sub">From the cluster prompt to a converged, checked number.</p>
+
+<p>Hands-on pages for a three-day beginner workshop on density functional theory with VASP. Each page goes from the question to the
+answer: <b>why</b> we compute it, <b>what we have</b>, <b>what we still need</b>, the four input files with every line explained,
+the commands to run on an HPC cluster, and the plot made from finished runs — with the commands that make it.</p>
+<div class="cards"><a class="card" href="start-here.html"><span class="id">Start here</span><h3>The cluster, the shell and your first VASP job</h3>
+<p>HPC layout, Linux and Slurm essentials, the workshop scripts, and a complete silicon run from inputs to a fitted lattice constant.</p></a>
+<a class="card" href="S05.02.html"><span class="id">S05.02</span><h3>Read an ENCUT scan: when is 1 meV/atom reached?</h3><p>How high must the plane-wave cutoff be? Read a scan of ENCUT for silicon and pick the cutoff that meets a stated tolerance.</p></a><a class="card" href="S08.02.html"><span class="id">S08.02</span><h3>From a0 to the face area A and a first surface energy</h3><p>Cut copper along (111), compute the face area from the lattice constant, and turn two total energies into a surface energy in J/m².</p></a><a class="card" href="S15.04.html"><span class="id">S15.04</span><h3>Average LiCoO2 voltage from total energies</h3><p>Three relaxed cells, three energies, one number: the average voltage of a LiCoO₂ battery cathode from DFT, and why plain PBE gets it low.</p></a><a class="card" href="glossary.html"><span class="id">Reference</span><h3>INCAR glossary</h3>
+<p>Every tag used on this site, with the page that first explains it.</p></a></div>
+<p class="fnote">Pilot: three tutorials of the full list. The 3D viewers load 3Dmol.js from the internet; everything else works offline.</p>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

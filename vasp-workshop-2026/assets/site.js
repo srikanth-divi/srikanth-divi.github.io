@@ -1,0 +1,45 @@
+// Copy buttons on terminal panels, and 3D structure viewers (3Dmol.js from a CDN).
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".term .copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-copy");
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+        function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1200); },
+        function () { b.textContent = "Select the text"; });
+    });
+  });
+  if (typeof $3Dmol === "undefined") return;              // offline: the fallback text stays visible
+  document.querySelectorAll(".mol3d").forEach(function (el) {
+    var xyz = el.querySelector("script.xyz").textContent;
+    var cell = JSON.parse(el.getAttribute("data-cell"));
+    el.querySelector(".fallback").remove();
+    var v = $3Dmol.createViewer(el, { backgroundColor: "white" });
+    var m = v.addModel(xyz, "xyz");
+    var ball = { sphere: { scale: 0.32 }, stick: { radius: 0.12 } };
+    var stick = { stick: { radius: 0.18 } };
+    var cur = ball; v.setStyle({}, cur);
+    var a = cell[0], b = cell[1], c = cell[2], o = [0, 0, 0];
+    function add(p, q) { return [p[0] + q[0], p[1] + q[1], p[2] + q[2]]; }
+    function pt(p) { return { x: p[0], y: p[1], z: p[2] }; }
+    var corners = [o, a, b, c, add(a, b), add(a, c), add(b, c), add(add(a, b), c)];
+    [[0,1],[0,2],[0,3],[1,4],[1,5],[2,4],[2,6],[3,5],[3,6],[4,7],[5,7],[6,7]].forEach(function (e) {
+      v.addLine({ start: pt(corners[e[0]]), end: pt(corners[e[1]]), color: "#555", dashed: false });
+    });
+    var side = el.getAttribute("data-view") === "side";
+    // zoomTo fits the atoms only; when the box is mostly empty (a slab's vacuum), zoom out so the whole box shows
+    var zs = m.selectedAtoms({}).map(function (at) { return at.z; });
+    var cellZ = Math.abs(a[2]) + Math.abs(b[2]) + Math.abs(c[2]);
+    var out = cellZ > 0 ? Math.max(0.5, Math.min(1, 1.3 * (Math.max.apply(null, zs) - Math.min.apply(null, zs)) / cellZ)) : 1;
+    function home() { if (side) { v.rotate(-90, "x"); } v.zoomTo(); if (out < 1) { v.zoom(out); } v.render(); }
+    home();
+    var spinning = false;
+    el.parentNode.querySelectorAll(".molbtns button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var act = btn.getAttribute("data-act");
+        if (act === "reset") { v.setView([0, 0, 0, 0, 0, 0, 0, 1]); home(); }
+        if (act === "spin") { spinning = !spinning; v.spin(spinning ? "y" : false); }
+        if (act === "style") { cur = cur === ball ? stick : ball; v.setStyle({}, cur); v.render(); }
+      });
+    });
+  });
+});
