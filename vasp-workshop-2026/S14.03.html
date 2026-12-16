@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction barriers: nudged elastic band (plain, preliminary) — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Tutorials</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Reaction barriers: nudged elastic band (plain, preliminary)</h1>
+
+<p class="meta">Session S14: Project Discussions: Case Studies - 1 · Day 3 · Basic · about 10 min · inputs in <code>WS_in/tutorials/D3/S14/S14.03/</code></p>
+<p class="lead">Barrier versus reaction energy on two surfaces</p>
+<p>Connect H2 above Cu(111) to two adsorbed H atoms with a chain of five images and read a first, plain-NEB estimate of the dissociation barrier.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> A reaction energy says whether a step is downhill; the barrier says whether it happens at a useful rate. The nudged elastic band
+(NEB) finds the minimum-energy path between two relaxed end states by relaxing a chain of images held apart by springs. The
+climbing-image variant then pushes the highest image onto the saddle point. Only that gives the barrier; a plain NEB gives an estimate.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>Relaxed initial (H<sub>2</sub> held 3.0 Å above Cu(111)) and final (2H adsorbed) states, images 00 and 06.</li>
+<li>A plain NEB of five images, converged to the loose criterion of 0.5 eV/Å. These runs used VASP 6.4.3 with the VTST tools.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>The energy of each image relative to the initial state, and the highest one.</li>
+<li>An honest statement of what this number is and is not.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+from POSCAR
+Cu 0.00000 0.00000 7.50000
+Cu 2.57094 0.00000 7.50000
+Cu 5.14189 0.00000 7.50000
+Cu 1.28547 2.22650 7.50000
+Cu 3.85642 2.22650 7.50000
+Cu 6.42736 2.22650 7.50000
+Cu 2.57094 4.45301 7.50000
+Cu 5.14189 4.45301 7.50000
+Cu 7.71283 4.45301 7.50000
+Cu 1.28547 0.74217 9.59917
+Cu 3.85642 0.74217 9.59917
+Cu 6.42736 0.74217 9.59917
+Cu 2.57094 2.96867 9.59917
+Cu 5.14189 2.96867 9.59917
+Cu 7.71283 2.96867 9.59917
+Cu 3.85642 5.19517 9.59917
+Cu 6.42736 5.19517 9.59917
+Cu 8.99831 5.19517 9.59917
+Cu 7.71346 1.48401 11.69256
+Cu 2.56944 1.48278 11.68782
+Cu 5.14206 1.48443 11.69277
+Cu 8.99863 3.71103 11.69123
+Cu 3.85605 3.71236 11.68966
+Cu 6.42739 3.71154 11.69256
+Cu 10.28492 5.93627 11.68966
+Cu 5.14284 5.93789 11.68574
+Cu 7.71074 5.93682 11.68782
+Cu 3.85884 6.67675 13.75215
+Cu 6.42633 6.67891 13.75550
+Cu 8.99669 6.67343 13.74673
+Cu 1.28662 2.22688 13.75611
+Cu 3.85034 2.22814 13.74673
+Cu 6.42846 2.22714 13.75164
+Cu 10.28360 4.45290 13.75897
+Cu 5.14071 4.45648 13.75215
+Cu 7.71373 4.45381 13.75611
+H 5.97503 1.53162 16.79750
+H 5.59941 2.18221 16.79750
+Cu 3.85642 6.67951 7.50000
+Cu 6.42736 6.67951 7.50000
+Cu 8.99831 6.67951 7.50000
+Cu 5.14189 8.90601 7.50000
+Cu 7.71283 8.90601 7.50000
+Cu 10.28378 8.90601 7.50000
+Cu 6.42736 11.13252 7.50000
+Cu 8.99831 11.13252 7.50000
+Cu 11.56925 11.13252 7.50000
+Cu 5.14189 7.42168 9.59917
+Cu 7.71283 7.42168 9.59917
+Cu 10.28378 7.42168 9.59917
+Cu 6.42736 9.64818 9.59917
+Cu 8.99831 9.64818 9.59917
+Cu 11.56925 9.64818 9.59917
+Cu 7.71283 11.87468 9.59917
+Cu 10.28378 11.87468 9.59917
+Cu 12.85472 11.87468 9.59917
+Cu 11.56987 8.16352 11.69256
+Cu 6.42586 8.16229 11.68782
+Cu 8.99848 8.16394 11.69277
+Cu 12.85505 10.39054 11.69123
+Cu 7.71247 10.39187 11.68966
+Cu 10.28380 10.39105 11.69256
+Cu 14.14133 12.61578 11.68966
+Cu 8.99925 12.61740 11.68574
+Cu 11.56715 12.61633 11.68782
+Cu 7.71525 13.35626 13.75215
+Cu 10.28274 13.35842 13.75550
+Cu 12.85310 13.35294 13.74673
+Cu 5.14304 8.90639 13.75611
+Cu 7.70676 8.90765 13.74673
+Cu 10.28488 8.90665 13.75164
+Cu 14.14002 11.13241 13.75897
+Cu 8.99712 11.13599 13.75215
+Cu 11.57015 11.13332 13.75611
+H 9.83145 8.21113 16.79750
+H 9.45583 8.86172 16.79750
+Cu 7.71283 0.00000 7.50000
+Cu 10.28378 0.00000 7.50000
+Cu 12.85472 0.00000 7.50000
+Cu 8.99831 2.22650 7.50000
+Cu 11.56925 2.22650 7.50000
+Cu 14.14019 2.22650 7.50000
+Cu 10.28378 4.45301 7.50000
+Cu 12.85472 4.45301 7.50000
+Cu 15.42567 4.45301 7.50000
+Cu 8.99831 0.74217 9.59917
+Cu 11.56925 0.74217 9.59917
+Cu 14.14019 0.74217 9.59917
+Cu 10.28378 2.96867 9.59917
+Cu 12.85472 2.96867 9.59917
+Cu 15.42567 2.96867 9.59917
+Cu 11.56925 5.19517 9.59917
+Cu 14.14019 5.19517 9.59917
+Cu 16.71114 5.19517 9.59917
+Cu 15.42629 1.48401 11.69256
+Cu 10.28228 1.48278 11.68782
+Cu 12.85489 1.48443 11.69277
+Cu 16.71147 3.71103 11.69123
+Cu 11.56889 3.71236 11.68966
+Cu 14.14022 3.71154 11.69256
+Cu 17.99775 5.93627 11.68966
+Cu 12.85567 5.93789 11.68574
+Cu 15.42357 5.93682 11.68782
+Cu 11.57167 6.67675 13.75215
+Cu 14.13916 6.67891 13.75550
+Cu 16.70952 6.67343 13.74673
+Cu 8.99945 2.22688 13.75611
+Cu 11.56318 2.22814 13.74673
+Cu 14.14130 2.22714 13.75164
+Cu 17.99643 4.45290 13.75897
+Cu 12.85354 4.45648 13.75215
+Cu 15.42656 4.45381 13.75611
+H 13.68786 1.53162 16.79750
+H 13.31224 2.18221 16.79750
+Cu 11.56925 6.67951 7.50000
+Cu 14.14019 6.67951 7.50000
+Cu 16.71114 6.67951 7.50000
+Cu 12.85472 8.90601 7.50000
+Cu 15.42567 8.90601 7.50000
+Cu 17.99661 8.90601 7.50000
+Cu 14.14019 11.13252 7.50000
+Cu 16.71114 11.13252 7.50000
+Cu 19.28208 11.13252 7.50000
+Cu 12.85472 7.42168 9.59917
+Cu 15.42567 7.42168 9.59917
+Cu 17.99661 7.42168 9.59917
+Cu 14.14019 9.64818 9.59917
+Cu 16.71114 9.64818 9.59917
+Cu 19.28208 9.64818 9.59917
+Cu 15.42567 11.87468 9.59917
+Cu 17.99661 11.87468 9.59917
+Cu 20.56756 11.87468 9.59917
+Cu 19.28271 8.16352 11.69256
+Cu 14.13869 8.16229 11.68782
+Cu 16.71131 8.16394 11.69277
+Cu 20.56788 10.39054 11.69123
+Cu 15.42530 10.39187 11.68966
+Cu 17.99664 10.39105 11.69256
+Cu 21.85417 12.61578 11.68966
+Cu 16.71209 12.61740 11.68574
+Cu 19.27999 12.61633 11.68782
+Cu 15.42809 13.35626 13.75215
+Cu 17.99558 13.35842 13.75550
+Cu 20.56594 13.35294 13.74673
+Cu 12.85587 8.90639 13.75611
+Cu 15.41959 8.90765 13.74673
+Cu 17.99771 8.90665 13.75164
+Cu 21.85285 11.13241 13.75897
+Cu 16.70996 11.13599 13.75215
+Cu 19.28298 11.13332 13.75611
+H 17.54428 8.21113 16.79750
+H 17.16866 8.86172 16.79750
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Image 00: H2 above Cu(111) (initial state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+from POSCAR
+Cu 0.00000 0.00000 7.50000
+Cu 2.57094 0.00000 7.50000
+Cu 5.14189 0.00000 7.50000
+Cu 1.28547 2.22650 7.50000
+Cu 3.85642 2.22650 7.50000
+Cu 6.42736 2.22650 7.50000
+Cu 2.57094 4.45301 7.50000
+Cu 5.14189 4.45301 7.50000
+Cu 7.71283 4.45301 7.50000
+Cu 1.28547 0.74217 9.59917
+Cu 3.85642 0.74217 9.59917
+Cu 6.42736 0.74217 9.59917
+Cu 2.57094 2.96867 9.59917
+Cu 5.14189 2.96867 9.59917
+Cu 7.71283 2.96867 9.59917
+Cu 3.85642 5.19517 9.59917
+Cu 6.42736 5.19517 9.59917
+Cu 8.99831 5.19517 9.59917
+Cu 7.69800 1.49384 11.69662
+Cu 2.58301 1.49166 11.70121
+Cu 5.13912 1.48274 11.68341
+Cu 8.99522 3.70906 11.68641
+Cu 3.85474 3.71282 11.67823
+Cu 6.42818 3.69324 11.69662
+Cu 10.28466 5.93490 11.67823
+Cu 5.12383 5.92692 11.71883
+Cu 7.72520 5.94413 11.70121
+Cu 3.86621 6.68078 13.80604
+Cu 6.43323 6.68290 13.75039
+Cu 9.00104 6.66188 13.80496
+Cu 1.29389 2.23390 13.75032
+Cu 3.84252 2.23769 13.80496
+Cu 6.42337 2.22420 13.89904
+Cu 10.27177 4.44607 13.74098
+Cu 5.14788 4.46086 13.80604
+Cu 7.72345 4.45660 13.75032
+H 6.45710 0.68217 14.72887
+H 5.10480 3.02442 14.72887
+Cu 3.85642 6.67951 7.50000
+Cu 6.42736 6.67951 7.50000
+Cu 8.99831 6.67951 7.50000
+Cu 5.14189 8.90601 7.50000
+Cu 7.71283 8.90601 7.50000
+Cu 10.28378 8.90601 7.50000
+Cu 6.42736 11.13252 7.50000
+Cu 8.99831 11.13252 7.50000
+Cu 11.56925 11.13252 7.50000
+Cu 5.14189 7.42168 9.59917
+Cu 7.71283 7.42168 9.59917
+Cu 10.28378 7.42168 9.59917
+Cu 6.42736 9.64818 9.59917
+Cu 8.99831 9.64818 9.59917
+Cu 11.56925 9.64818 9.59917
+Cu 7.71283 11.87468 9.59917
+Cu 10.28378 11.87468 9.59917
+Cu 12.85472 11.87468 9.59917
+Cu 11.55442 8.17335 11.69662
+Cu 6.43942 8.17116 11.70121
+Cu 8.99554 8.16225 11.68341
+Cu 12.85164 10.38857 11.68641
+Cu 7.71115 10.39233 11.67823
+Cu 10.28459 10.37275 11.69662
+Cu 14.14107 12.61441 11.67823
+Cu 8.98025 12.60643 11.71883
+Cu 11.58162 12.62364 11.70121
+Cu 7.72263 13.36029 13.80604
+Cu 10.28965 13.36241 13.75039
+Cu 12.85746 13.34139 13.80496
+Cu 5.15031 8.91341 13.75032
+Cu 7.69893 8.91720 13.80496
+Cu 10.27979 8.90371 13.89904
+Cu 14.12819 11.12558 13.74098
+Cu 9.00430 11.14037 13.80604
+Cu 11.57986 11.13611 13.75032
+H 10.31352 7.36168 14.72887
+H 8.96122 9.70393 14.72887
+Cu 7.71283 0.00000 7.50000
+Cu 10.28378 0.00000 7.50000
+Cu 12.85472 0.00000 7.50000
+Cu 8.99831 2.22650 7.50000
+Cu 11.56925 2.22650 7.50000
+Cu 14.14019 2.22650 7.50000
+Cu 10.28378 4.45301 7.50000
+Cu 12.85472 4.45301 7.50000
+Cu 15.42567 4.45301 7.50000
+Cu 8.99831 0.74217 9.59917
+Cu 11.56925 0.74217 9.59917
+Cu 14.14019 0.74217 9.59917
+Cu 10.28378 2.96867 9.59917
+Cu 12.85472 2.96867 9.59917
+Cu 15.42567 2.96867 9.59917
+Cu 11.56925 5.19517 9.59917
+Cu 14.14019 5.19517 9.59917
+Cu 16.71114 5.19517 9.59917
+Cu 15.41084 1.49384 11.69662
+Cu 10.29584 1.49166 11.70121
+Cu 12.85195 1.48274 11.68341
+Cu 16.70805 3.70906 11.68641
+Cu 11.56757 3.71282 11.67823
+Cu 14.14101 3.69324 11.69662
+Cu 17.99749 5.93490 11.67823
+Cu 12.83666 5.92692 11.71883
+Cu 15.43804 5.94413 11.70121
+Cu 11.57905 6.68078 13.80604
+Cu 14.14607 6.68290 13.75039
+Cu 16.71388 6.66188 13.80496
+Cu 9.00672 2.23390 13.75032
+Cu 11.55535 2.23769 13.80496
+Cu 14.13620 2.22420 13.89904
+Cu 17.98460 4.44607 13.74098
+Cu 12.86072 4.46086 13.80604
+Cu 15.43628 4.45660 13.75032
+H 14.16993 0.68217 14.72887
+H 12.81763 3.02442 14.72887
+Cu 11.56925 6.67951 7.50000
+Cu 14.14019 6.67951 7.50000
+Cu 16.71114 6.67951 7.50000
+Cu 12.85472 8.90601 7.50000
+Cu 15.42567 8.90601 7.50000
+Cu 17.99661 8.90601 7.50000
+Cu 14.14019 11.13252 7.50000
+Cu 16.71114 11.13252 7.50000
+Cu 19.28208 11.13252 7.50000
+Cu 12.85472 7.42168 9.59917
+Cu 15.42567 7.42168 9.59917
+Cu 17.99661 7.42168 9.59917
+Cu 14.14019 9.64818 9.59917
+Cu 16.71114 9.64818 9.59917
+Cu 19.28208 9.64818 9.59917
+Cu 15.42567 11.87468 9.59917
+Cu 17.99661 11.87468 9.59917
+Cu 20.56756 11.87468 9.59917
+Cu 19.26725 8.17335 11.69662
+Cu 14.15226 8.17116 11.70121
+Cu 16.70837 8.16225 11.68341
+Cu 20.56447 10.38857 11.68641
+Cu 15.42399 10.39233 11.67823
+Cu 17.99743 10.37275 11.69662
+Cu 21.85391 12.61441 11.67823
+Cu 16.69308 12.60643 11.71883
+Cu 19.29445 12.62364 11.70121
+Cu 15.43546 13.36029 13.80604
+Cu 18.00248 13.36241 13.75039
+Cu 20.57029 13.34139 13.80496
+Cu 12.86314 8.91341 13.75032
+Cu 15.41177 8.91720 13.80496
+Cu 17.99262 8.90371 13.89904
+Cu 21.84102 11.12558 13.74098
+Cu 16.71713 11.14037 13.80604
+Cu 19.29270 11.13611 13.75032
+H 18.02635 7.36168 14.72887
+H 16.67405 9.70393 14.72887
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Image 06: two H adsorbed (final state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/D5_neb_h2_dissociation/cu111/03_neb_plain</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D5 CI-NEB H2 dissociation
+# D5 protocol = D4 (PBE, ENCUT 450, PREC Accurate, ISMEAR 1 / 0.10, ISYM 0, dipole correction, 5x5x1) except ISPIN 1 and the VTST build
+# D5 energies are never mixed with D4 (ISPIN 2, VASP 6.5.1) energies: endpoints are re-relaxed here
+PREC = Accurate
+ENCUT = 450
+GGA = PE
+EDIFF = 1E-6
+NELM = 300
+ALGO = Normal
+LREAL = .FALSE.
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+ISYM = 0
+IDIPOL = 3
+LDIPOL = .TRUE.
+# DIPOL: ONE value per path = mean fractional z of all atoms of the path&#x27;s FS start (slab + 2H); deliberate exception, see build.py
+DIPOL = 0.5 0.5 0.5101
+# VTST NEB: IBRION 3 + POTIM 0 hand the ionic steps to the VTST optimiser (IOPT); verified in OUTCAR by &#x27;CHAIN: initializing optimizer&#x27;
+IMAGES = 5
+SPRING = -5
+ICHAIN = 0
+LCLIMB = .FALSE.
+IBRION = 3
+POTIM = 0
+# IOPT 7 = FIRE (robust far from the MEP; plain band to 0.5 eV/A) / IOPT 1 = LBFGS (efficient near convergence; climbing image)
+IOPT = 7
+ISIF = 2
+NSW = 150
+EDIFFG = -0.5
+# cluster CPU: NCORE 4 (band parallelisation inside each 8- or 16-rank group; performance only)
+NCORE = 4
+LWAVE = .FALSE.
+LCHARG = .FALSE.</pre></div><p class="fnote">No POSCAR in the top folder: each image has its own, in 00 … 06.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 5x5x1 for p(3x3): the D4 mesh, unchanged</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>5 5 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+# tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
+# and checks each TITEL; a sha256 that differs only means your library copy is a different release.
+#
+# Cu     TITEL &#x27;PAW_PBE Cu 22Jun2005&#x27;, ENMAX 295.446 eV. Why: standard Cu set (3d10 4s1, 11 e), the set used for the completed Cu a0 reference (ch07/ref_Cu_bulk_eos_for_a0)
+# H      TITEL &#x27;PAW_PBE H 15Jun2001&#x27;, ENMAX 250.0 eV. Why: standard H set
+library: potpaw_PBE.64
+datasets: Cu H
+titel: PAW_PBE Cu 22Jun2005 | PAW_PBE H 15Jun2001
+sha256: b64dae53834dc113c0e23e6a6d919c9f23446fffbe5b6a1a7c48410998f6f67d c7c1440066f80b3689496d8a45f8df6af183c40e59b514734edddfaa6840a3be</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p><div class="file "><div class="fname">deps.env</div><pre># dependencies of D5/cu111/03_neb_plain (paths relative to this folder)
+DEPENDS=&quot;../01_IS_relax_r1 ../02_FS_relax&quot;
+CONTCAR_FROM=&quot;&quot;
+CHGCAR_FROM=&quot;&quot;
+IMAGES_FROM=&quot;&quot;
+IMAGES=5</pre></div>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>New tags on this page <span class="pill new">6</span></h4><table class="tags"><tr id="tag-IMAGES"><td><code>IMAGES = 5</code></td><td>Number of intermediate images between the two end points of a nudged elastic band (NEB) run.<div class=why><b>Why this value here:</b> 5 intermediate images between the fixed end points 00 and 06; VASP runs them in parallel, one group of ranks per image.</div><div class="vals"><b>Usual values:</b> 3-8; one folder 01 ... per image, 00 and the last are the fixed end points.</div><div class=pit><b>Watch out:</b> The number of MPI ranks must be a multiple of IMAGES.</div></td></tr><tr id="tag-SPRING"><td><code>SPRING = -5</code></td><td>Spring constant (eV/A^2) between NEB images. A negative value means a nudged elastic band.<div class=why><b>Why this value here:</b> -5 eV/Å²: the negative sign selects the nudged elastic band (springs act only along the path).</div><div class="vals"><b>Usual values:</b> Default -5.</div></td></tr><tr id="tag-ICHAIN"><td><code>ICHAIN = 0</code></td><td>Which VTST method runs: 0 = nudged elastic band.<div class=why><b>Why this value here:</b> 0 = NEB (VTST tools).</div><div class="vals"><b>Usual values:</b> 0 for NEB.</div></td></tr><tr id="tag-LCLIMB"><td><code>LCLIMB = .FALSE.</code></td><td>Climbing image (VTST code): the highest image climbs up the band to the saddle point.<div class=why><b>Why this value here:</b> .FALSE.: a plain NEB. The next step, 04_neb_climb (not yet run), sets .TRUE. so the top image climbs to the saddle.</div><div class="vals"><b>Usual values:</b> .TRUE. (CI-NEB) once a plain NEB has converged roughly; .FALSE. for the first pass.</div><div class=pit><b>Watch out:</b> Climbing from a poor initial band can climb to the wrong saddle.</div></td></tr><tr id="tag-IOPT"><td><code>IOPT = 7</code></td><td>VTST optimiser used when IBRION = 3 and POTIM = 0: 1 = LBFGS, 3 = quick-min, 7 = FIRE.<div class=why><b>Why this value here:</b> 7 = FIRE, a robust optimiser for the whole chain (VTST).</div><div class="vals"><b>Usual values:</b> 3 or 7 far from the minimum (robust); 1 close to it (fast).</div><div class=pit><b>Watch out:</b> LBFGS from a poor start can take large wrong steps.</div></td></tr><tr id="tag-NCORE"><td><code>NCORE = 4</code></td><td>Number of cores working on one band (parallel speed-up only; results unchanged).<div class=why><b>Why this value here:</b> 4 ranks share each band: a speed setting for these large runs; it does not change results.</div><div class="vals"><b>Usual values:</b> A divisor of ranks per node.</div></td></tr></table><h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D5 CI-NEB H2 dissociation</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>NELM = 300</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NELM">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>DIPOL = 0.5 0.5 0.5101</code></td><td><span class="pill chg">changed</span>  <a href="S10.02.html#tag-DIPOL">first explained in S10.02</a></td></tr><tr><td><code>IBRION = 3</code></td><td><span class="pill chg">changed</span> 3 with POTIM = 0 hands the ionic steps to the VTST optimiser chosen by IOPT. <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>POTIM = 0</code></td><td><span class="pill chg">changed</span> 0: required with IOPT, so that VASP&#x27;s own optimiser does nothing. <a href="S14.07.html#tag-POTIM">first explained in S14.07</a></td></tr><tr><td><code>NSW = 150</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>EDIFFG = -0.5</code></td><td><span class="pill chg">changed</span> -0.5 eV/Å: a loose criterion, enough for a first path, not for a barrier. <a href="S04.08.html#tag-EDIFFG">first explained in S04.08</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S04.03.html#tag-SIGMA"><code>SIGMA = 0.10</code></a>, <a href="S04.03.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="S10.02.html#tag-ISYM"><code>ISYM = 0</code></a>, <a href="S10.02.html#tag-IDIPOL"><code>IDIPOL = 3</code></a>, <a href="S10.02.html#tag-LDIPOL"><code>LDIPOL = .TRUE.</code></a>, <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+
+<h2>Run it on the cluster</h2><h4>1. Energy of each image</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D5_neb_h2_dissociation/cu111/03_neb_plain</span><button class="copy" data-copy="grep F= 0[1-5]/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D5_neb_h2_dissociation/cu111/03_neb_plain]$ </span><span class="c">grep F= 0[1-5]/OSZICAR</span></div><pre class="out">01/OSZICAR:  15 F= -.13245099E+03 E0= -.13245316E+03  d E =-.338636E-03
+02/OSZICAR:  15 F= -.13235610E+03 E0= -.13235915E+03  d E =-.163445E-03
+03/OSZICAR:  15 F= -.13210938E+03 E0= -.13211354E+03  d E =-.287895E-01
+04/OSZICAR:  15 F= -.13188549E+03 E0= -.13188377E+03  d E =-.431816E-02
+05/OSZICAR:  15 F= -.13265300E+03 E0= -.13265137E+03  d E =-.463428E-02</pre></div></div><h4>2. The two end states, relaxed separately</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D5_neb_h2_dissociation/cu111</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; 01_IS_relax_r1/OUTCAR 02_FS_relax/OUTCAR | ..." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D5_neb_h2_dissociation/cu111]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; 01_IS_relax_r1/OUTCAR 02_FS_relax/OUTCAR | ...</span></div><pre class="out">01_IS_relax_r1/OUTCAR:  energy  without entropy=     -132.50654279  energy(sigma-&gt;0) =     -132.50340556
+02_FS_relax/OUTCAR:  energy  without entropy=     -132.98603013  energy(sigma-&gt;0) =     -132.98990935</pre></div></div>
+<h2>The result</h2><figure class="plot"><img src="plots/neb_plain.png" alt="Energy along the plain nudged elastic band for H₂ dissociation on the two surfaces, relative to each initial state. A plain-NEB maximum is an upper estimate, not a saddle point; the Cu(111) initial state is constrained (H₂ held 3.0 Å above the surface)." loading="lazy"><figcaption>Energy along the plain nudged elastic band for H₂ dissociation on the two surfaces, relative to each initial state. A plain-NEB maximum is an upper estimate, not a saddle point; the Cu(111) initial state is constrained (H₂ held 3.0 Å above the surface). <a href="plots/neb_plain.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd calc/D5_neb_h2_dissociation/cu111/03_neb_plain
+grep &quot;energy(sigma-&gt;0)&quot; 0[1-5]/OUTCAR | awk &#x27;{print $NF}&#x27;
+grep &quot;energy(sigma-&gt;0)&quot; ../01_IS_relax_r1/OUTCAR ../02_FS_relax/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D5_neb_h2_dissociation/cu111/03_neb_plain</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; 0[1-5]/OUTCAR | awk &#x27;{print $NF}&#x27;</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; ../01_IS_relax_r1/OUTCAR ../02_FS_relax/OUTCAR</span></div></div></div>
+<h2>Discussion</h2><p><b>The profile.</b> The energy rises from the initial state, peaks along the path and falls to the final state, which is
+0.49 eV below the initial state. The highest image lies 0.62 eV above the initial state on Cu(111); on
+Pd<sub>1</sub>/Cu(111) the same procedure gives 0.35 eV. The Pd atom lowers the barrier, the role a
+single-atom alloy is designed for.</p>
+<p><b>What these numbers are not.</b> With LCLIMB = .FALSE. no image sits on the saddle point. An interpolation between the images on
+Cu(111) puts the maximum at 0.73 eV: the 0.1 eV gap shows the saddle is not resolved. The
+climbing-image run, a frequency check at the saddle and zero-point corrections are still to come. The initial state is constrained
+(H<sub>2</sub> held 3.0 Å above the surface).</p>
+<p><b>Never mix versions.</b> These runs used VASP 6.4.3; the adsorption energies of earlier tutorials used 6.5.1. Differences are
+taken only within one set.</p>
+
+<div class="callout have"><b>Check:</b> Highest plain-NEB image: 0.62 eV above the IS on Cu(111), 0.35 eV on Pd1/Cu(111). Plain NEB, preliminary.
+</div>
+<h3>If your number is off</h3><ul><li>The highest image is an end point → the end states were not relaxed, or the images were interpolated through atoms.</li>
+<li>Images bunch near one end → spring too weak or a poor starting path.</li>
+<li>A plain-NEB maximum reported as the barrier → run the climbing-image step first.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>E(FS) − E(IS) = −132.98990935 − (−132.50340556) = −0.4865 eV (downhill). Highest image − IS = 0.62 eV (Cu(111)) and 0.35 eV
+(Pd1/Cu(111)); both plain NEB, LCLIMB .FALSE., EDIFFG −0.5 eV/Å, preliminary.
+</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Henkelman, Graeme et al. (2000). <i>A climbing image nudged elastic band method for finding saddle points and minimum energy paths</i>. The Journal of Chemical Physics, 113, 9901–9904. <a href="https://doi.org/10.1063/1.1329672">doi:10.1063/1.1329672</a></li><li>Henkelman, Graeme and Jónsson, Hannes (2000). <i>Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points</i>. The Journal of Chemical Physics, 113, 9978–9985. <a href="https://doi.org/10.1063/1.1323224">doi:10.1063/1.1323224</a></li><li>Hammer, B. and Nørskov, J.K. (1995). <i>Electronic factors determining the reactivity of metal surfaces</i>. Surface Science, 343, 211–220. <a href="https://doi.org/10.1016/0039-6028(96)80007-0">doi:10.1016/0039-6028(96)80007-0</a></li></ul>
+
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

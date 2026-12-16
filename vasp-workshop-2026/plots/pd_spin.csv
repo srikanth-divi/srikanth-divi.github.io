@@ -1,0 +1,4 @@
+# D2_cu_pd_bulk/13_pd_spin_check against 12_pd_eos at the same volume
+V_over_V0,M_muB_atom,dE_meV_atom
+1.000000,0.258649,-0.515070
+1.060000,0.351684,-2.644340

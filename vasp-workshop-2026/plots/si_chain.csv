@@ -1,0 +1,5 @@
+# Elapsed time (sec) from each OUTCAR
+step,folder,elapsed_s
+1,D1_si/05_scf/01_scf_elf,4.704000
+2,D1_si/06_dos/tetra,7.353000
+3,D1_si/07_bands/from_scf8,17.791000

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflows: chaining calculations — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Tutorials</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Workflows: chaining calculations</h1>
+
+<p class="meta">Session S04: Introduction to VASP · Day 1 · Moderate · about 12 min · inputs taken from the finished reference run</p>
+<p class="lead">Plan the dependency chain: relax, static SCF, then DOS and bands</p>
+<p>Plan and read a dependency chain: a static SCF that writes the density, then DOS and band runs that read it.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> Real projects are chains, not single runs. A DOS run needs the CHGCAR of an SCF run; the SCF needs the relaxed geometry. Doing the
+steps by hand invites mistakes: the wrong CHGCAR, a geometry from an older relaxation, a mesh that does not match. The workshop
+bundles write each dependency down in a small file, <code>deps.env</code>, that the run script reads.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>The silicon chain: <code>05_scf/01_scf_elf</code> (SCF, writes CHGCAR) → <code>06_dos/tetra</code> (DOS) and
+<code>07_bands/from_scf8</code> (bands).</li>
+<li>The run script <code>tools/run_step.sh</code>, which copies what deps.env names before it starts VASP.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>For each step: what it reads, what it writes, and what would go wrong if the order were changed.</li>
+<li>The wall time of each step, to see where the cost of a chain lies.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
+from POSCAR
+Si 0.00000 0.00000 0.00000
+Si 1.35775 1.35775 1.35775
+Si 2.71550 2.71550 0.00000
+Si 4.07325 4.07325 1.35775
+Si 5.43100 5.43100 0.00000
+Si 6.78875 6.78875 1.35775
+Si 2.71550 0.00000 2.71550
+Si 4.07325 1.35775 4.07325
+Si 5.43100 2.71550 2.71550
+Si 6.78875 4.07325 4.07325
+Si 8.14650 5.43100 2.71550
+Si 9.50425 6.78875 4.07325
+Si 5.43100 0.00000 5.43100
+Si 6.78875 1.35775 6.78875
+Si 8.14650 2.71550 5.43100
+Si 9.50425 4.07325 6.78875
+Si 10.86200 5.43100 5.43100
+Si 12.21975 6.78875 6.78875
+Si 0.00000 2.71550 2.71550
+Si 1.35775 4.07325 4.07325
+Si 2.71550 5.43100 2.71550
+Si 4.07325 6.78875 4.07325
+Si 5.43100 8.14650 2.71550
+Si 6.78875 9.50425 4.07325
+Si 2.71550 2.71550 5.43100
+Si 4.07325 4.07325 6.78875
+Si 5.43100 5.43100 5.43100
+Si 6.78875 6.78875 6.78875
+Si 8.14650 8.14650 5.43100
+Si 9.50425 9.50425 6.78875
+Si 5.43100 2.71550 8.14650
+Si 6.78875 4.07325 9.50425
+Si 8.14650 5.43100 8.14650
+Si 9.50425 6.78875 9.50425
+Si 10.86200 8.14650 8.14650
+Si 12.21975 9.50425 9.50425
+Si 0.00000 5.43100 5.43100
+Si 1.35775 6.78875 6.78875
+Si 2.71550 8.14650 5.43100
+Si 4.07325 9.50425 6.78875
+Si 5.43100 10.86200 5.43100
+Si 6.78875 12.21975 6.78875
+Si 2.71550 5.43100 8.14650
+Si 4.07325 6.78875 9.50425
+Si 5.43100 8.14650 8.14650
+Si 6.78875 9.50425 9.50425
+Si 8.14650 10.86200 8.14650
+Si 9.50425 12.21975 9.50425
+Si 5.43100 5.43100 10.86200
+Si 6.78875 6.78875 12.21975
+Si 8.14650 8.14650 10.86200
+Si 9.50425 9.50425 12.21975
+Si 10.86200 10.86200 10.86200
+Si 12.21975 12.21975 12.21975
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Si (2 atoms): the same cell in every step</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/D1_si/06_dos/tetra</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D1 Si diamond primitive
+# template: curriculum/inputs/ch01/si_bulk_first_run/INCAR (KPAR removed: placement adds parallel tags)
+IBRION = -1
+NSW = 0
+ISIF = 2
+ENCUT = 400
+PREC = Accurate
+LREAL = .FALSE.
+GGA = PE
+ALGO = Normal
+EDIFF = 1E-6
+NELM = 100
+ISMEAR = -5
+ISPIN = 1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11
+ICHARG = 11
+NEDOS = 3001
+NBANDS = 16</pre></div><p class="fnote">The DOS step: ICHARG = 11 reads the CHGCAR of the SCF step; its POSCAR must be the SCF&#x27;s POSCAR.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 16x16x16: dense uniform mesh for the DOS (non-SCF)</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>16 16 16</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Si a = 5.431 A (identical cell in 02 k-scan, 05 SCF, 06 DOS, 07 bands)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  0.0000000000  2.7155000000  2.7155000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  2.7155000000  0.0000000000  2.7155000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  2.7155000000  2.7155000000  0.0000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Si</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  2</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.2500000000  0.2500000000  0.2500000000</code></td><td>atom 2 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+# tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
+# and checks each TITEL; a sha256 that differs only means your library copy is a different release.
+#
+# Si     TITEL &#x27;PAW_PBE Si 05Jan2001&#x27;, ENMAX 245.345 eV. Why: standard Si set (3s2 3p2), as in the completed first run (curriculum ch01/si_bulk_first_run)
+library: potpaw_PBE.64
+datasets: Si
+titel: PAW_PBE Si 05Jan2001
+sha256: 2a6df1c19701e5d97aaa59e5470b14653ddbd76935b76dacdd8792eb2eba252c</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D1 Si diamond primitive</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>IBRION = -1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>NSW = 0</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 400</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>NELM = 100</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NELM">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = -5</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>ISPIN = 1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISPIN">first explained in S04.03</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a>, <a href="S04.03.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S06.03.html#tag-ICHARG"><code>ICHARG = 11</code></a>, <a href="S06.03.html#tag-NEDOS"><code>NEDOS = 3001</code></a>, <a href="S06.03.html#tag-NBANDS"><code>NBANDS = 16</code></a></p>
+
+<h2>Run it on the cluster</h2><h4>1. What the DOS step depends on (deps.env)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si/06_dos/tetra</span><button class="copy" data-copy="cat deps.env" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si/06_dos/tetra]$ </span><span class="c">cat deps.env</span></div><pre class="out"># dependencies of D1/06_dos/tetra (paths relative to this folder)
+DEPENDS=&quot;../../05_scf/01_scf_elf&quot;
+CONTCAR_FROM=&quot;&quot;
+CHGCAR_FROM=&quot;../../05_scf/01_scf_elf&quot;
+IMAGES_FROM=&quot;&quot;
+IMAGES=0</pre></div></div><h4>2. Run one step of the chain; the script copies CHGCAR first</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si</span><button class="copy" data-copy="bash ../../../../tools/run_step.sh calc/06_dos/tetra" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">bash ../../../../tools/run_step.sh calc/06_dos/tetra</span></div><pre class="out">(run_step.sh checks that ../../05_scf/01_scf_elf finished, copies its CHGCAR, then starts VASP)</pre></div></div><h4>3. Wall time of each step</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si</span><button class="copy" data-copy="grep Elapsed 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">grep Elapsed 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR</span></div><pre class="out">05_scf/01_scf_elf/OUTCAR:                         Elapsed time (sec):        4.704
+06_dos/tetra/OUTCAR:                         Elapsed time (sec):        7.353
+07_bands/from_scf8/OUTCAR:                         Elapsed time (sec):       17.791</pre></div></div>
+<h2>The result</h2><figure class="plot"><img src="plots/si_chain.png" alt="The dependency chain as it ran: the arrows are files (CHGCAR) passed from the first step to the next two. Times are the OUTCAR wall times." loading="lazy"><figcaption>The dependency chain as it ran: the arrows are files (CHGCAR) passed from the first step to the next two. Times are the OUTCAR wall times. <a href="plots/si_chain.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd calc/D1_si
+cat 06_dos/tetra/deps.env
+grep &quot;Elapsed time&quot; 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D1_si</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat 06_dos/tetra/deps.env</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;Elapsed time&quot; 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR</span></div></div></div>
+<h2>Discussion</h2><p><b>Read the chain from deps.env.</b> The DOS step names one dependency, and it is a density (CHGCAR_FROM), not a geometry
+(CONTCAR_FROM is empty): silicon's positions are fixed by symmetry, so there is no relaxation step in this chain. For an adsorbate
+the first link would be a relaxation and CONTCAR_FROM would point to it.</p>
+<p><b>Where the time goes.</b> The SCF took 4.7 s, the DOS 7.4 s and the band path 17.8 s. Non-self-consistent steps are not free:
+they diagonalise at every k-point of a denser mesh or a long path. For a 37-atom slab the same chain costs hours, so plan which
+steps you really need.</p>
+<p><b>Rules that prevent most chain errors.</b> One SCF feeds all its children; children never change ENCUT, PREC or POTCAR; a
+child's POSCAR is a copy of its parent's; and every folder records where its inputs came from, as deps.env does here.</p>
+
+<div class="callout have"><b>Check:</b> The DOS step reads exactly one file from another step: CHGCAR from 05_scf/01_scf_elf.</div>
+<h3>If your number is off</h3><ul><li>"charge density could not be read" → CHGCAR missing, or written on a different grid (ENCUT or PREC changed).</li>
+<li>A DOS that looks like a different material → the CHGCAR came from another system; check DEPENDS before submitting.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>SCF: reads POSCAR, writes CHGCAR (LCHARG = .TRUE.). DOS and bands: read CHGCAR (ICHARG = 11), write DOSCAR / EIGENVAL. Reversing the
+order fails at once (no CHGCAR); a stale CHGCAR fails silently. Times: 4.7 + 7.4 + 17.8 s.
+</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Kresse, G. and Furthmüller, J. (1996). <i>Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set</i>. Physical Review B, 54, 11169–11186. <a href="https://doi.org/10.1103/physrevb.54.11169">doi:10.1103/physrevb.54.11169</a></li><li>Hjorth Larsen, Ask et al. (2017). <i>The atomic simulation environment—a Python library for working with atoms</i>. Journal of Physics: Condensed Matter, 29, 273002. <a href="https://doi.org/10.1088/1361-648x/aa680e">doi:10.1088/1361-648x/aa680e</a></li></ul>
+
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

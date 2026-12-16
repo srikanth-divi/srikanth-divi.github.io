@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started: your first VASP run — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Tutorials</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Getting started: your first VASP run</h1>
+
+<p class="meta">Session S04: Introduction to VASP · Day 1 · Basic · about 4 min · inputs taken from the finished reference run</p>
+<p class="lead">Answer the six output questions from the real Si run</p>
+<p>Run one self-consistent calculation of bulk silicon and read the six numbers every VASP run reports: electrons, k-points, bands, SCF steps, energy and pressure.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> Every later tutorial is a variation on this one calculation: four input files in, a converged electron density and a total energy
+out. Before comparing energies you have to know where VASP prints them, how to tell that the self-consistent field (SCF) loop
+converged, and which number is <i>the</i> energy.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>Diamond silicon in its two-atom primitive cell (POSCAR).</li>
+<li>A finished single-point run (no ionic moves) with the four inputs below; its OUTCAR, OSZICAR and IBZKPT are also in
+<code>kit_files/day1/si/outputs/</code> of the tutorial bundle.</li>
+<li>The cluster set up as on <a href="start-here.html">Start here</a>.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>The number of electrons and of irreducible k-points, and the number of bands VASP chose.</li>
+<li>How many SCF steps the run took and whether the last energy change is below EDIFF.</li>
+<li>The total energy to quote: <code>energy(sigma->0)</code>, and the residual pressure.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
+from POSCAR
+Si 0.00000 0.00000 0.00000
+Si 1.35775 1.35775 1.35775
+Si 2.71550 2.71550 0.00000
+Si 4.07325 4.07325 1.35775
+Si 5.43100 5.43100 0.00000
+Si 6.78875 6.78875 1.35775
+Si 2.71550 0.00000 2.71550
+Si 4.07325 1.35775 4.07325
+Si 5.43100 2.71550 2.71550
+Si 6.78875 4.07325 4.07325
+Si 8.14650 5.43100 2.71550
+Si 9.50425 6.78875 4.07325
+Si 5.43100 0.00000 5.43100
+Si 6.78875 1.35775 6.78875
+Si 8.14650 2.71550 5.43100
+Si 9.50425 4.07325 6.78875
+Si 10.86200 5.43100 5.43100
+Si 12.21975 6.78875 6.78875
+Si 0.00000 2.71550 2.71550
+Si 1.35775 4.07325 4.07325
+Si 2.71550 5.43100 2.71550
+Si 4.07325 6.78875 4.07325
+Si 5.43100 8.14650 2.71550
+Si 6.78875 9.50425 4.07325
+Si 2.71550 2.71550 5.43100
+Si 4.07325 4.07325 6.78875
+Si 5.43100 5.43100 5.43100
+Si 6.78875 6.78875 6.78875
+Si 8.14650 8.14650 5.43100
+Si 9.50425 9.50425 6.78875
+Si 5.43100 2.71550 8.14650
+Si 6.78875 4.07325 9.50425
+Si 8.14650 5.43100 8.14650
+Si 9.50425 6.78875 9.50425
+Si 10.86200 8.14650 8.14650
+Si 12.21975 9.50425 9.50425
+Si 0.00000 5.43100 5.43100
+Si 1.35775 6.78875 6.78875
+Si 2.71550 8.14650 5.43100
+Si 4.07325 9.50425 6.78875
+Si 5.43100 10.86200 5.43100
+Si 6.78875 12.21975 6.78875
+Si 2.71550 5.43100 8.14650
+Si 4.07325 6.78875 9.50425
+Si 5.43100 8.14650 8.14650
+Si 6.78875 9.50425 9.50425
+Si 8.14650 10.86200 8.14650
+Si 9.50425 12.21975 9.50425
+Si 5.43100 5.43100 10.86200
+Si 6.78875 6.78875 12.21975
+Si 8.14650 8.14650 10.86200
+Si 9.50425 9.50425 12.21975
+Si 10.86200 10.86200 10.86200
+Si 12.21975 12.21975 12.21975
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Diamond Si, primitive cell (2 atoms)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. Shown as 3×3×3 copies so the tetrahedral bonding is visible; the cell itself holds two atoms.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/curriculum_runs/ch01/si_bulk_first_run/01_sp</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = diamond Si bulk, primitive cell, single point
+IBRION = -1
+NSW    = 0
+ISIF   = 2
+ENCUT  = 400
+PREC   = Accurate
+LREAL  = .FALSE.
+GGA    = PE
+ALGO   = Normal
+EDIFF  = 1E-6
+NELM   = 100
+ISMEAR = 0
+SIGMA  = 0.05
+ISPIN  = 1
+KPAR   = 4
+LWAVE  = .FALSE.
+LCHARG = .TRUE.
+LORBIT = 11</pre></div><p class="fnote">A single point: one fixed geometry, one SCF loop. This older run lists the PAW element only (POTCAR.symbols).</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 8x8x8 mesh for diamond Si primitive cell (gapped: moderate mesh is enough for the total energy)</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>   8   8   8</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>   0   0   0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Si</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code> 1.0000000000000000</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>     0.0000000000000000    2.7155000000000000    2.7155000000000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>     2.7155000000000000    0.0000000000000000    2.7155000000000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>     2.7155000000000000    2.7155000000000000    0.0000000000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code> Si </code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>   2</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000000000  0.0000000000000000 -0.0000000000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.2500000000000000  0.2500000000000000  0.2499999999999999</code></td><td>atom 2 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.symbols</div><pre>Si</pre></div><p class="fnote">The element of each PAW dataset, in POSCAR order (this older run lists symbols only). POTCAR itself is licensed and not shown.</p>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>New tags on this page <span class="pill new">18</span></h4><table class="tags"><tr id="tag-SYSTEM"><td><code>SYSTEM = diamond Si bulk, primitive cell, single point</code></td><td>A free-text title for the run. VASP copies it into OUTCAR; it changes nothing in the calculation.<div class=why><b>Why this value here:</b> A label copied into OUTCAR; it changes nothing.</div><div class="vals"><b>Usual values:</b> Any short text, e.g. &#x27;Si diamond EOS&#x27;.</div><div class=pit><b>Watch out:</b> None, but a clear title saves you when you open an old OUTCAR.</div></td></tr><tr id="tag-IBRION"><td><code>IBRION = -1</code></td><td>How the ions move: -1 = no ionic update; 0 = molecular dynamics; 1 = quasi-Newton (RMM-DIIS); 2 = conjugate gradient; 3 = damped MD (with POTIM = 0 and the VTST code, control passes to the VTST optimiser set by IOPT); 5/6 = finite-difference vibrations.<div class=why><b>Why this value here:</b> -1: the atoms do not move. We want the energy of this one geometry.</div><div class="vals"><b>Usual values:</b> -1 for single-point (static) runs; 2 for robust relaxations; 1 close to the minimum.</div><div class=pit><b>Watch out:</b> IBRION = -1 with NSW &gt; 0 does not relax anything.</div></td></tr><tr id="tag-NSW"><td><code>NSW = 0</code></td><td>Maximum number of ionic steps. 0 = single-point calculation.<div class=why><b>Why this value here:</b> 0 ionic steps: a single point.</div><div class="vals"><b>Usual values:</b> 0 for static runs; 50-200 for relaxations. Default 0.</div><div class=pit><b>Watch out:</b> A relaxation that stops at NSW without &#x27;reached required accuracy&#x27; is not relaxed.</div></td></tr><tr id="tag-ISIF"><td><code>ISIF = 2</code></td><td>Whether stress is computed and which degrees of freedom relax: 2 = ions only (stress printed); 3 = ions, cell shape and volume.<div class=why><b>Why this value here:</b> 2 makes VASP compute the stress tensor, so OUTCAR reports the pressure on this cell; with NSW = 0 nothing relaxes.</div><div class="vals"><b>Usual values:</b> 2 for static runs and fixed-cell relaxations; 3 for bulk cell relaxation (use ENCUT about 1.3 x ENMAX).</div><div class=pit><b>Watch out:</b> ISIF = 3 on a slab relaxes the vacuum; ISIF = 3 at low ENCUT gives Pulay stress.</div></td></tr><tr id="tag-ENCUT"><td><code>ENCUT = 400</code></td><td>Plane-wave cutoff energy in eV: plane waves with kinetic energy below ENCUT form the basis. Larger ENCUT = bigger basis, more accurate, more expensive.<div class=why><b>Why this value here:</b> 400 eV, well above the ENMAX of the Si dataset (245.3 eV). The next tutorial checks how converged that is.</div><div class="vals"><b>Usual values:</b> At least the largest ENMAX in the POTCAR; about 1.3 x ENMAX when the cell volume or shape changes.</div><div class=pit><b>Watch out:</b> Comparing energies computed with different ENCUT; or a cell relaxation at ENCUT near ENMAX (Pulay stress shrinks the cell).</div></td></tr><tr id="tag-PREC"><td><code>PREC = Accurate</code></td><td>Overall precision: sets the FFT grids and, when ENCUT is not given, the cutoff. &#x27;Accurate&#x27; avoids wrap-around errors so forces and stress are reliable.<div class=why><b>Why this value here:</b> Accurate sets the FFT grids fine enough that energy differences between cells are not spoiled by aliasing.</div><div class="vals"><b>Usual values:</b> Normal (default), Accurate.</div><div class=pit><b>Watch out:</b> Low precision grids give noisy forces and stress in relaxations and EOS scans.</div></td></tr><tr id="tag-LREAL"><td><code>LREAL = .FALSE.</code></td><td>Evaluate the projection operators in real space (.TRUE./Auto) or reciprocal space (.FALSE.).<div class=why><b>Why this value here:</b> .FALSE.: projectors in reciprocal space, exact and cheap for a 2-atom cell.</div><div class="vals"><b>Usual values:</b> .FALSE. for small cells (exact); Auto for large cells (&gt; ~20 atoms) to save time.</div><div class=pit><b>Watch out:</b> Real-space projection in a small cell adds errors of a few meV/atom.</div></td></tr><tr id="tag-GGA"><td><code>GGA = PE</code></td><td>Selects the exchange-correlation functional of the GGA family. PE = PBE.<div class=why><b>Why this value here:</b> PE = the PBE functional, the same family as the PAW dataset.</div><div class="vals"><b>Usual values:</b> PE (PBE), PS (PBEsol). If absent, VASP uses the functional named in the POTCAR (PBE for potpaw_PBE).</div><div class=pit><b>Watch out:</b> Mixing functionals between energies you subtract.</div></td></tr><tr id="tag-ALGO"><td><code>ALGO = Normal</code></td><td>Algorithm for the electronic minimisation.<div class=why><b>Why this value here:</b> Normal = blocked Davidson, the robust default for a first run.</div><div class="vals"><b>Usual values:</b> Normal (blocked Davidson, robust), Fast (Davidson then RMM-DIIS), All (for hybrids / difficult cases).</div><div class=pit><b>Watch out:</b> Fast can fail for magnetic or +U systems; switch to Normal.</div></td></tr><tr id="tag-EDIFF"><td><code>EDIFF = 1E-6</code></td><td>Stop the electronic (SCF) loop when the total energy changes by less than EDIFF (eV) between steps.<div class=why><b>Why this value here:</b> 1E-6 eV: the SCF loop stops when the energy changes by less than this between steps.</div><div class="vals"><b>Usual values:</b> Default 1E-4; 1E-6 for energy differences and EOS; 1E-7 or tighter for slabs, phonons and accurate forces.</div><div class=pit><b>Watch out:</b> A loose EDIFF makes forces noisy and energy differences unreliable.</div></td></tr><tr id="tag-NELM"><td><code>NELM = 100</code></td><td>Maximum number of electronic (SCF) steps in one ionic step.<div class=why><b>Why this value here:</b> At most 100 SCF steps; this run needed 11.</div><div class="vals"><b>Usual values:</b> Default 60; 100-300 for metals, slabs, magnetic and +U systems.</div><div class=pit><b>Watch out:</b> If the SCF stops at NELM the energy is NOT converged even though the run &#x27;finished&#x27;. Check OSZICAR.</div></td></tr><tr id="tag-ISMEAR"><td><code>ISMEAR = 0</code></td><td>How electrons are spread over states near the Fermi level (smearing). Makes metals converge with a finite k-mesh.<div class=why><b>Why this value here:</b> 0 = Gaussian smearing, safe for a semiconductor.</div><div class="vals"><b>Usual values:</b> 0 = Gaussian (safe everywhere); 1 = Methfessel-Paxton (metals); -5 = tetrahedron with Bloechl corrections (accurate DOS and total energies of bulk, needs a uniform mesh). Default 1.</div><div class=pit><b>Watch out:</b> ISMEAR = 1 or 2 in a semiconductor or insulator gives wrong occupations; ISMEAR = -5 on a band path is not allowed.</div></td></tr><tr id="tag-SIGMA"><td><code>SIGMA = 0.05</code></td><td>Width of the smearing (eV).<div class=why><b>Why this value here:</b> 0.05 eV: small, so the smearing barely changes the energy of a system with a gap.</div><div class="vals"><b>Usual values:</b> Default 0.2; 0.05 for Gaussian in semiconductors and oxides; 0.1-0.2 for MP in metals. Keep the entropy term T*S below ~1 meV/atom.</div><div class=pit><b>Watch out:</b> Too large a SIGMA shifts energies; too small needs a denser k-mesh.</div></td></tr><tr id="tag-ISPIN"><td><code>ISPIN = 1</code></td><td>Spin polarisation: 1 = non-spin-polarised, 2 = spin-polarised (separate up and down densities).<div class=why><b>Why this value here:</b> 1: silicon is not magnetic, so one spin channel.</div><div class="vals"><b>Usual values:</b> 1 for Si, Cu; 2 when magnetic moments can form (Co, Fe, Ni, oxides, radicals). Default 1.</div><div class=pit><b>Watch out:</b> ISPIN = 1 on a magnetic system gives the wrong ground state and energy.</div></td></tr><tr id="tag-KPAR"><td><code>KPAR = 4</code></td><td>Number of groups the k-points are split over (parallel speed-up only; results unchanged).<div class=why><b>Why this value here:</b> 4 groups of MPI ranks share out the 29 k-points. It changes speed only, never the result.</div><div class="vals"><b>Usual values:</b> A divisor of the number of MPI ranks.</div></td></tr><tr id="tag-LWAVE"><td><code>LWAVE = .FALSE.</code></td><td>Write the wavefunctions (WAVECAR).<div class=why><b>Why this value here:</b> No WAVECAR: nothing restarts from this run.</div><div class="vals"><b>Usual values:</b> .FALSE. to save disk unless the next step reads WAVECAR.</div><div class=pit><b>Watch out:</b> WAVECAR files can be gigabytes.</div></td></tr><tr id="tag-LCHARG"><td><code>LCHARG = .TRUE.</code></td><td>Write the charge density (CHGCAR, CHG).<div class=why><b>Why this value here:</b> .TRUE. keeps CHGCAR, the converged density, so a DOS or band run can start from it.</div><div class="vals"><b>Usual values:</b> .TRUE. when a DOS, band structure or charge analysis will read CHGCAR; .FALSE. otherwise.</div><div class=pit><b>Watch out:</b> Turning it off in the SCF run that a band-structure step depends on.</div></td></tr><tr id="tag-LORBIT"><td><code>LORBIT = 11</code></td><td>Write the projected (site- and orbital-resolved) DOS and moments to DOSCAR, PROCAR, OUTCAR.<div class=why><b>Why this value here:</b> 11 writes the atom- and orbital-projected DOS into DOSCAR, used in the DOS tutorial.</div><div class="vals"><b>Usual values:</b> 11 = lm-decomposed DOS using the PAW projectors (no RWIGS needed).</div><div class=pit><b>Watch out:</b> Without LORBIT no projected DOS or magnetic moments per atom.</div></td></tr></table>
+
+<h2>Run it on the cluster</h2><h4>1. Each SCF step (OSZICAR): energy, change, residual</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — si_first_run</span><button class="copy" data-copy="grep DAV: OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login si_first_run]$ </span><span class="c">grep DAV: OSZICAR</span></div><pre class="out">DAV:   1     0.389939219167E+01    0.38994E+01   -0.29474E+03   464   0.633E+02
+DAV:   2    -0.108267434603E+02   -0.14726E+02   -0.14204E+02   696   0.750E+01
+DAV:   3    -0.110208295407E+02   -0.19409E+00   -0.19409E+00   592   0.107E+01
+DAV:   4    -0.110215766517E+02   -0.74711E-03   -0.74711E-03   752   0.694E-01
+DAV:   5    -0.110215771002E+02   -0.44851E-06   -0.44796E-06   584   0.179E-02    0.488E+00
+DAV:   6    -0.108965140150E+02    0.12506E+00   -0.82682E-02   568   0.150E+00    0.298E+00
+DAV:   7    -0.108395433873E+02    0.56971E-01   -0.15626E-01   600   0.220E+00    0.192E-01
+DAV:   8    -0.108406224292E+02   -0.10790E-02   -0.39777E-03   504   0.477E-01    0.747E-02
+DAV:   9    -0.108408131700E+02   -0.19074E-03   -0.18694E-04   664   0.107E-01    0.576E-02
+DAV:  10    -0.108408401379E+02   -0.26968E-04   -0.32812E-05   504   0.427E-02    0.106E-02
+DAV:  11    -0.108408397789E+02    0.35894E-06   -0.56864E-07   704   0.534E-03</pre></div></div><h4>2. k-points, bands, final energy</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — si_first_run</span><button class="copy" data-copy="grep NKPTS OUTCAR
+grep &quot;energy(sigma-&gt;0)&quot; OUTCAR | tail -1
+grep F= OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login si_first_run]$ </span><span class="c">grep NKPTS OUTCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login si_first_run]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; OUTCAR | tail -1</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login si_first_run]$ </span><span class="c">grep F= OSZICAR</span></div><pre class="out">   k-points           NKPTS =     29   k-points in BZ     NKDIM =     29   number of bands    NBANDS=      8
+  energy  without entropy=      -10.84083978  energy(sigma-&gt;0) =      -10.84083978
+   1 F= -.10840840E+02 E0= -.10840840E+02  d E =-.167761E-11</pre></div></div>
+<h2>The result</h2><figure class="plot"><img src="plots/si_scf.png" alt="The OSZICAR of the first silicon run: the total energy settles within a few steps, and |dE| falls by about one decade per step until it is below EDIFF." loading="lazy"><figcaption>The OSZICAR of the first silicon run: the total energy settles within a few steps, and |dE| falls by about one decade per step until it is below EDIFF. <a href="plots/si_scf.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd si_bulk_first_run/01_sp
+cat OSZICAR
+grep &quot;energy(sigma-&gt;0)&quot; OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd si_bulk_first_run/01_sp</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat OSZICAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; OUTCAR</span></div></div></div>
+<h2>Discussion</h2><p><b>Reading the loop.</b> Each <code>DAV:</code> line is one SCF step: the energy, its change dE from the previous step, and the
+change in the band-structure energy. The change falls by orders of magnitude and the loop stops at step 11, the first step whose
+change is below EDIFF = 10<sup>−6</sup> eV. A run that hits NELM without getting there has <i>not</i> converged, and its energy must not
+be used.</p>
+<p><b>Which energy.</b> OUTCAR prints three energies. TOTEN (<code>F=</code> in OSZICAR) is the free energy including the smearing
+entropy; <code>energy(sigma->0)</code> extrapolates back to zero smearing. For silicon with a gap and σ = 0.05 eV they agree to all
+printed digits; for a metal they do not, and you quote <code>energy(sigma->0)</code>.</p>
+<p><b>What the counts tell you.</b> 8 valence electrons (4 per Si) fill 4 bands; VASP added empty ones to reach 8 bands. The
+8×8×8 mesh reduces by symmetry to 29 irreducible k-points. The cell is not at its PBE equilibrium volume: OUTCAR reports a
+pressure of 19.32 kB, which the equation-of-state tutorial removes.</p>
+
+<div class="callout have"><b>Check:</b> 11 SCF steps, E = -10.8408 eV per 2-atom cell, 29 irreducible k-points,
+8 electrons.
+</div>
+<h3>If your number is off</h3><ul><li>NELM steps and no convergence → check the POSCAR (atoms too close), then try ALGO = All or a smaller mixing.</li>
+<li>A different energy by tens of meV → a different POTCAR, ENCUT or k-mesh: energies are only comparable at identical settings.</li>
+<li>Many more k-points → the symmetry was broken (check the positions) or ISYM was changed.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>OSZICAR: 11 DAV steps, the last with |dE| below 1E-6 eV. OUTCAR: NKPTS = 29, NBANDS = 8; energy(sigma-&gt;0) = -10.84083978 eV, the
+same as F = -10.84084 eV because sigma is small and Si has a gap. Per atom: -5.42042 eV. Pressure 19.32 kB: the cell is compressed
+relative to PBE equilibrium.
+</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Kresse, G. and Furthmüller, J. (1996). <i>Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set</i>. Physical Review B, 54, 11169–11186. <a href="https://doi.org/10.1103/physrevb.54.11169">doi:10.1103/physrevb.54.11169</a></li><li>Blöchl, P. E. (1994). <i>Projector augmented-wave method</i>. Physical Review B, 50, 17953–17979. <a href="https://doi.org/10.1103/physrevb.50.17953">doi:10.1103/physrevb.50.17953</a></li><li>Perdew, John P. et al. (1996). <i>Generalized Gradient Approximation Made Simple</i>. Physical Review Letters, 77, 3865–3868. <a href="https://doi.org/10.1103/physrevlett.77.3865">doi:10.1103/physrevlett.77.3865</a></li><li>Monkhorst, Hendrik J. and Pack, James D. (1976). <i>Special points for Brillouin-zone integrations</i>. Physical Review B, 13, 5188–5192. <a href="https://doi.org/10.1103/physrevb.13.5188">doi:10.1103/physrevb.13.5188</a></li></ul>
+
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

@@ -1,0 +1,5 @@
+# Si ISIF=3 relaxations and the static runs that follow (D1_si/09_bug_C_pulay)
+run,V_A3,E_eV,P_kB
+01_relax_isif3_e250,40.800000,-10.824404,0.030000
+03_fix1_relax_isif3_e400,40.880000,-10.845754,0.060000
+05_fix2_restart_isif3_e250,40.800000,-10.826244,0.130000

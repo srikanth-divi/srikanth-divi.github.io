@@ -1,0 +1,16 @@
+# D5 (VASP 6.4.3 + VTST): 03_neb_plain images 01-05 with 01_IS_relax(_r1) and 02_FS_relax; plain NEB, not climbing-image
+surface,image,E_minus_EIS_eV
+cu111,0,0.000000
+cu111,1,0.050244
+cu111,2,0.144256
+cu111,3,0.389867
+cu111,4,0.619631
+cu111,5,-0.147968
+cu111,6,-0.486504
+pd1cu111,0,0.000000
+pd1cu111,1,0.176484
+pd1cu111,2,0.350580
+pd1cu111,3,0.199249
+pd1cu111,4,-0.040247
+pd1cu111,5,-0.278847
+pd1cu111,6,-0.396573

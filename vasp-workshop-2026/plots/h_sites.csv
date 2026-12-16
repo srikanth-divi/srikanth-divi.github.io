@@ -1,0 +1,12 @@
+# E_ads = E(slab+H) - E(slab) - 0.5 E(H2); E(H2) = -6.763775 eV (01_references/H2_box_relax)
+surface,site,Eads_eV_per_H
+clean,fcc,-0.239256
+clean,hcp,-0.239291
+clean,bridge,-0.103885
+clean,top,0.370561
+pd1,fcc_adj,-0.258087
+pd1,hcp_adj,-0.262187
+pd1,fcc_far,-0.202540
+pd1,hcp_far,-0.218145
+pd1,bridge_PdCu,-0.145617
+pd1,top_Pd,0.178609

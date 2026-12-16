@@ -1,0 +1,7 @@
+# D4_pd1cu111_H/05_H2_on_pd1 relative to 02_slabs/pd1_L1_p3x3 + 01_references/H2_box_relax (all VASP 6.5.1)
+state,E_eV_per_H2
+H2(g) + slab,0.000000
+H2* side-on,-0.120304
+H2* end-on,-0.021098
+2H* fcc+fcc,-0.488697
+2H* fcc+hcp,-0.516875

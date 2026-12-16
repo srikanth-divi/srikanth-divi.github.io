@@ -1,0 +1,5 @@
+# finite-difference modes, OUTCAR of D4_pd1cu111_H/09_vib_H/H_fcc_clean
+mode,hbar_omega_meV,real
+1,128.680371,True
+2,103.970497,True
+3,103.940421,True

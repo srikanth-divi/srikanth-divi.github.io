@@ -1,0 +1,5 @@
+# Si indirect gap
+method,gap_eV,source
+PBE,0.572800,D1_si/07_bands/from_scf8 OUTCAR
+HSE06,1.220000,"lucero2012: Lucero, Henderson, Scuseria 2012, Table I, row Si, 'Calculated Band Gaps' column HSE [verification: FT-pre; full text inspected (arXiv:1111.4515v2; journal version not inspected)]"
+experiment,1.170000,"bludau1974: Bludau, Onton, Heinke 1974, abstract: Eg(T)=A+BT+CT^2 with A = 1.170 eV for 0<T<=190 K [verification: ABS; authoritative abstract (Crossref/AIP record) states the number; full text not inspected]"

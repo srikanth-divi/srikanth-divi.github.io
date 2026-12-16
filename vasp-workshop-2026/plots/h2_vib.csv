@@ -1,0 +1,8 @@
+# finite-difference modes, OUTCAR of D4_pd1cu111_H/09_vib_H/H2_gas
+mode,hbar_omega_meV,real
+1,536.863751,True
+2,0.000249,True
+3,0.000065,True
+4,0.000007,False
+5,12.672640,False
+6,12.672729,False
