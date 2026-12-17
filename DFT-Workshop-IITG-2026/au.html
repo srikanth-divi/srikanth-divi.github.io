@@ -17,8 +17,8 @@
 <p class="lead">One element, every kind of calculation: bulk, atom, electronic structure, three surfaces and an interface,
 with five exchange-correlation functionals. Each part runs alongside a copper or silicon tutorial of the workshop, so you can
 do the same exercise twice and see what changes with the element and with the functional.</p>
-<p>Open the theory boxes when a word or symbol is new; each tutorial says which equation it uses. All 220 runs were done
-on 17 Dec 2026 with VASP 6.5.1; on 4 cores one after another they would take about 6 h 34 min.</p>
+<p>Open the theory boxes when a word or symbol is new; each tutorial says which equation it uses. All 223 runs were done
+on 17 Dec 2026 with VASP 6.5.1; on 4 cores one after another they would take about 7 h 02 min.</p>
 <ul class="toc"><li><a href="#au-theory">Theory 1. What a functional is, and the five we use</a></li><li><a href="#au-theory2">Theory 2. Plane waves, k-points and smearing (why we converge)</a></li><li><a href="#au-theory3">Theory 3. Equation of state, bulk modulus and cohesive energy</a></li><li><a href="#au-theory4">Theory 4. Surfaces, interfaces and adhesion</a></li><li><a href="#au-howto">How to run these tutorials (vasp4.sh, collect, analyse)</a></li><li><a href="#au-t1">Tutorial Au-1. Bulk gold with five functionals: equation of state</a></li><li><a href="#au-t2">Tutorial Au-2. Convergence: ENCUT and k-points for a metal</a></li><li><a href="#au-t3">Tutorial Au-3. Cohesive energy: the free atom</a></li><li><a href="#au-t4">Tutorial Au-4. Density of states and band structure</a></li><li><a href="#au-t5">Tutorial Au-5. The Au(111) surface energy (in-session)</a></li><li><a href="#au-c1">Case study C1. Three facets: layers, vacuum, k-points, EDIFF and EDIFFG</a></li><li><a href="#au-c2">Case study C2. How the functional changes everything: a<sub>0</sub>, B, E<sub>coh</sub>, γ(111)</a></li><li><a href="#au-c3">Case study C3. The Au/Cu interface: work of adhesion and interface energy</a></li><li><a href="#au-c4">Case study C4. Spin–orbit coupling: the heavy-atom correction</a></li></ul>
 <details class="au-sec" id="au-theory" open><summary>Theory 1. What a functional is, and the five we use</summary><div class="au-body">
 <p>DFT replaces the many-electron problem with one-electron Kohn–Sham equations. Everything that is hard (the quantum
@@ -621,7 +621,7 @@ datasets: Au</pre></div><p class=fnote>Eleven folders per functional, a = 0.95�
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do
   for d in au_eos/$f/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done
 done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  for d in au_eos/$f/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">done</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_eos</code></td><td>55</td><td>6 min 16 s (4 cores)</td><td>6 min 16 s</td></tr></table><p class="fnote">One after another on 4 cores: about 6 min 16 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_eos</code></td><td>55</td><td>6 min 16 s (4 cores)</td><td>6 min 16 s</td></tr></table><p class="fnote">One after another on 4 cores: about 6 min 16 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <h4>Result</h4>
 <figure class="plot"><img src="plots/au_eos_functionals.png" alt="E(V) for the five functionals with Birch–Murnaghan fits (eq. 7). The same crystal, five different minima." loading="lazy"><figcaption>E(V) for the five functionals with Birch–Murnaghan fits (eq. 7). The same crystal, five different minima.</figcaption></figure>
 <table class="tags"><tr><th>functional</th><th>a<sub>0</sub> (Å)</th><th>B (GPa)</th><th>B′</th><th>max fit residual (meV)</th></tr><tr><td>LDA</td><td>4.0503</td><td>191.5</td><td>5.83</td><td>0.31</td></tr><tr><td>PBE</td><td>4.1564</td><td>138.1</td><td>5.86</td><td>0.56</td></tr><tr><td>PBEsol</td><td>4.0800</td><td>174.0</td><td>5.99</td><td>0.53</td></tr><tr><td>r2SCAN</td><td>4.1272</td><td>152.5</td><td>5.86</td><td>0.80</td></tr><tr><td>PBE-D3BJ</td><td>4.1002</td><td>161.4</td><td>5.89</td><td>0.21</td></tr></table>
@@ -644,7 +644,7 @@ IBRION = -1
 NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 15</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>fcc Au</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>4.160000</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>0.0 0.5 0.5</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>0.5 0.0 0.5</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>0.5 0.5 0.0</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>0 0 0</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
 datasets: Au</pre></div></details>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for d in au_conv/encut/E_* au_conv/kpoints/k_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for d in au_conv/encut/E_* au_conv/kpoints/k_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_conv</code></td><td>16</td><td>1 min 07 s (4 cores)</td><td>1 min 07 s</td></tr></table><p class="fnote">One after another on 4 cores: about 1 min 07 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_conv</code></td><td>16</td><td>1 min 07 s (4 cores)</td><td>1 min 07 s</td></tr></table><p class="fnote">One after another on 4 cores: about 1 min 07 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <figure class="plot"><img src="plots/au_conv_encut.png" alt="Energy per atom against ENCUT (relative to 550 eV)." loading="lazy"><figcaption>Energy per atom against ENCUT (relative to 550 eV).</figcaption></figure>
 <figure class="plot"><img src="plots/au_conv_kpoints.png" alt="Energy per atom against the k-mesh n×n×n (relative to 23). A metal needs a dense mesh: 15×15×15 is within about 1 meV/atom." loading="lazy"><figcaption>Energy per atom against the k-mesh n×n×n (relative to 23). A metal needs a dense mesh: 15×15×15 is within about 1 meV/atom.</figcaption></figure>
 </div></details><details class="au-sec" id="au-t3"><summary>Tutorial Au-3. Cohesive energy: the free atom</summary><div class="au-body">
@@ -675,7 +675,7 @@ NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line
 datasets: Au</pre></div><p class=fnote>ISPIN = 2, MAGMOM = 1, NUPDOWN = 1: one unpaired 6s electron. ISMEAR = 0, SIGMA = 0.01, ISYM = 0. Gamma point only, so vasp4.sh uses vasp_gam.</p></details>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do (cd au_atom/$f &amp;&amp; sbatch vasp4.sh); done
 grep mag= au_atom/*/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do (cd au_atom/$f &amp;&amp; sbatch vasp4.sh); done</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">grep mag= au_atom/*/OSZICAR</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_atom</code></td><td>5</td><td>4 min 28 s (1 GPU, 4 cores)</td><td>7 min 47 s</td></tr></table><p class="fnote">One after another on 4 cores: about 7 min 47 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_atom</code></td><td>5</td><td>4 min 28 s (1 GPU, 4 cores)</td><td>7 min 47 s</td></tr></table><p class="fnote">One after another on 4 cores: about 7 min 47 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <table class="tags"><tr><th>functional</th><th>E<sub>coh</sub> (eV/atom)</th></tr><tr><td>LDA</td><td>4.309</td></tr><tr><td>PBE</td><td>3.034</td></tr><tr><td>PBEsol</td><td>3.720</td></tr><tr><td>r2SCAN</td><td>3.421</td></tr><tr><td>PBE-D3BJ</td><td>3.678</td></tr><tr><td><b>experiment</b></td><td>3.81 thermochemical, 0 K, ±0.01 eV <span class="cite">[brewer1977]</span></td></tr></table>
 </div></details><details class="au-sec" id="au-t4"><summary>Tutorial Au-4. Density of states and band structure</summary><div class="au-body">
 <p><b>Parallel to</b> <a href="S06.03.html">T: Density of states</a> and <a href="S07.02.html">T: Band structure</a>.
@@ -702,7 +702,7 @@ datasets: Au</pre></div></details>
 # when 01_scf has finished:
 cp au_dos/01_scf/CHGCAR au_dos/02_dos/ &amp;&amp; (cd au_dos/02_dos &amp;&amp; sbatch vasp4.sh)
 cp au_dos/01_scf/CHGCAR au_dos/03_bands/ &amp;&amp; (cd au_dos/03_bands &amp;&amp; sbatch vasp4.sh)" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cd au_dos/01_scf &amp;&amp; sbatch vasp4.sh &amp;&amp; cd ../..</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c"># when 01_scf has finished:</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cp au_dos/01_scf/CHGCAR au_dos/02_dos/ &amp;&amp; (cd au_dos/02_dos &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cp au_dos/01_scf/CHGCAR au_dos/03_bands/ &amp;&amp; (cd au_dos/03_bands &amp;&amp; sbatch vasp4.sh)</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_dos</code></td><td>3</td><td>17 s (4 cores)</td><td>17 s</td></tr></table><p class="fnote">One after another on 4 cores: about 17 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_dos</code></td><td>3</td><td>17 s (4 cores)</td><td>17 s</td></tr></table><p class="fnote">One after another on 4 cores: about 17 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <figure class="plot"><img src="plots/au_dos.png" alt="Total and projected DOS. The filled 5d band spans about −8 to −2 eV; E&lt;sub&gt;F&lt;/sub&gt; lies in the flat sp band. d-band centre (eq. 11): -3.81 eV." loading="lazy"><figcaption>Total and projected DOS. The filled 5d band spans about −8 to −2 eV; E<sub>F</sub> lies in the flat sp band. d-band centre (eq. 11): -3.81 eV.</figcaption></figure>
 <figure class="plot"><img src="plots/au_bands.png" alt="Bands along Γ–X–W–L–Γ–K. The flat d bands and one steep sp band crossing E&lt;sub&gt;F&lt;/sub&gt;: a metal." loading="lazy"><figcaption>Bands along Γ–X–W–L–Γ–K. The flat d bands and one steep sp band crossing E<sub>F</sub>: a metal.</figcaption></figure>
 <p class="fnote">Scalar-relativistic PAW, no spin–orbit coupling. In gold, relativity contracts the 6s and expands the 5d
@@ -775,7 +775,7 @@ NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line
 datasets: Au</pre></div></details>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="(cd au_surf_session/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)
 (cd au_surf_session/au111_N5 &amp;&amp; sbatch vasp4.sh)" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">(cd au_surf_session/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">(cd au_surf_session/au111_N5 &amp;&amp; sbatch vasp4.sh)</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_surf_session</code></td><td>2</td><td>38 s (4 cores)</td><td>38 s</td></tr></table><p class="fnote">One after another on 4 cores: about 38 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_surf_session</code></td><td>2</td><td>38 s (4 cores)</td><td>38 s</td></tr></table><p class="fnote">One after another on 4 cores: about 38 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <p>Result (PBE): &gamma;(111) = <b>0.679 J/m<sup>2</sup></b> with 5 layers.
 
 Case study C1 checks this number against thicker slabs and other facets.</p>
@@ -974,7 +974,7 @@ IBRION = -1
 NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 11 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au(110) 7 layers, 15.0 A vacuum, a=4.1564</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.93901863 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  0.00000000 4.15640000 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 23.81705588</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  7</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 7.50000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.46950931 2.07820000 8.96950931</code></td><td>atom 2 position</td></tr><tr><td><code>  0.00000000 0.00000000 10.43901863</code></td><td>atom 3 position</td></tr><tr><td><code>  1.46950931 2.07820000 11.90852794</code></td><td>atom 4 position</td></tr><tr><td><code>  0.00000000 0.00000000 13.37803725</code></td><td>atom 5 position</td></tr><tr><td><code>  1.46950931 2.07820000 14.84754656</code></td><td>atom 6 position</td></tr><tr><td><code>  0.00000000 0.00000000 16.31705588</code></td><td>atom 7 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
 datasets: Au</pre></div><p class=fnote>k-meshes: 15×15×1 for (111) and (100), 15×11×1 for the rectangular (110) cell.</p></details>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for d in au_surf_case/*/bulk_oriented au_surf_case/*/layers/N* au_surf_case/*/vacuum/V*; do (cd $d &amp;&amp; sbatch vasp4.sh); done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for d in au_surf_case/*/bulk_oriented au_surf_case/*/layers/N* au_surf_case/*/vacuum/V*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_surf_case/111</code></td><td>32</td><td>44 min 28 s (1 GPU, 4 cores)</td><td>1 h 28 min</td></tr><tr><td><code>au_surf_case/100</code></td><td>14</td><td>17 min 58 s (1 GPU)</td><td>45 min 11 s</td></tr><tr><td><code>au_surf_case/110</code></td><td>14</td><td>50 min 47 s (4 cores)</td><td>50 min 47 s</td></tr></table><p class="fnote">One after another on 4 cores: about 3 h 04 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_surf_case/111</code></td><td>32</td><td>44 min 28 s (1 GPU, 4 cores)</td><td>1 h 28 min</td></tr><tr><td><code>au_surf_case/100</code></td><td>14</td><td>17 min 58 s (1 GPU)</td><td>45 min 11 s</td></tr><tr><td><code>au_surf_case/110</code></td><td>14</td><td>50 min 47 s (4 cores)</td><td>50 min 47 s</td></tr></table><p class="fnote">One after another on 4 cores: about 3 h 04 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <figure class="plot"><img src="plots/au_surface_layers_vacuum.png" alt="γ against slab thickness (15 Å vacuum) and against vacuum (7 layers), PBE." loading="lazy"><figcaption>γ against slab thickness (15 Å vacuum) and against vacuum (7 layers), PBE.</figcaption></figure>
 <figure class="plot"><img src="plots/au_surface_excess.png" alt="Linear-fit route: E&lt;sub&gt;slab&lt;/sub&gt; − N e&lt;sub&gt;bulk&lt;/sub&gt; against N; the line is fitted to N ≥ 7." loading="lazy"><figcaption>Linear-fit route: E<sub>slab</sub> − N e<sub>bulk</sub> against N; the line is fitted to N ≥ 7.</figcaption></figure>
 <table class="tags"><tr><th>surface</th><th>N=3</th><th>5</th><th>7</th><th>9</th><th>11</th><th>13</th><th>linear fit</th><th>relaxed N=7</th></tr><tr><td>Au(111)</td><td>0.692</td><td>0.679</td><td>0.695</td><td>0.708</td><td>0.691</td><td>0.674</td><td>0.731</td><td>0.693</td></tr><tr><td>Au(100)</td><td>0.888</td><td>0.864</td><td>0.863</td><td>0.858</td><td>0.867</td><td>0.861</td><td>0.861</td><td>0.859</td></tr><tr><td>Au(110)</td><td>0.967</td><td>0.947</td><td>0.943</td><td>0.953</td><td>0.942</td><td>0.939</td><td>0.955</td><td>0.886</td></tr></table>
@@ -989,7 +989,7 @@ Each functional's Au(111) slab (7 layers) is built at that functional's own a<su
   (cd au_func/$f/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)
   (cd au_func/$f/au111_N7 &amp;&amp; sbatch vasp4.sh)
 done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  (cd au_func/$f/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  (cd au_func/$f/au111_N7 &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">done</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_func</code></td><td>10</td><td>12 min 14 s (1 GPU)</td><td>12 min 41 s</td></tr></table><p class="fnote">One after another on 4 cores: about 12 min 41 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_func</code></td><td>10</td><td>12 min 14 s (1 GPU)</td><td>13 min 24 s</td></tr></table><p class="fnote">One after another on 4 cores: about 13 min 24 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <figure class="plot"><img src="plots/au111_gamma_functionals.png" alt="γ(111) with five functionals." loading="lazy"><figcaption>γ(111) with five functionals.</figcaption></figure>
 <table class="tags"><tr><th>functional</th><th>a<sub>0</sub> (Å)</th><th>γ(111) (J/m<sup>2</sup>)</th><th>E<sub>coh</sub> (eV)</th></tr><tr><td>LDA</td><td>4.050</td><td>1.121</td><td>4.31</td></tr><tr><td>PBE</td><td>4.156</td><td>0.695</td><td>3.03</td></tr><tr><td>PBEsol</td><td>4.080</td><td>0.972</td><td>3.72</td></tr><tr><td>r2SCAN</td><td>4.127</td><td>0.855</td><td>3.42</td></tr><tr><td>PBE-D3BJ</td><td>4.100</td><td>1.344</td><td>3.68</td></tr></table>
 <p>Why does D3 raise γ so much? D3 adds an attraction between every pair of atoms within a long cutoff. An atom at the
@@ -1006,227 +1006,227 @@ Treat dispersion-corrected surface energies of metals with care.</p>
 <p>What the numbers say: the closest lattice constant comes from LDA (-0.3 %), the closest cohesive energy from PBEsol (-2.4 %). LDA makes gold +13 % too strongly bound, PBE -20 % too weakly. Each functional has its own pattern of errors, so choose for the property you need and always say which functional you used. Case study C4 adds spin–orbit coupling and checks whether the ranking holds.</p>
 </div></details><details class="au-sec" id="au-c3"><summary>Case study C3. The Au/Cu interface: work of adhesion and interface energy</summary><div class="au-body">
 <div class="callout need"><b>Read first:</b> A coherent p(1×1) Au(111)/Cu(111) cell strains the metals by 6–13 %. This is a model for learning how W<sub>adh</sub> and γ<sub>int</sub> are computed, not a prediction for a real Au/Cu contact, which would relieve the misfit with dislocations (and Au and Cu also form alloys).</div>
-<div class="grid2"><figure class="mol"><div class="mol3d" data-cell="[[8.264982269999999, 0.0, 0.0], [4.13249112, 7.1576846100000004, 0.0], [0.0, 0.0, 39.74387576]]" data-view="side"><script type="text/plain" class="xyz">108
+<div class="grid2"><figure class="mol"><div class="mol3d" data-cell="[[8.264982269999999, 0.0, 0.0], [4.13249112, 7.1576846100000004, 0.0], [0.0, 0.0, 41.18076901]]" data-view="side"><script type="text/plain" class="xyz">108
 from POSCAR
-Au 0.00000 0.00000 7.50000
-Au 1.37750 0.79530 9.89970
-Au 2.75499 1.59060 12.29940
-Au 0.00000 0.00000 14.69910
-Au 1.37750 0.79530 17.09879
-Au 2.75499 1.59060 19.49849
-Cu 0.00000 0.00000 21.74794
-Cu 1.37750 0.79530 23.84712
-Cu 2.75499 1.59060 25.94631
-Cu 0.00000 0.00000 28.04550
-Cu 1.37750 0.79530 30.14469
-Cu 2.75499 1.59060 32.24388
-Au 1.37750 2.38589 7.50000
-Au 2.75499 3.18119 9.89970
-Au 4.13249 3.97649 12.29940
-Au 1.37750 2.38589 14.69910
-Au 2.75499 3.18119 17.09879
-Au 4.13249 3.97649 19.49849
-Cu 1.37750 2.38589 21.74794
-Cu 2.75499 3.18119 23.84712
-Cu 4.13249 3.97649 25.94631
-Cu 1.37750 2.38589 28.04550
-Cu 2.75499 3.18119 30.14469
-Cu 4.13249 3.97649 32.24388
-Au 2.75499 4.77179 7.50000
-Au 4.13249 5.56709 9.89970
-Au 5.50999 6.36239 12.29940
-Au 2.75499 4.77179 14.69910
-Au 4.13249 5.56709 17.09879
-Au 5.50999 6.36239 19.49849
-Cu 2.75499 4.77179 21.74794
-Cu 4.13249 5.56709 23.84712
-Cu 5.50999 6.36239 25.94631
-Cu 2.75499 4.77179 28.04550
-Cu 4.13249 5.56709 30.14469
-Cu 5.50999 6.36239 32.24388
-Au 2.75499 0.00000 7.50000
-Au 4.13249 0.79530 9.89970
-Au 5.50999 1.59060 12.29940
-Au 2.75499 0.00000 14.69910
-Au 4.13249 0.79530 17.09879
-Au 5.50999 1.59060 19.49849
-Cu 2.75499 0.00000 21.74794
-Cu 4.13249 0.79530 23.84712
-Cu 5.50999 1.59060 25.94631
-Cu 2.75499 0.00000 28.04550
-Cu 4.13249 0.79530 30.14469
-Cu 5.50999 1.59060 32.24388
-Au 4.13249 2.38589 7.50000
-Au 5.50999 3.18119 9.89970
-Au 6.88749 3.97649 12.29940
-Au 4.13249 2.38589 14.69910
-Au 5.50999 3.18119 17.09879
-Au 6.88749 3.97649 19.49849
-Cu 4.13249 2.38589 21.74794
-Cu 5.50999 3.18119 23.84712
-Cu 6.88749 3.97649 25.94631
-Cu 4.13249 2.38589 28.04550
-Cu 5.50999 3.18119 30.14469
-Cu 6.88749 3.97649 32.24388
-Au 5.50999 4.77179 7.50000
-Au 6.88749 5.56709 9.89970
-Au 8.26498 6.36239 12.29940
-Au 5.50999 4.77179 14.69910
-Au 6.88749 5.56709 17.09879
-Au 8.26498 6.36239 19.49849
-Cu 5.50999 4.77179 21.74794
-Cu 6.88749 5.56709 23.84712
-Cu 8.26498 6.36239 25.94631
-Cu 5.50999 4.77179 28.04550
-Cu 6.88749 5.56709 30.14469
-Cu 8.26498 6.36239 32.24388
-Au 5.50999 0.00000 7.50000
-Au 6.88749 0.79530 9.89970
-Au 8.26498 1.59060 12.29940
-Au 5.50999 0.00000 14.69910
-Au 6.88749 0.79530 17.09879
-Au 8.26498 1.59060 19.49849
-Cu 5.50999 0.00000 21.74794
-Cu 6.88749 0.79530 23.84712
-Cu 8.26498 1.59060 25.94631
-Cu 5.50999 0.00000 28.04550
-Cu 6.88749 0.79530 30.14469
-Cu 8.26498 1.59060 32.24388
-Au 6.88749 2.38589 7.50000
-Au 8.26498 3.18119 9.89970
-Au 9.64248 3.97649 12.29940
-Au 6.88749 2.38589 14.69910
-Au 8.26498 3.18119 17.09879
-Au 9.64248 3.97649 19.49849
-Cu 6.88749 2.38589 21.74794
-Cu 8.26498 3.18119 23.84712
-Cu 9.64248 3.97649 25.94631
-Cu 6.88749 2.38589 28.04550
-Cu 8.26498 3.18119 30.14469
-Cu 9.64248 3.97649 32.24388
-Au 8.26498 4.77179 7.50000
-Au 9.64248 5.56709 9.89970
-Au 11.01998 6.36239 12.29940
-Au 8.26498 4.77179 14.69910
-Au 9.64248 5.56709 17.09879
-Au 11.01998 6.36239 19.49849
-Cu 8.26498 4.77179 21.74794
-Cu 9.64248 5.56709 23.84712
-Cu 11.01998 6.36239 25.94631
-Cu 8.26498 4.77179 28.04550
-Cu 9.64248 5.56709 30.14469
-Cu 11.01998 6.36239 32.24388
+Au 0.00000 0.00000 8.00000
+Au 1.37750 0.79530 10.60474
+Au 2.75499 1.59060 13.20947
+Au 0.00000 0.00000 15.81421
+Au 1.37750 0.79530 18.41895
+Au 2.75499 1.59060 21.02369
+Cu 0.00000 0.00000 23.31285
+Cu 1.37750 0.79530 25.28643
+Cu 2.75499 1.59060 27.26002
+Cu 0.00000 0.00000 29.23360
+Cu 1.37750 0.79530 31.20718
+Cu 2.75499 1.59060 33.18077
+Au 1.37750 2.38589 8.00000
+Au 2.75499 3.18119 10.60474
+Au 4.13249 3.97649 13.20947
+Au 1.37750 2.38589 15.81421
+Au 2.75499 3.18119 18.41895
+Au 4.13249 3.97649 21.02369
+Cu 1.37750 2.38589 23.31285
+Cu 2.75499 3.18119 25.28643
+Cu 4.13249 3.97649 27.26002
+Cu 1.37750 2.38589 29.23360
+Cu 2.75499 3.18119 31.20718
+Cu 4.13249 3.97649 33.18077
+Au 2.75499 4.77179 8.00000
+Au 4.13249 5.56709 10.60474
+Au 5.50999 6.36239 13.20947
+Au 2.75499 4.77179 15.81421
+Au 4.13249 5.56709 18.41895
+Au 5.50999 6.36239 21.02369
+Cu 2.75499 4.77179 23.31285
+Cu 4.13249 5.56709 25.28643
+Cu 5.50999 6.36239 27.26002
+Cu 2.75499 4.77179 29.23360
+Cu 4.13249 5.56709 31.20718
+Cu 5.50999 6.36239 33.18077
+Au 2.75499 0.00000 8.00000
+Au 4.13249 0.79530 10.60474
+Au 5.50999 1.59060 13.20947
+Au 2.75499 0.00000 15.81421
+Au 4.13249 0.79530 18.41895
+Au 5.50999 1.59060 21.02369
+Cu 2.75499 0.00000 23.31285
+Cu 4.13249 0.79530 25.28643
+Cu 5.50999 1.59060 27.26002
+Cu 2.75499 0.00000 29.23360
+Cu 4.13249 0.79530 31.20718
+Cu 5.50999 1.59060 33.18077
+Au 4.13249 2.38589 8.00000
+Au 5.50999 3.18119 10.60474
+Au 6.88749 3.97649 13.20947
+Au 4.13249 2.38589 15.81421
+Au 5.50999 3.18119 18.41895
+Au 6.88749 3.97649 21.02369
+Cu 4.13249 2.38589 23.31285
+Cu 5.50999 3.18119 25.28643
+Cu 6.88749 3.97649 27.26002
+Cu 4.13249 2.38589 29.23360
+Cu 5.50999 3.18119 31.20718
+Cu 6.88749 3.97649 33.18077
+Au 5.50999 4.77179 8.00000
+Au 6.88749 5.56709 10.60474
+Au 8.26498 6.36239 13.20947
+Au 5.50999 4.77179 15.81421
+Au 6.88749 5.56709 18.41895
+Au 8.26498 6.36239 21.02369
+Cu 5.50999 4.77179 23.31285
+Cu 6.88749 5.56709 25.28643
+Cu 8.26498 6.36239 27.26002
+Cu 5.50999 4.77179 29.23360
+Cu 6.88749 5.56709 31.20718
+Cu 8.26498 6.36239 33.18077
+Au 5.50999 0.00000 8.00000
+Au 6.88749 0.79530 10.60474
+Au 8.26498 1.59060 13.20947
+Au 5.50999 0.00000 15.81421
+Au 6.88749 0.79530 18.41895
+Au 8.26498 1.59060 21.02369
+Cu 5.50999 0.00000 23.31285
+Cu 6.88749 0.79530 25.28643
+Cu 8.26498 1.59060 27.26002
+Cu 5.50999 0.00000 29.23360
+Cu 6.88749 0.79530 31.20718
+Cu 8.26498 1.59060 33.18077
+Au 6.88749 2.38589 8.00000
+Au 8.26498 3.18119 10.60474
+Au 9.64248 3.97649 13.20947
+Au 6.88749 2.38589 15.81421
+Au 8.26498 3.18119 18.41895
+Au 9.64248 3.97649 21.02369
+Cu 6.88749 2.38589 23.31285
+Cu 8.26498 3.18119 25.28643
+Cu 9.64248 3.97649 27.26002
+Cu 6.88749 2.38589 29.23360
+Cu 8.26498 3.18119 31.20718
+Cu 9.64248 3.97649 33.18077
+Au 8.26498 4.77179 8.00000
+Au 9.64248 5.56709 10.60474
+Au 11.01998 6.36239 13.20947
+Au 8.26498 4.77179 15.81421
+Au 9.64248 5.56709 18.41895
+Au 11.01998 6.36239 21.02369
+Cu 8.26498 4.77179 23.31285
+Cu 9.64248 5.56709 25.28643
+Cu 11.01998 6.36239 27.26002
+Cu 8.26498 4.77179 29.23360
+Cu 9.64248 5.56709 31.20718
+Cu 11.01998 6.36239 33.18077
 </script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Au6/Cu6 slab with vacuum (dipole-corrected)</b>: Au<sub>6</sub> Cu<sub>6</sub>, 12 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
-<figure class="mol"><div class="mol3d" data-cell="[[8.264982269999999, 0.0, 0.0], [4.13249112, 7.1576846100000004, 0.0], [0.0, 0.0, 26.99331902]]" data-view="side"><script type="text/plain" class="xyz">108
+<figure class="mol"><div class="mol3d" data-cell="[[8.264982269999999, 0.0, 0.0], [4.13249112, 7.1576846100000004, 0.0], [0.0, 0.0, 27.618422657600956]]" data-view="side"><script type="text/plain" class="xyz">108
 from POSCAR
-Au 0.00000 0.00000 0.00000
-Au 1.37750 0.79530 2.39970
-Au 2.75499 1.59060 4.79940
-Au 0.00000 0.00000 7.19910
-Au 1.37750 0.79530 9.59879
-Au 2.75499 1.59060 11.99849
-Cu 0.00000 0.00000 14.24794
-Cu 1.37750 0.79530 16.34712
-Cu 2.75499 1.59060 18.44631
-Cu 0.00000 0.00000 20.54550
-Cu 1.37750 0.79530 22.64469
-Cu 2.75499 1.59060 24.74388
-Au 1.37750 2.38589 0.00000
-Au 2.75499 3.18119 2.39970
-Au 4.13249 3.97649 4.79940
-Au 1.37750 2.38589 7.19910
-Au 2.75499 3.18119 9.59879
-Au 4.13249 3.97649 11.99849
-Cu 1.37750 2.38589 14.24794
-Cu 2.75499 3.18119 16.34712
-Cu 4.13249 3.97649 18.44631
-Cu 1.37750 2.38589 20.54550
-Cu 2.75499 3.18119 22.64469
-Cu 4.13249 3.97649 24.74388
-Au 2.75499 4.77179 0.00000
-Au 4.13249 5.56709 2.39970
-Au 5.50999 6.36239 4.79940
-Au 2.75499 4.77179 7.19910
-Au 4.13249 5.56709 9.59879
-Au 5.50999 6.36239 11.99849
-Cu 2.75499 4.77179 14.24794
-Cu 4.13249 5.56709 16.34712
-Cu 5.50999 6.36239 18.44631
-Cu 2.75499 4.77179 20.54550
-Cu 4.13249 5.56709 22.64469
-Cu 5.50999 6.36239 24.74388
-Au 2.75499 0.00000 0.00000
-Au 4.13249 0.79530 2.39970
-Au 5.50999 1.59060 4.79940
-Au 2.75499 0.00000 7.19910
-Au 4.13249 0.79530 9.59879
-Au 5.50999 1.59060 11.99849
-Cu 2.75499 0.00000 14.24794
-Cu 4.13249 0.79530 16.34712
-Cu 5.50999 1.59060 18.44631
-Cu 2.75499 0.00000 20.54550
-Cu 4.13249 0.79530 22.64469
-Cu 5.50999 1.59060 24.74388
-Au 4.13249 2.38589 0.00000
-Au 5.50999 3.18119 2.39970
-Au 6.88749 3.97649 4.79940
-Au 4.13249 2.38589 7.19910
-Au 5.50999 3.18119 9.59879
-Au 6.88749 3.97649 11.99849
-Cu 4.13249 2.38589 14.24794
-Cu 5.50999 3.18119 16.34712
-Cu 6.88749 3.97649 18.44631
-Cu 4.13249 2.38589 20.54550
-Cu 5.50999 3.18119 22.64469
-Cu 6.88749 3.97649 24.74388
-Au 5.50999 4.77179 0.00000
-Au 6.88749 5.56709 2.39970
-Au 8.26498 6.36239 4.79940
-Au 5.50999 4.77179 7.19910
-Au 6.88749 5.56709 9.59879
-Au 8.26498 6.36239 11.99849
-Cu 5.50999 4.77179 14.24794
-Cu 6.88749 5.56709 16.34712
-Cu 8.26498 6.36239 18.44631
-Cu 5.50999 4.77179 20.54550
-Cu 6.88749 5.56709 22.64469
-Cu 8.26498 6.36239 24.74388
-Au 5.50999 0.00000 0.00000
-Au 6.88749 0.79530 2.39970
-Au 8.26498 1.59060 4.79940
-Au 5.50999 0.00000 7.19910
-Au 6.88749 0.79530 9.59879
-Au 8.26498 1.59060 11.99849
-Cu 5.50999 0.00000 14.24794
-Cu 6.88749 0.79530 16.34712
-Cu 8.26498 1.59060 18.44631
-Cu 5.50999 0.00000 20.54550
-Cu 6.88749 0.79530 22.64469
-Cu 8.26498 1.59060 24.74388
-Au 6.88749 2.38589 0.00000
-Au 8.26498 3.18119 2.39970
-Au 9.64248 3.97649 4.79940
-Au 6.88749 2.38589 7.19910
-Au 8.26498 3.18119 9.59879
-Au 9.64248 3.97649 11.99849
-Cu 6.88749 2.38589 14.24794
-Cu 8.26498 3.18119 16.34712
-Cu 9.64248 3.97649 18.44631
-Cu 6.88749 2.38589 20.54550
-Cu 8.26498 3.18119 22.64469
-Cu 9.64248 3.97649 24.74388
-Au 8.26498 4.77179 0.00000
-Au 9.64248 5.56709 2.39970
-Au 11.01998 6.36239 4.79940
-Au 8.26498 4.77179 7.19910
-Au 9.64248 5.56709 9.59879
-Au 11.01998 6.36239 11.99849
-Cu 8.26498 4.77179 14.24794
-Cu 9.64248 5.56709 16.34712
-Cu 11.01998 6.36239 18.44631
-Cu 8.26498 4.77179 20.54550
-Cu 9.64248 5.56709 22.64469
-Cu 11.01998 6.36239 24.74388
+Au 0.00000 0.00000 27.12467
+Au 1.37750 0.79530 2.15454
+Au 2.75499 1.59060 4.81188
+Au 1.37750 2.38589 7.46447
+Au 1.37750 0.79530 10.12181
+Au 2.75499 1.59060 12.77011
+Cu 0.00000 0.00000 15.00978
+Cu 1.37750 0.79530 16.98378
+Cu 2.75499 1.59060 18.96238
+Cu 0.00000 0.00000 20.93239
+Cu 1.37750 0.79530 22.91099
+Cu 2.75499 1.59060 24.88500
+Au 1.37750 2.38589 27.12467
+Au 2.75499 3.18119 2.15454
+Au 4.13249 3.97649 4.81188
+Au 2.75499 4.77179 7.46447
+Au 2.75499 3.18119 10.12181
+Au 4.13249 3.97649 12.77011
+Cu 1.37750 2.38589 15.00978
+Cu 2.75499 3.18119 16.98378
+Cu 4.13249 3.97649 18.96238
+Cu 1.37750 2.38589 20.93239
+Cu 2.75499 3.18119 22.91099
+Cu 4.13249 3.97649 24.88500
+Au 2.75499 4.77179 27.12467
+Au 4.13249 5.56709 2.15454
+Au 5.50999 6.36239 4.81188
+Au 4.13249 7.15768 7.46447
+Au 4.13249 5.56709 10.12181
+Au 5.50999 6.36239 12.77011
+Cu 2.75499 4.77179 15.00978
+Cu 4.13249 5.56709 16.98378
+Cu 5.50999 6.36239 18.96238
+Cu 2.75499 4.77179 20.93239
+Cu 4.13249 5.56709 22.91099
+Cu 5.50999 6.36239 24.88500
+Au 2.75499 0.00000 27.12467
+Au 4.13249 0.79530 2.15454
+Au 5.50999 1.59060 4.81188
+Au 4.13249 2.38589 7.46447
+Au 4.13249 0.79530 10.12181
+Au 5.50999 1.59060 12.77011
+Cu 2.75499 0.00000 15.00978
+Cu 4.13249 0.79530 16.98378
+Cu 5.50999 1.59060 18.96238
+Cu 2.75499 0.00000 20.93239
+Cu 4.13249 0.79530 22.91099
+Cu 5.50999 1.59060 24.88500
+Au 4.13249 2.38589 27.12467
+Au 5.50999 3.18119 2.15454
+Au 6.88749 3.97649 4.81188
+Au 5.50999 4.77179 7.46447
+Au 5.50999 3.18119 10.12181
+Au 6.88749 3.97649 12.77011
+Cu 4.13249 2.38589 15.00978
+Cu 5.50999 3.18119 16.98378
+Cu 6.88749 3.97649 18.96238
+Cu 4.13249 2.38589 20.93239
+Cu 5.50999 3.18119 22.91099
+Cu 6.88749 3.97649 24.88500
+Au 5.50999 4.77179 27.12467
+Au 6.88749 5.56709 2.15454
+Au 8.26498 6.36239 4.81188
+Au 6.88749 7.15768 7.46447
+Au 6.88749 5.56709 10.12181
+Au 8.26498 6.36239 12.77011
+Cu 5.50999 4.77179 15.00978
+Cu 6.88749 5.56709 16.98378
+Cu 8.26498 6.36239 18.96238
+Cu 5.50999 4.77179 20.93239
+Cu 6.88749 5.56709 22.91099
+Cu 8.26498 6.36239 24.88500
+Au 5.50999 0.00000 27.12467
+Au 6.88749 0.79530 2.15454
+Au 8.26498 1.59060 4.81188
+Au 6.88749 2.38589 7.46447
+Au 6.88749 0.79530 10.12181
+Au 8.26498 1.59060 12.77011
+Cu 5.50999 0.00000 15.00978
+Cu 6.88749 0.79530 16.98378
+Cu 8.26498 1.59060 18.96238
+Cu 5.50999 0.00000 20.93239
+Cu 6.88749 0.79530 22.91099
+Cu 8.26498 1.59060 24.88500
+Au 6.88749 2.38589 27.12467
+Au 8.26498 3.18119 2.15454
+Au 9.64248 3.97649 4.81188
+Au 8.26498 4.77179 7.46447
+Au 8.26498 3.18119 10.12181
+Au 9.64248 3.97649 12.77011
+Cu 6.88749 2.38589 15.00978
+Cu 8.26498 3.18119 16.98378
+Cu 9.64248 3.97649 18.96238
+Cu 6.88749 2.38589 20.93239
+Cu 8.26498 3.18119 22.91099
+Cu 9.64248 3.97649 24.88500
+Au 8.26498 4.77179 27.12467
+Au 9.64248 5.56709 2.15454
+Au 11.01998 6.36239 4.81188
+Au 9.64248 7.15768 7.46447
+Au 9.64248 5.56709 10.12181
+Au 11.01998 6.36239 12.77011
+Cu 8.26498 4.77179 15.00978
+Cu 9.64248 5.56709 16.98378
+Cu 11.01998 6.36239 18.96238
+Cu 8.26498 4.77179 20.93239
+Cu 9.64248 5.56709 22.91099
+Cu 11.01998 6.36239 24.88500
 </script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>6Au/6Cu superlattice (two interfaces)</b>: Au<sub>6</sub> Cu<sub>6</sub>, 12 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure></div>
 <details class="script"><summary>Input files in <code>au_cu_iface/avg/slab_Au6Cu6/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au6/Cu6 bilayer slab
 GGA = PE
@@ -1246,7 +1246,9 @@ EDIFFG = -0.02
 ISIF = 2
 IDIPOL = 3
 LDIPOL = .TRUE.   ! Au and Cu faces differ: correct the dipole across the vacuum
-DIPOL = 0.5 0.5 0.5095</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au6Cu6 slab</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.75499409 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.37749704 2.38589487 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 39.74387576</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Au Cu</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  6 6</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 7.50000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.37749704 0.79529829 9.89969866</code></td><td>atom 2 position</td></tr><tr><td><code>  2.75499409 1.59059658 12.29939732</code></td><td>atom 3 position</td></tr><tr><td><code>  0.00000000 0.00000000 14.69909598</code></td><td>atom 4 position</td></tr><tr><td><code>  1.37749704 0.79529829 17.09879464</code></td><td>atom 5 position</td></tr><tr><td><code>  2.75499409 1.59059658 19.49849329</code></td><td>atom 6 position</td></tr><tr><td><code>  0.00000000 0.00000000 21.74793655</code></td><td>atom 7 position</td></tr><tr><td><code>  1.37749704 0.79529829 23.84712439</code></td><td>atom 8 position</td></tr><tr><td><code>  2.75499409 1.59059658 25.94631223</code></td><td>atom 9 position</td></tr><tr><td><code>  0.00000000 0.00000000 28.04550008</code></td><td>atom 10 position</td></tr><tr><td><code>  1.37749704 0.79529829 30.14468792</code></td><td>atom 11 position</td></tr><tr><td><code>  2.75499409 1.59059658 32.24387576</code></td><td>atom 12 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+DIPOL = 0.5 0.5 0.5000
+AMIN = 0.01      ! damp long-wavelength charge mixing: long slab cell (charge sloshing otherwise)
+NELM = 120</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au6Cu6 slab (layer spacings from relaxed strained bulk)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.75499409 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.37749704 2.38589487 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 41.18076901</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Au Cu</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  6 6</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 8.00000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.37749704 0.79529829 10.60473705</code></td><td>atom 2 position</td></tr><tr><td><code>  2.75499409 1.59059658 13.20947411</code></td><td>atom 3 position</td></tr><tr><td><code>  0.00000000 0.00000000 15.81421116</code></td><td>atom 4 position</td></tr><tr><td><code>  1.37749704 0.79529829 18.41894822</code></td><td>atom 5 position</td></tr><tr><td><code>  2.75499409 1.59059658 21.02368527</code></td><td>atom 6 position</td></tr><tr><td><code>  0.00000000 0.00000000 23.31284609</code></td><td>atom 7 position</td></tr><tr><td><code>  1.37749704 0.79529829 25.28643067</code></td><td>atom 8 position</td></tr><tr><td><code>  2.75499409 1.59059658 27.26001526</code></td><td>atom 9 position</td></tr><tr><td><code>  0.00000000 0.00000000 29.23359984</code></td><td>atom 10 position</td></tr><tr><td><code>  1.37749704 0.79529829 31.20718443</code></td><td>atom 11 position</td></tr><tr><td><code>  2.75499409 1.59059658 33.18076901</code></td><td>atom 12 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
 datasets: Au Cu</pre></div><p class=fnote>IDIPOL = 3, LDIPOL = .TRUE.: the slab is asymmetric (Au on one side, Cu on the other), so a dipole correction removes the artificial field across the vacuum. AMIN = 0.01: this cell is over 40 Å long, and with the default mixing the charge density sloshed back and forth between the ends and never converged (our first attempt failed this way). A smaller AMIN damps those long-wavelength oscillations. The layer spacings start from the relaxed strained bulk (bulk_Au_strained, bulk_Cu_strained), not from unstrained gold and copper.</p></details>
 <details class="script"><summary>Input files in <code>au_cu_iface/avg/bulk_Cu_strained/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = strained Cu bulk (111)
 GGA = PE
@@ -1264,12 +1266,17 @@ IBRION = 2
 NSW = 80
 EDIFFG = -0.02
 ISIF = 3
-LATTICE_CONSTRAINTS = .FALSE. .FALSE. .TRUE.   ! relax c only, in-plane fixed</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 7</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Cu strained</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.75499409 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.37749704 2.38589487 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 6.29756353</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Cu</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  3</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 0.00000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.37749704 0.79529829 2.09918784</code></td><td>atom 2 position</td></tr><tr><td><code>  2.75499409 1.59059658 4.19837569</code></td><td>atom 3 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+LATTICE_CONSTRAINTS = .FALSE. .FALSE. .TRUE.   ! relax c only, in-plane fixed</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 7</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Cu strained                             </code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>    1.000000000000000     </code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>     2.7549940899999998    0.0000000000000000    0.0000000000000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>     1.3774970400000000    2.3858948700000000    0.0000000000000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>     0.0000000000000000    0.0000000000000000    5.9207537525770340</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Cu            </code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>     3</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>     1.0000000000000000    1.0000000000000000    1.0000000000000000</code></td><td>atom 1 position</td></tr><tr><td><code>     0.3333333321234093    0.3333333333333357    0.3333333328040311</code></td><td>atom 2 position</td></tr><tr><td><code>     0.6666666678765907    0.6666666666666643    0.6666666671959689</code></td><td>atom 3 position</td></tr><tr><td><code> </code></td><td></td></tr><tr><td><code>  0.00000000E+00  0.00000000E+00  0.00000000E+00</code></td><td></td></tr><tr><td><code>  0.00000000E+00  0.00000000E+00  0.00000000E+00</code></td><td></td></tr><tr><td><code>  0.00000000E+00  0.00000000E+00  0.00000000E+00</code></td><td></td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
 datasets: Cu</pre></div><p class=fnote>ISIF = 3 with LATTICE_CONSTRAINTS = .FALSE. .FALSE. .TRUE.: the in-plane lattice stays fixed, only c relaxes.</p></details>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for t in avg Cu_matched; do for d in au_cu_iface/$t/*; do (cd $d &amp;&amp; sbatch vasp4.sh); done; done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for t in avg Cu_matched; do for d in au_cu_iface/$t/*; do (cd $d &amp;&amp; sbatch vasp4.sh); done; done</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_cu_iface</code></td><td>9</td><td>1 h 17 min (1 GPU, 4 cores)</td><td>1 h 48 min</td></tr></table><p class="fnote">One after another on 4 cores: about 1 h 48 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
-<p><i>Results not yet available. The interface relaxations did not converge (the starting geometry needs rebuilding), so no W<sub>adh</sub> or γ<sub>int</sub> is reported yet. The inputs above show how the calculation is set up.</i></p>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_cu_iface</code></td><td>12</td><td>1 h 43 min (1 GPU, 16 cores, 4 cores)</td><td>2 h 15 min</td></tr></table><p class="fnote">One after another on 4 cores: about 2 h 15 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<table class="tags"><tr><th>model</th><th>strain Au / Cu (%)</th><th>W<sub>adh</sub> (J/m<sup>2</sup>)</th><th>γ<sub>int</sub> (J/m<sup>2</sup>)</th><th>γ Au strained</th><th>γ Cu strained</th></tr><tr><td>average lattice (Au −, Cu + strained)</td><td>-6.3 / +7.2</td><td>1.83</td><td>-0.20</td><td>0.35</td><td>1.28</td></tr><tr><td>Au strained to Cu</td><td>-12.5 / +0.0</td><td>1.17</td><td>0.23</td><td>0.04</td><td>1.32</td></tr></table>
 <p class="fnote">Check the Dupré relation yourself: W<sub>adh</sub> &asymp; γ<sub>Au</sub> + γ<sub>Cu</sub> − γ<sub>int</sub>, with all three at the same strain.</p>
+<p class="fnote">Two lessons from running this. (1) <b>Re-relax after a large cell change.</b> The strained bulk cells and the superlattices use ISIF = 3,
+and VASP keeps the plane-wave basis of the starting cell. The Au cell strained to Cu grew by a third along c, so its first final energy was too high
+(Pulay stress) and gave a negative Au surface energy and a broken Dupré relation. Restarting each ISIF = 3 run from its CONTCAR fixed both.
+(2) <b>Build slabs with the strained layer spacing.</b> A slab started from the unstrained spacing split in two during relaxation.
+At −12.5 % strain the Au surface energy is close to zero: a further sign that this coherent cell is a teaching model, far from real gold.</p>
 </div></details><details class="au-sec" id="au-c4"><summary>Case study C4. Spin–orbit coupling: the heavy-atom correction</summary><div class="au-body">
 <p>Gold is heavy (Z = 79): its inner electrons move fast enough that relativity matters. The PAW datasets already include
 the <b>scalar-relativistic</b> part (mass–velocity and Darwin terms), which is what makes gold yellow and its 6s orbital
@@ -1323,7 +1330,7 @@ datasets: Au</pre></div><p class=fnote>The atom: MAGMOM = 0 0 1 replaces ISPIN =
   (cd au_soc/$f/atom &amp;&amp; sbatch vasp4.sh)
   for d in au_soc/$f/eos/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done
 done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  (cd au_soc/$f/atom &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  for d in au_soc/$f/eos/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">done</span></div></div></div>
-<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_soc</code></td><td>60</td><td>1 h 23 min (1 GPU, 4 cores)</td><td>1 h 13 min</td></tr></table><p class="fnote">One after another on 4 cores: about 1 h 13 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.4</sup> in the atom count N fitted to 30 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_soc</code></td><td>60</td><td>1 h 23 min (1 GPU, 4 cores)</td><td>1 h 13 min</td></tr></table><p class="fnote">One after another on 4 cores: about 1 h 13 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.1</sup> in the atom count N fitted to 26 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
 <p><b>Cost.</b> The same PBE bulk point (a = 4.16 Å) run alone on 4 cores took
 9.5 s with SOC against 4.0 s without
 (2.4×): spinors double the basis, the wavefunctions are
