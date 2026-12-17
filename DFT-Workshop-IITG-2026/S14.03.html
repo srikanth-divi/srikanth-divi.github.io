@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S14.03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T15 · Reaction barriers: nudged elastic band (plain, preliminary) — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T15 · Reaction barriers: nudged elastic band (plain, preliminary)</h1>
 
 <p class="meta">Tutorial T15 · Day 3, hands-on session from 14:00 IST · Basic · about 10 min · inputs in <code>WS_in/tutorials/D3/S14/S14.03/</code></p>
@@ -28,7 +28,7 @@ climbing-image variant then pushes the highest image onto the saddle point. Only
 </div><div class="callout need"><b>What we need:</b> <ul><li>The energy of each image relative to the initial state, and the highest one.</li>
 <li>An honest statement of what this number is and is not.</li></ul>
 </div></div>
-<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+<h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
 from POSCAR
 Cu 0.00000 0.00000 7.50000
 Cu 2.57094 0.00000 7.50000
@@ -182,7 +182,23 @@ Cu 16.70996 11.13599 13.75215
 Cu 19.28298 11.13332 13.75611
 H 17.54428 8.21113 16.79750
 H 17.16866 8.86172 16.79750
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Image 00: H2 above Cu(111) (initial state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 00: H2 above Cu(111) (initial state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.5873316698220865, 0.0, 0.0], [0.0, 3.5873316698220865, 0.0], [0.0, 0.0, 3.5873316698220865]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.58733 0.00000 0.00000
+Cu 0.00000 3.58733 0.00000
+Cu 3.58733 3.58733 0.00000
+Cu 0.00000 0.00000 3.58733
+Cu 3.58733 0.00000 3.58733
+Cu 0.00000 3.58733 3.58733
+Cu 3.58733 3.58733 3.58733
+Cu 0.00000 1.79367 1.79367
+Cu 3.58733 1.79367 1.79367
+Cu 1.79367 0.00000 1.79367
+Cu 1.79367 3.58733 1.79367
+Cu 1.79367 1.79367 0.00000
+Cu 1.79367 1.79367 3.58733
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.587 Å (from the slab&#x27;s nearest-neighbour distance 2.537 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 12.0 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
 from POSCAR
 Cu 0.00000 0.00000 7.50000
 Cu 2.57094 0.00000 7.50000
@@ -336,7 +352,23 @@ Cu 16.71713 11.14037 13.80604
 Cu 19.29270 11.13611 13.75032
 H 18.02635 7.36168 14.72887
 H 16.67405 9.70393 14.72887
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Image 06: two H adsorbed (final state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 06: two H adsorbed (final state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.576041759240707, 0.0, 0.0], [0.0, 3.576041759240707, 0.0], [0.0, 0.0, 3.576041759240707]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.57604 0.00000 0.00000
+Cu 0.00000 3.57604 0.00000
+Cu 3.57604 3.57604 0.00000
+Cu 0.00000 0.00000 3.57604
+Cu 3.57604 0.00000 3.57604
+Cu 0.00000 3.57604 3.57604
+Cu 3.57604 3.57604 3.57604
+Cu 0.00000 1.78802 1.78802
+Cu 3.57604 1.78802 1.78802
+Cu 1.78802 0.00000 1.78802
+Cu 1.78802 3.57604 1.78802
+Cu 1.78802 1.78802 0.00000
+Cu 1.78802 1.78802 3.57604
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.576 Å (from the slab&#x27;s nearest-neighbour distance 2.529 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 14.1 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/D5_neb_h2_dissociation/cu111/03_neb_plain</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D5 CI-NEB H2 dissociation
@@ -454,6 +486,8 @@ climbing-image run, a frequency check at the saddle and zero-point corrections a
 <p><b>Never mix versions.</b> These runs used VASP 6.4.3; the adsorption energies of earlier tutorials used 6.5.1. Differences are
 taken only within one set.</p>
 
+
+
 <div class="callout have"><b>Check:</b> Highest plain-NEB image: 0.62 eV above the IS on Cu(111), 0.35 eV on Pd1/Cu(111). Plain NEB, preliminary.
 </div>
 <h3>If your number is off</h3><ul><li>The highest image is an end point → the end states were not relaxed, or the images were interpolated through atoms.</li>
@@ -465,7 +499,7 @@ taken only within one set.</p>
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Henkelman, Graeme et al. (2000). <i>A climbing image nudged elastic band method for finding saddle points and minimum energy paths</i>. The Journal of Chemical Physics, 113, 9901–9904. <a href="https://doi.org/10.1063/1.1329672">doi:10.1063/1.1329672</a></li><li>Henkelman, Graeme and Jónsson, Hannes (2000). <i>Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points</i>. The Journal of Chemical Physics, 113, 9978–9985. <a href="https://doi.org/10.1063/1.1323224">doi:10.1063/1.1323224</a></li><li>Hammer, B. and Nørskov, J.K. (1995). <i>Electronic factors determining the reactivity of metal surfaces</i>. Surface Science, 343, 211–220. <a href="https://doi.org/10.1016/0039-6028(96)80007-0">doi:10.1016/0039-6028(96)80007-0</a></li></ul>
 
-<div class="ws-done callout need" data-page="S14.03"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="S14.03"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="S14.03" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>

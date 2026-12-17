@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="atoms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T1 · First steps: the C atom, the O atom and the O2 molecule — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T1 · First steps: the C atom, the O atom and the O2 molecule</h1>
 
 <p class="meta">Tutorial T1 · Day 1, hands-on session from 14:30 IST · inputs taken from the finished reference run</p>
@@ -37,11 +37,11 @@ run for comparison.</li></ul>
 <h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[10.0, 0.0, 0.0], [0.0, 10.5, 0.0], [0.0, 0.0, 11.0]]"><script type="text/plain" class="xyz">1
 from POSCAR
 C 5.00000 5.25000 5.50000
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>One C atom in a 10 × 10.5 × 11 Å box (the O atom sits in the same box)</b>: C, 1 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[10.0, 0.0, 0.0], [0.0, 10.5, 0.0], [0.0, 0.0, 11.0]]"><script type="text/plain" class="xyz">2
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>One C atom in a 10 × 10.5 × 11 Å box (the O atom sits in the same box)</b>: C, 1 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><p class="latt"><b>No crystal lattice:</b> an isolated atom in a 10.0 × 10.5 × 11.0 Å box. The box is only a container; the nearest periodic copy is 10.0 Å away, chosen so that the copies barely interact.</p><figure class="mol"><div class="mol3d" data-cell="[[10.0, 0.0, 0.0], [0.0, 10.5, 0.0], [0.0, 0.0, 11.0]]"><script type="text/plain" class="xyz">2
 from POSCAR
 O 5.00000 5.25000 4.88341
 O 5.00000 5.25000 6.11659
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>O2 at the relaxed bond length, same box</b>: O<sub>2</sub>, 2 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>O2 at the relaxed bond length, same box</b>: O<sub>2</sub>, 2 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><p class="latt"><b>No crystal lattice:</b> an isolated molecule in a 10.0 × 10.5 × 11.0 Å box. The box is only a container; the nearest periodic copy is 9.8 Å away, chosen so that the copies barely interact.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/atoms/C_atom/02_spin_triplet</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = carbon atom, spin-polarised (triplet)
@@ -205,6 +205,56 @@ cannot describe that state properly.) The relaxed bond is 1.233 Å.</p>
 you would get 6.58 eV, half an electronvolt more, from the atom reference alone. Both are larger than experiment. PBE is known
 to overbind O2, and this is why oxide formation energies computed with GGA usually carry a fitted O2 correction.</p>
 
+
+<h3 id="vs-experiment">Comparison with experiment</h3><table class="tags"><tr><th>quantity</th><th>this calculation</th><th>experiment</th><th>error</th><th>experimental conditions and source</th></tr><tr><td>O<sub>2</sub> bond length (Å)</td><td>1.233</td><td>1.208</td><td><span class="gr gr-poor" title="poor agreement with experiment">+2.1 %</span></td><td class='fnote'>O2 ground state (triplet), spectroscopic equilibrium bond length r_e; Huber &amp; Herzberg, Constants of Diatomic Molecules (1979), via the NIST Chemistry WebBook<br>PBE makes the O=O bond about 2 % too long; the check window on this page (1.22–1.24 Å) is for PBE, not for experiment.</td></tr><tr><td>O<sub>2</sub> binding energy (eV)</td><td>6.07</td><td>5.21</td><td><span class="gr gr-poor" title="poor agreement with experiment">+16.4 %</span></td><td class='fnote'>O2 dissociation energy without zero-point energy, D_e = D_0 + ZPE (D_0 = 5.1156 eV); Huber &amp; Herzberg via the NIST Chemistry WebBook; Brix &amp; Herzberg, Can. J. Phys. 32, 110 (1954)<br>Compared with D<sub>e</sub>, which has no zero-point energy, like the DFT number. PBE overbinds O<sub>2</sub> by close to 1 eV, a known GGA error; it is why oxide formation energies need a correction. Do not compare the 1.14 eV triplet–nonmagnetic gap with the 0.98 eV singlet excitation of O<sub>2</sub>: those are different states.</td></tr></table><p class="grleg"><span class="gr gr-good">green</span> good, <span class="gr gr-fair">orange</span> moderate, <span class="gr gr-poor">red</span> poor agreement with experiment: bond length green ≤ 1 %, orange ≤ 2 %, red beyond; binding energy green ≤ 5 %, orange ≤ 15 %, red beyond. <a href="#grading">How the colours are decided</a>.</p><details class="crit" id="grading"><summary><b>How the colours are decided: accuracy, precision, and energy vs force criteria</b></summary>
+<p><b>Two different questions.</b> A computed number can disagree with experiment for two reasons. <i>Precision</i> (numerical
+convergence): would the number change if we used more plane waves, more k-points, a tighter SCF or a tighter relaxation? That is
+under our control and is set by ENCUT, the k-mesh, EDIFF and EDIFFG. <i>Accuracy</i> (the physics): even a perfectly converged
+calculation carries the error of the exchange–correlation functional, the frozen PAW core, the neglected zero-point and thermal
+motion, and the model (a perfect crystal, a small slab, one adsorbate in a p(3×3) cell). The colours grade <b>accuracy</b>: the
+difference from a measured value. They are meaningful only once precision is much better than the threshold. A colour is never a
+verdict on whether you ran the tutorial correctly.</p>
+<p><b>Why the thresholds differ by property.</b> They are set from the spread one expects for a good, standard functional
+(PBE-class GGA, or better) on well-measured reference systems, so that green means "as good as this level of theory usually gets",
+orange "typical GGA error, usable for trends", and red "a systematic failure that must be explained before the number is used".</p>
+<table class="tags"><tr><th>property</th><th>thresholds</th><th>why there</th></tr><tr><td>lattice constant</td><td>green ≤ 1 %, orange ≤ 2 %, red beyond</td><td>PBE overestimates and LDA underestimates a<sub>0</sub> by ≈ 1–2 %; the best functionals reach ≈ 0.5 %.</td></tr><tr><td>bulk modulus</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>A curvature (second derivative): more sensitive to the functional and to fit noise; ±5–10 % is typical even for good functionals.</td></tr><tr><td>cohesive energy</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>An energy difference between a solid and a free atom, where self-interaction and atomic multiplets do not cancel; GGA errors of 5–20 % are common.</td></tr><tr><td>band gap</td><td>green ≤ 10 %, orange ≤ 30 %, red beyond</td><td>Semi-local functionals lack the derivative discontinuity; Kohn–Sham gaps are systematically 30–50 % too small.</td></tr><tr><td>surface energy</td><td>green ≤ 10 %, orange ≤ 25 %, red beyond</td><td>Surface energies are under-estimated by GGA (missing long-range correlation at the surface); experimental values themselves scatter by ≈ 10 %.</td></tr><tr><td>work function</td><td>green ≤ 0.1 eV, orange ≤ 0.3 eV, red beyond</td><td>Work functions from slabs usually agree to 0.1–0.2 eV; the measured value depends on surface cleanliness and steps.</td></tr><tr><td>frequency</td><td>green ≤ 3 %, orange ≤ 8 %, red beyond</td><td>Harmonic finite-difference frequencies agree with measured fundamentals to a few per cent; anharmonicity is a few per cent for H stretches.</td></tr><tr><td>adsorption energy</td><td>green ≤ 0.1 eV, orange ≤ 0.25 eV, red beyond</td><td>GGA adsorption energies carry ≈ 0.1–0.2 eV errors; differences between sites are more reliable than absolute values.</td></tr><tr><td>barrier</td><td>green ≤ 0.1 eV, orange ≤ 0.25 eV, red beyond</td><td>Barriers inherit the adsorption-energy error and the GGA tendency to under-estimate barriers by ≈ 0.1–0.2 eV.</td></tr><tr><td>magnetic moment</td><td>green ≤ 0.05 μB, orange ≤ 0.2 μB, red beyond</td><td>Spin moments are sensitive to the volume and to the functional near a magnetic instability (Pd is the textbook case).</td></tr><tr><td>voltage</td><td>green ≤ 0.1 V, orange ≤ 0.3 V, red beyond</td><td>Voltages are energy differences across a redox change; plain GGA under-binds localised d electrons and under-estimates them by up to 1 V.</td></tr><tr><td>bond length</td><td>green ≤ 1 %, orange ≤ 2 %, red beyond</td><td>Bond lengths of light molecules are accurate to ≈ 1 % in GGA.</td></tr><tr><td>binding energy</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>GGA over-binds O<sub>2</sub> by ≈ 1 eV (≈ 20 %); H<sub>2</sub> is within a few per cent.</td></tr></table>
+<p><b>Energy criterion or force criterion? Both, for different things.</b></p>
+<ul>
+<li><b>EDIFF</b> (eV) stops the <i>electronic</i> loop: the SCF ends when the total energy changes by less than EDIFF between two steps.
+It sets how well the density, and therefore every energy, force and stress, is converged at <i>fixed</i> atoms. Energy errors are
+second order in the density error, but forces and stresses are first order, so they need a tighter EDIFF than the energy alone
+(10<sup>−6</sup> eV here, 10<sup>−7</sup>–10<sup>−8</sup> eV for finite-difference phonons).</li>
+<li><b>EDIFFG</b> stops the <i>ionic</i> loop (relaxation). If positive, it is an energy criterion (stop when the energy changes by less
+than EDIFFG between ionic steps); if negative, a force criterion (stop when every force is below |EDIFFG| eV/Å). Near a minimum
+the energy is flat (quadratic) while the force is linear in the displacement, so <b>an energy criterion can stop a relaxation while
+atoms are still 0.01–0.05 Å from their minimum</b>. That matters little for a total energy and a lot for a bond length, an
+interlayer relaxation or a vibrational frequency. Use a force criterion (EDIFFG = −0.01 to −0.02 eV/Å) whenever geometry or
+curvature is the result.</li>
+<li><b>Stress</b> matters for cell relaxations (ISIF = 3): it converges much more slowly with ENCUT than the energy (Pulay stress),
+which is why lattice constants are taken from an energy-vs-volume fit at fixed ENCUT and not from one ISIF = 3 run at a low cutoff.</li>
+</ul>
+<p><b>What this means for each kind of result.</b></p>
+<ul>
+<li><b>Equation of state (a<sub>0</sub>, B, B′) of a 1-atom fcc or bcc cell:</b> every atom sits on an inversion centre, so the forces are
+zero by symmetry at every volume. Only the energy (EDIFF) and the k-mesh/ENCUT matter. a<sub>0</sub> is the position of the minimum
+and is robust; B is the <i>curvature</i>, a second derivative, so it amplifies energy noise: 0.1 meV of scatter can move B by a few
+GPa. That is why the fit residuals are shown, and why B has looser thresholds than a<sub>0</sub>.</li>
+<li><b>Experiment must be made comparable.</b> DFT gives a static lattice at 0 K. Measured a<sub>0</sub> includes thermal expansion and
+zero-point vibration (≈ 0.2–0.5 % for light metals, less for Au), so compare with the zero-point-corrected value where it exists.
+Measured B is usually from ultrasonic elastic constants at room temperature, ≈ 2–5 % softer than the static value.
+Cohesive energies must have the isolated atom in its spin-polarised ground state.</li>
+<li><b>Slabs, adsorption and barriers</b> depend on both: a force-converged relaxation (EDIFFG &lt; 0) and an energy difference
+between calculations that share ENCUT, k-density, smearing and PAW set, so that systematic errors cancel. Errors are then quoted in
+eV, not %, because the quantity is itself a small difference.</li>
+<li><b>Vibrational frequencies</b> are curvatures by finite differences: they need a tight SCF (EDIFF ≤ 10<sup>−7</sup> eV), a
+force-relaxed minimum and a displacement step of ≈ 0.01–0.015 Å. They are harmonic; measured fundamentals include anharmonicity,
+which lowers an H–H or metal–H stretch by a few per cent, so a harmonic value a little <i>above</i> experiment is expected.</li>
+<li><b>Band gaps</b> from semi-local functionals are Kohn–Sham eigenvalue differences, not quasiparticle gaps: a PBE gap 30–50 % too
+small is the expected, well-understood failure (red) and is the reason hybrid functionals or GW are used.</li>
+</ul>
+<p><b>How to use the colours.</b> Green and orange numbers can be used for trends between similar systems. A red number is not
+"wrong" in the sense of a bug; it tells you that the method has a systematic error for this property, and the discussion on the
+page says which.</p></details>
 <div class="callout have"><b>Check:</b> Your C and O triplet energies should agree with the table to a few meV. The O2 bond should come out between 1.22 and 1.24 Å, and E_b near 6.1 eV.</div>
 <h3>If your number is off</h3><ul><li>Moment 0 in a triplet run → MAGMOM or NUPDOWN missing, or ISPIN = 1.</li>
 <li>The atom energy changes by 0.1–0.3 eV between two runs that should be the same → the occupations differ (smeared versus whole
@@ -220,7 +270,7 @@ tables. Twice that value is the experimental dissociation energy D0. Add the zer
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Perdew, John P. et al. (1996). <i>Generalized Gradient Approximation Made Simple</i>. Physical Review Letters, 77, 3865–3868. <a href="https://doi.org/10.1103/physrevlett.77.3865">doi:10.1103/physrevlett.77.3865</a></li><li>Blöchl, P. E. (1994). <i>Projector augmented-wave method</i>. Physical Review B, 50, 17953–17979. <a href="https://doi.org/10.1103/physrevb.50.17953">doi:10.1103/physrevb.50.17953</a></li><li>Kresse, G. and Joubert, D. (1999). <i>From ultrasoft pseudopotentials to the projector augmented-wave method</i>. Physical Review B, 59, 1758–1775. <a href="https://doi.org/10.1103/physrevb.59.1758">doi:10.1103/physrevb.59.1758</a></li><li>Chase, Jr., M. W. (1998). <i>NIST-JANAF Thermochemical Tables, Fourth Edition (J. Phys. Chem. Ref. Data, Monograph 9)</i>. American Chemical Society and American Institute of Physics for NIST. <a href="https://janaf.nist.gov/tables/H-050.html">https://janaf.nist.gov/tables/H-050.html</a></li><li>VASP Software GmbH (n.d.). <i>VASP Wiki</i>. . <a href="https://www.vasp.at/wiki/">https://www.vasp.at/wiki/</a></li></ul>
 
-<div class="ws-done callout need" data-page="atoms"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="atoms"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="atoms" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>

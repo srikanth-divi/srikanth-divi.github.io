@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S06.03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T6 · Density of states: metal or semiconductor — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T6 · Density of states: metal or semiconductor</h1>
 
 <p class="meta">Tutorial T6 · Day 1, hands-on session from 15:45 IST · Basic · about 8 min · inputs in <code>WS_in/tutorials/D1/S06/S06.03/</code></p>
@@ -28,7 +28,7 @@ reads the converged density and does not change it.
 </div><div class="callout need"><b>What we need:</b> <ul><li>E<sub>F</sub> and the DOS at E<sub>F</sub> for each, per atom.</li>
 <li>Which features of the Cu DOS come from the 3d band.</li></ul>
 </div></div>
-<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
+<h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
 from POSCAR
 Si 0.00000 0.00000 0.00000
 Si 1.35775 1.35775 1.35775
@@ -84,7 +84,26 @@ Si 8.14650 8.14650 10.86200
 Si 9.50425 9.50425 12.21975
 Si 10.86200 10.86200 10.86200
 Si 12.21975 12.21975 12.21975
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Si (2 atoms)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[0.0, 5.4537967245, 5.4537967245], [5.4537967245, 0.0, 5.4537967245], [5.4537967245, 5.4537967245, 0.0]]"><script type="text/plain" class="xyz">27
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Si (2 atoms)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[5.431, 0.0, 0.0], [0.0, 5.431, 0.0], [0.0, 0.0, 5.431]]"><script type="text/plain" class="xyz">17
+conventional cell
+Si 0.00000 0.00000 2.71550
+Si 5.43100 0.00000 2.71550
+Si 0.00000 5.43100 2.71550
+Si 5.43100 5.43100 2.71550
+Si 1.35775 4.07325 1.35775
+Si 0.00000 2.71550 0.00000
+Si 5.43100 2.71550 0.00000
+Si 0.00000 2.71550 5.43100
+Si 5.43100 2.71550 5.43100
+Si 1.35775 1.35775 4.07325
+Si 2.71550 0.00000 0.00000
+Si 2.71550 5.43100 0.00000
+Si 2.71550 0.00000 5.43100
+Si 2.71550 5.43100 5.43100
+Si 4.07325 4.07325 4.07325
+Si 2.71550 2.71550 2.71550
+Si 4.07325 1.35775 1.35775
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 8 atoms = 4 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: diamond (two interpenetrating fcc lattices; each atom bonded to four neighbours)</b>, space group Fd<span style="text-decoration:overline">3</span>m (No. 227), a = 5.431 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (2 atoms), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 5.4537967245, 5.4537967245], [5.4537967245, 0.0, 5.4537967245], [5.4537967245, 5.4537967245, 0.0]]"><script type="text/plain" class="xyz">27
 from POSCAR
 Cu 0.00000 0.00000 0.00000
 Cu 1.81793 1.81793 0.00000
@@ -113,7 +132,23 @@ Cu 5.45380 7.27173 5.45380
 Cu 3.63586 3.63586 7.27173
 Cu 5.45380 5.45380 7.27173
 Cu 7.27173 7.27173 7.27173
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cu (1 atom)</b>: Cu, 1 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Cu (1 atom)</b>: Cu, 1 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.635864483, 0.0, 0.0], [0.0, 3.635864483, 0.0], [0.0, 0.0, 3.635864483]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 4 atoms = 4 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: fcc (face-centred cubic)</b>, space group Fm<span style="text-decoration:overline">3</span>m (No. 225), a = 3.636 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (1 atom), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/D2_cu_pd_bulk/11_cu_dos_bands/02_dos_tetra</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D2 Cu/Pd bulk
@@ -216,6 +251,8 @@ lies entirely below E<sub>F</sub> (copper's d shell is full); at E<sub>F</sub> i
 Reading CHGCAR and fixing it (ICHARG = 11) costs one diagonalisation per k-point and no SCF loop. Never use the energy of an
 ICHARG = 11 run: it is not variational.</p>
 
+
+
 <div class="callout have"><b>Check:</b> g(E_F) of Cu = 0.305 states/eV/atom; g(E_F) of Si = 0 within the plot resolution.
 </div>
 <h3>If your number is off</h3><ul><li>A smooth Cu DOS with no d-band peaks → Gaussian smearing too wide, or too few k-points.</li>
@@ -227,7 +264,7 @@ conduction-band bottom, and E_F lies in that gap.
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Blöchl, Peter E. et al. (1994). <i>Improved tetrahedron method for Brillouin-zone integrations</i>. Physical Review B, 49, 16223–16233. <a href="https://doi.org/10.1103/physrevb.49.16223">doi:10.1103/physrevb.49.16223</a></li><li>Kresse, G. and Furthmüller, J. (1996). <i>Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set</i>. Physical Review B, 54, 11169–11186. <a href="https://doi.org/10.1103/physrevb.54.11169">doi:10.1103/physrevb.54.11169</a></li></ul>
 
-<div class="ws-done callout need" data-page="S06.03"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="S06.03"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="S06.03" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>

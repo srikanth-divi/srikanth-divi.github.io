@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S15.04"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T16 · DFT+U and a battery voltage — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T16 · DFT+U and a battery voltage</h1>
 
 <p class="meta">Tutorial T16 · Day 3, hands-on session from 15:15 IST · Moderate · about 15 min · inputs in <code>WS_in/tutorials/D3/S15/S15.04/</code></p>
@@ -34,7 +34,7 @@ the same stacking (3 atoms), and bcc lithium metal (1 atom).</li>
 <li>A check that the protocol columns of the three rows really match.</li>
 <li><i>V</i> by hand, then by script, and the expected direction of the error compared with experiment.</li></ul>
 </div></div>
-<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[4.272063746268036, 2.466477153844162, 14.008366839933576], [-4.272063746268036, 2.466477153844162, 14.008366839933576], [0.0, -4.932954307688324, 14.008366839933576]]" data-view="side"><script type="text/plain" class="xyz">108
+<h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[4.272063746268036, 2.466477153844162, 14.008366839933576], [-4.272063746268036, 2.466477153844162, 14.008366839933576], [0.0, -4.932954307688324, 14.008366839933576]]" data-view="side"><script type="text/plain" class="xyz">108
 from POSCAR
 Li 0.00000 0.00000 7.00418
 Co 0.00000 0.00000 0.00000
@@ -144,7 +144,37 @@ Li 0.00000 0.00000 35.02092
 Co 0.00000 0.00000 28.01673
 O -0.00000 0.00000 31.66979
 O -0.00000 0.00000 38.37205
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>LiCoO₂, relaxed (O3 layered)</b>: Li Co O<sub>2</sub>, 4 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The 4-atom rhombohedral cell repeated 3×3×3 and seen side-on (the stacking axis is vertical): CoO₂ layers of edge-sharing octahedra with a Li layer between each pair.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[4.226651624056349, 2.440258452862766, 14.906138908236516], [-4.226651624056349, 2.440258452862766, 14.906138908236516], [0.0, -4.880516905725532, 14.906138908236516]]" data-view="side"><script type="text/plain" class="xyz">81
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: LiCoO₂, relaxed (O3 layered)</b>: Li Co O<sub>2</sub>, 4 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The 4-atom rhombohedral cell repeated 3×3×3 and seen side-on (the stacking axis is vertical): CoO₂ layers of edge-sharing octahedra with a Li layer between each pair.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[2.8480424974865066, 0.0, 0.0], [-1.4240212487432533, 2.4664771538809926, 0.0], [0.0, 0.0, 14.008366839933576]]"><script type="text/plain" class="xyz">28
+conventional cell
+Li 0.00000 1.64432 2.33473
+Co 0.00000 0.00000 0.00000
+Co 2.84804 0.00000 0.00000
+Co -1.42402 2.46648 0.00000
+Co 1.42402 2.46648 0.00000
+Co 0.00000 0.00000 14.00837
+Co 2.84804 0.00000 14.00837
+Co -1.42402 2.46648 14.00837
+Co 1.42402 2.46648 14.00837
+O 0.00000 0.00000 3.65305
+O 2.84804 0.00000 3.65305
+O -1.42402 2.46648 3.65305
+O 1.42402 2.46648 3.65305
+O 1.42402 0.82216 1.01640
+Li 0.00000 0.00000 7.00418
+Li 2.84804 0.00000 7.00418
+Li -1.42402 2.46648 7.00418
+Li 1.42402 2.46648 7.00418
+Co 1.42402 0.82216 4.66946
+O 1.42402 0.82216 8.32251
+O -0.00000 1.64432 5.68586
+Li 1.42402 0.82216 11.67364
+Co 0.00000 1.64432 9.33891
+O 0.00000 1.64432 12.99196
+O 0.00000 0.00000 10.35532
+O 2.84804 0.00000 10.35532
+O -1.42402 2.46648 10.35532
+O 1.42402 2.46648 10.35532
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 12 atoms = 3 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: layered rock-salt (α-NaFeO<sub>2</sub> type, O3 stacking: Li and Co alternate in layers between O)</b>, space group R<span style="text-decoration:overline">3</span>m (No. 166), a = 2.848 Å, c = 14.008 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (4 atoms), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[4.226651624056349, 2.440258452862766, 14.906138908236516], [-4.226651624056349, 2.440258452862766, 14.906138908236516], [0.0, -4.880516905725532, 14.906138908236516]]" data-view="side"><script type="text/plain" class="xyz">81
 from POSCAR
 Co 0.00000 0.00000 0.00000
 O -0.00000 -0.00000 4.03579
@@ -227,7 +257,31 @@ O 0.00000 1.62684 35.71391
 Co 0.00000 0.00000 29.81228
 O -0.00000 -0.00000 33.84807
 O 0.00000 -0.00000 40.68262
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>CoO₂, relaxed (all Li removed)</b>: Co O<sub>2</sub>, 3 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The same view: the Li layers are empty.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[-5.14240195409443, 5.14240195409443, 5.14240195409443], [5.14240195409443, -5.14240195409443, 5.14240195409443], [5.14240195409443, 5.14240195409443, -5.14240195409443]]"><script type="text/plain" class="xyz">27
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: CoO₂, relaxed (all Li removed)</b>: Co O<sub>2</sub>, 3 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The same view: the Li layers are empty.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[2.8177677493462454, 0.0, 0.0], [-1.4088838746731227, 2.440258452898351, 0.0], [0.0, 0.0, 14.906138908236516]]"><script type="text/plain" class="xyz">22
+conventional cell
+Co 0.00000 0.00000 0.00000
+Co 2.81777 0.00000 0.00000
+Co -1.40888 2.44026 0.00000
+Co 1.40888 2.44026 0.00000
+Co 0.00000 0.00000 14.90614
+Co 2.81777 0.00000 14.90614
+Co -1.40888 2.44026 14.90614
+Co 1.40888 2.44026 14.90614
+O 0.00000 0.00000 4.03579
+O 2.81777 0.00000 4.03579
+O -1.40888 2.44026 4.03579
+O 1.40888 2.44026 4.03579
+O 1.40888 0.81342 0.93292
+Co 1.40888 0.81342 4.96871
+O 1.40888 0.81342 9.00451
+O -0.00000 1.62684 5.90163
+Co 0.00000 1.62684 9.93743
+O 0.00000 1.62684 13.97322
+O 0.00000 0.00000 10.87035
+O 2.81777 0.00000 10.87035
+O -1.40888 2.44026 10.87035
+O 1.40888 2.44026 10.87035
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 9 atoms = 3 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Crystal: trigonal</b>, space group R<span style="text-decoration:overline">3</span>m (No. 166), a = 2.818 Å, c = 14.906 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (3 atoms), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[-5.14240195409443, 5.14240195409443, 5.14240195409443], [5.14240195409443, -5.14240195409443, 5.14240195409443], [5.14240195409443, 5.14240195409443, -5.14240195409443]]"><script type="text/plain" class="xyz">27
 from POSCAR
 Li 0.00000 0.00000 0.00000
 Li 1.71413 1.71413 -1.71413
@@ -256,7 +310,18 @@ Li 1.71413 5.14240 1.71413
 Li 0.00000 0.00000 6.85654
 Li 1.71413 1.71413 5.14240
 Li 3.42827 3.42827 3.42827
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Li metal, bcc, relaxed</b>: Li, 1 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The 1-atom primitive cell, repeated.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Li metal, bcc, relaxed</b>: Li, 1 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The 1-atom primitive cell, repeated.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.4282679693962863, 0.0, 0.0], [0.0, 3.4282679693962863, 0.0], [0.0, 0.0, 3.4282679693962863]]"><script type="text/plain" class="xyz">9
+conventional cell
+Li 0.00000 0.00000 0.00000
+Li 3.42827 0.00000 0.00000
+Li 0.00000 3.42827 0.00000
+Li 3.42827 3.42827 0.00000
+Li 0.00000 0.00000 3.42827
+Li 3.42827 0.00000 3.42827
+Li 0.00000 3.42827 3.42827
+Li 3.42827 3.42827 3.42827
+Li 1.71413 1.71413 1.71413
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 2 atoms = 2 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: bcc (body-centred cubic)</b>, space group Im<span style="text-decoration:overline">3</span>m (No. 229), a = 3.428 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (1 atom), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/D7_licoo2_voltage/03_U0_pbe_r1/licoo2_01_relax</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D7 LiCoO2 voltage
@@ -356,12 +421,62 @@ so <i>V</i> = <b>3.420 V</b>. The script agrees to the last digit.</p>
 <p><b>Why relax, restart, then a static run?</b> During an ISIF = 3 relaxation the plane-wave basis is fixed by the starting cell;
 as the cell shrinks or grows, the effective cutoff drifts and the stress is biased (Pulay stress). Relaxing a second time from the
 result, then doing one static calculation at the final cell, gives an energy that belongs to that cell with the full basis.</p>
-<p><b>How good is 3.42 V?</b> The measured average voltage of LiCoO<sub>2</sub> is not quoted on this page until a published source
-has been checked; what can be said is the <i>direction</i>. LDA and GGA are known to underestimate Li intercalation voltages of
+<p><b>How good is 3.42 V?</b> The measured average voltage of Li<sub>x</sub>CoO<sub>2</sub> over x = 0–1 is about 4.2 V
+(Isaacs et al. 2020, see the comparison table below), so plain PBE is about 0.8 V low. LDA and GGA are known to underestimate Li intercalation voltages of
 transition-metal compounds, an effect traced to the self-interaction error in the localised d states, and DFT+U recovers them
 (Zhou et al. 2004). The plot above shows the same trend in our own runs: 3.42 V at U = 0, rising to 3.91 V at U = 6 eV. Other
 model limits remain: Δ<i>G</i> ≈ Δ<i>E</i> at 0 K, no van der Waals correction for the layered CoO<sub>2</sub>, and a single small cell.</p>
 
+
+<h3 id="vs-experiment">Comparison with experiment</h3><table class="tags"><tr><th>quantity</th><th>this calculation</th><th>experiment</th><th>error</th><th>experimental conditions and source</th></tr><tr><td>average voltage (V), PBE, U = 0</td><td>3.42</td><td>4.20</td><td><span class="gr gr-poor" title="poor agreement with experiment">-0.78 V</span></td><td class='fnote'>average voltage of Li_xCoO2 over x = 0–1, as compiled from experiment; Isaacs, Patel &amp; Wolverton, Phys. Rev. Materials 4, 065405 (2020) (secondary; the primary sources are in its supplement) <a href="https://doi.org/10.1103/PhysRevMaterials.4.065405">doi:10.1103/PhysRevMaterials.4.065405</a><br>Plain GGA underestimates intercalation voltages (self-interaction error in the Co d states); DFT+U raises it, to 3.91 V at U = 6 eV in our own runs. The CoO<sub>2</sub> end member is held together only weakly without a van der Waals correction, which adds its own error.</td></tr><tr><td>LiCoO<sub>2</sub> lattice a (Å)</td><td>2.848</td><td>2.815</td><td><span class="gr gr-fair" title="moderate agreement with experiment">+1.2 %</span></td><td class='fnote'>LiCoO2 (R-3m), single-crystal X-ray diffraction, 298 K; Lin et al., Cryst. Growth Des. 12, 1232 (2012); COD entry 4505482 <a href="https://doi.org/10.1021/cg201238n">doi:10.1021/cg201238n</a><br>Relaxed PBE cell of the run used on this page.</td></tr><tr><td>LiCoO<sub>2</sub> lattice c (Å)</td><td>14.008</td><td>14.052</td><td><span class="gr gr-good" title="good agreement with experiment">-0.3 %</span></td><td class='fnote'>LiCoO2 (R-3m), single-crystal X-ray diffraction, 298 K; Lin et al., Cryst. Growth Des. 12, 1232 (2012); COD entry 4505482 <a href="https://doi.org/10.1021/cg201238n">doi:10.1021/cg201238n</a></td></tr><tr><td>bcc Li lattice constant (Å)</td><td>3.428</td><td>3.449</td><td><span class="gr gr-good" title="good agreement with experiment">-0.6 %</span></td><td class='fnote'>bcc Li, low-temperature experiment with the zero-point expansion removed (Li transforms at low T; this is the bcc value); Csonka et al., Phys. Rev. B 79, 155107 (2009), Table II <a href="https://doi.org/10.1103/PhysRevB.79.155107">doi:10.1103/PhysRevB.79.155107</a></td></tr></table><p class="grleg"><span class="gr gr-good">green</span> good, <span class="gr gr-fair">orange</span> moderate, <span class="gr gr-poor">red</span> poor agreement with experiment: voltage green ≤ 0.1 V, orange ≤ 0.3 V, red beyond; lattice constant green ≤ 1 %, orange ≤ 2 %, red beyond. <a href="#grading">How the colours are decided</a>.</p><details class="crit" id="grading"><summary><b>How the colours are decided: accuracy, precision, and energy vs force criteria</b></summary>
+<p><b>Two different questions.</b> A computed number can disagree with experiment for two reasons. <i>Precision</i> (numerical
+convergence): would the number change if we used more plane waves, more k-points, a tighter SCF or a tighter relaxation? That is
+under our control and is set by ENCUT, the k-mesh, EDIFF and EDIFFG. <i>Accuracy</i> (the physics): even a perfectly converged
+calculation carries the error of the exchange–correlation functional, the frozen PAW core, the neglected zero-point and thermal
+motion, and the model (a perfect crystal, a small slab, one adsorbate in a p(3×3) cell). The colours grade <b>accuracy</b>: the
+difference from a measured value. They are meaningful only once precision is much better than the threshold. A colour is never a
+verdict on whether you ran the tutorial correctly.</p>
+<p><b>Why the thresholds differ by property.</b> They are set from the spread one expects for a good, standard functional
+(PBE-class GGA, or better) on well-measured reference systems, so that green means "as good as this level of theory usually gets",
+orange "typical GGA error, usable for trends", and red "a systematic failure that must be explained before the number is used".</p>
+<table class="tags"><tr><th>property</th><th>thresholds</th><th>why there</th></tr><tr><td>lattice constant</td><td>green ≤ 1 %, orange ≤ 2 %, red beyond</td><td>PBE overestimates and LDA underestimates a<sub>0</sub> by ≈ 1–2 %; the best functionals reach ≈ 0.5 %.</td></tr><tr><td>bulk modulus</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>A curvature (second derivative): more sensitive to the functional and to fit noise; ±5–10 % is typical even for good functionals.</td></tr><tr><td>cohesive energy</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>An energy difference between a solid and a free atom, where self-interaction and atomic multiplets do not cancel; GGA errors of 5–20 % are common.</td></tr><tr><td>band gap</td><td>green ≤ 10 %, orange ≤ 30 %, red beyond</td><td>Semi-local functionals lack the derivative discontinuity; Kohn–Sham gaps are systematically 30–50 % too small.</td></tr><tr><td>surface energy</td><td>green ≤ 10 %, orange ≤ 25 %, red beyond</td><td>Surface energies are under-estimated by GGA (missing long-range correlation at the surface); experimental values themselves scatter by ≈ 10 %.</td></tr><tr><td>work function</td><td>green ≤ 0.1 eV, orange ≤ 0.3 eV, red beyond</td><td>Work functions from slabs usually agree to 0.1–0.2 eV; the measured value depends on surface cleanliness and steps.</td></tr><tr><td>frequency</td><td>green ≤ 3 %, orange ≤ 8 %, red beyond</td><td>Harmonic finite-difference frequencies agree with measured fundamentals to a few per cent; anharmonicity is a few per cent for H stretches.</td></tr><tr><td>adsorption energy</td><td>green ≤ 0.1 eV, orange ≤ 0.25 eV, red beyond</td><td>GGA adsorption energies carry ≈ 0.1–0.2 eV errors; differences between sites are more reliable than absolute values.</td></tr><tr><td>barrier</td><td>green ≤ 0.1 eV, orange ≤ 0.25 eV, red beyond</td><td>Barriers inherit the adsorption-energy error and the GGA tendency to under-estimate barriers by ≈ 0.1–0.2 eV.</td></tr><tr><td>magnetic moment</td><td>green ≤ 0.05 μB, orange ≤ 0.2 μB, red beyond</td><td>Spin moments are sensitive to the volume and to the functional near a magnetic instability (Pd is the textbook case).</td></tr><tr><td>voltage</td><td>green ≤ 0.1 V, orange ≤ 0.3 V, red beyond</td><td>Voltages are energy differences across a redox change; plain GGA under-binds localised d electrons and under-estimates them by up to 1 V.</td></tr><tr><td>bond length</td><td>green ≤ 1 %, orange ≤ 2 %, red beyond</td><td>Bond lengths of light molecules are accurate to ≈ 1 % in GGA.</td></tr><tr><td>binding energy</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>GGA over-binds O<sub>2</sub> by ≈ 1 eV (≈ 20 %); H<sub>2</sub> is within a few per cent.</td></tr></table>
+<p><b>Energy criterion or force criterion? Both, for different things.</b></p>
+<ul>
+<li><b>EDIFF</b> (eV) stops the <i>electronic</i> loop: the SCF ends when the total energy changes by less than EDIFF between two steps.
+It sets how well the density, and therefore every energy, force and stress, is converged at <i>fixed</i> atoms. Energy errors are
+second order in the density error, but forces and stresses are first order, so they need a tighter EDIFF than the energy alone
+(10<sup>−6</sup> eV here, 10<sup>−7</sup>–10<sup>−8</sup> eV for finite-difference phonons).</li>
+<li><b>EDIFFG</b> stops the <i>ionic</i> loop (relaxation). If positive, it is an energy criterion (stop when the energy changes by less
+than EDIFFG between ionic steps); if negative, a force criterion (stop when every force is below |EDIFFG| eV/Å). Near a minimum
+the energy is flat (quadratic) while the force is linear in the displacement, so <b>an energy criterion can stop a relaxation while
+atoms are still 0.01–0.05 Å from their minimum</b>. That matters little for a total energy and a lot for a bond length, an
+interlayer relaxation or a vibrational frequency. Use a force criterion (EDIFFG = −0.01 to −0.02 eV/Å) whenever geometry or
+curvature is the result.</li>
+<li><b>Stress</b> matters for cell relaxations (ISIF = 3): it converges much more slowly with ENCUT than the energy (Pulay stress),
+which is why lattice constants are taken from an energy-vs-volume fit at fixed ENCUT and not from one ISIF = 3 run at a low cutoff.</li>
+</ul>
+<p><b>What this means for each kind of result.</b></p>
+<ul>
+<li><b>Equation of state (a<sub>0</sub>, B, B′) of a 1-atom fcc or bcc cell:</b> every atom sits on an inversion centre, so the forces are
+zero by symmetry at every volume. Only the energy (EDIFF) and the k-mesh/ENCUT matter. a<sub>0</sub> is the position of the minimum
+and is robust; B is the <i>curvature</i>, a second derivative, so it amplifies energy noise: 0.1 meV of scatter can move B by a few
+GPa. That is why the fit residuals are shown, and why B has looser thresholds than a<sub>0</sub>.</li>
+<li><b>Experiment must be made comparable.</b> DFT gives a static lattice at 0 K. Measured a<sub>0</sub> includes thermal expansion and
+zero-point vibration (≈ 0.2–0.5 % for light metals, less for Au), so compare with the zero-point-corrected value where it exists.
+Measured B is usually from ultrasonic elastic constants at room temperature, ≈ 2–5 % softer than the static value.
+Cohesive energies must have the isolated atom in its spin-polarised ground state.</li>
+<li><b>Slabs, adsorption and barriers</b> depend on both: a force-converged relaxation (EDIFFG &lt; 0) and an energy difference
+between calculations that share ENCUT, k-density, smearing and PAW set, so that systematic errors cancel. Errors are then quoted in
+eV, not %, because the quantity is itself a small difference.</li>
+<li><b>Vibrational frequencies</b> are curvatures by finite differences: they need a tight SCF (EDIFF ≤ 10<sup>−7</sup> eV), a
+force-relaxed minimum and a displacement step of ≈ 0.01–0.015 Å. They are harmonic; measured fundamentals include anharmonicity,
+which lowers an H–H or metal–H stretch by a few per cent, so a harmonic value a little <i>above</i> experiment is expected.</li>
+<li><b>Band gaps</b> from semi-local functionals are Kohn–Sham eigenvalue differences, not quasiparticle gaps: a PBE gap 30–50 % too
+small is the expected, well-understood failure (red) and is the reason hybrid functionals or GW are used.</li>
+</ul>
+<p><b>How to use the colours.</b> Green and orange numbers can be used for trends between similar systems. A red number is not
+"wrong" in the sense of a bug; it tells you that the method has a systematic error for this property, and the discussion on the
+page says which.</p></details>
 <div class="callout have"><b>Check:</b> Protocol identical for the three rows (PBE, U = 0, 520 eV, 18×18×18, ISMEAR 0, SIGMA 0.05, ISPIN 2); V by hand and by script agree
 within 1 mV: V(PBE) = 3.42 V. The experimental comparison is stated as a direction with its reason, or with a checked source.
 </div>
@@ -376,7 +491,7 @@ within 1 mV: V(PBE) = 3.42 V. The experimental comparison is stated as a directi
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Aydinol, M. K. et al. (1997). <i>Ab initio study of lithium intercalation in metal oxides and metal dichalcogenides</i>. Physical Review B, 56, 1354–1365. <a href="https://doi.org/10.1103/physrevb.56.1354">doi:10.1103/physrevb.56.1354</a></li><li>Zhou, F. et al. (2004). <i>First-principles prediction of redox potentials in transition-metal compounds with LDA+U</i>. Physical Review B, 70, 235121. <a href="https://doi.org/10.1103/physrevb.70.235121">doi:10.1103/physrevb.70.235121</a></li></ul>
 
-<div class="ws-done callout need" data-page="S15.04"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="S15.04"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="S15.04" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>

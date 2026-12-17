@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S10.06"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T11 · Surface reactions: H2 dissociation — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T11 · Surface reactions: H2 dissociation</h1>
 
 <p class="meta">Tutorial T11 · Day 2, hands-on session from 15:15 IST · Moderate · about 15 min · inputs in <code>WS_in/tutorials/D2/S10/S10.06/</code></p>
@@ -28,7 +28,7 @@ the conclusion flips.
 </div><div class="callout need"><b>What we need:</b> <ul><li>ΔE = E(slab + adsorbate) − E(slab) − E(H<sub>2</sub>) for every state, per H<sub>2</sub>.</li>
 <li>ΔE(dissociated) − ΔE(molecular): is dissociation downhill?</li></ul>
 </div></div>
-<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+<h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
 from POSCAR
 Cu 0.00000 0.00000 7.50000
 Cu 2.57094 0.00000 7.50000
@@ -182,7 +182,23 @@ Cu 19.28208 11.13252 13.79750
 Pd 17.99661 8.90601 13.79750
 H 17.61661 8.90601 15.49750
 H 18.37661 8.90601 15.49750
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>H2 lying over the Pd atom</b>: Cu<sub>35</sub> Pd H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: H2 lying over the Pd atom</b>: Cu<sub>35</sub> Pd H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.6358644825525754, 0.0, 0.0], [0.0, 3.6358644825525754, 0.0], [0.0, 0.0, 3.6358644825525754]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.636 Å (from the slab&#x27;s nearest-neighbour distance 2.571 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 13.3 Å of vacuum; the other atoms (Pd, H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
 from POSCAR
 Cu 0.00000 0.00000 7.50000
 Cu 2.57094 0.00000 7.50000
@@ -336,7 +352,23 @@ Cu 19.28208 11.13252 13.79750
 Pd 17.99661 8.90601 13.79750
 H 16.71114 9.64818 14.74750
 H 19.28208 8.16385 14.74750
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>2H in an fcc and an hcp hollow next to Pd</b>: Cu<sub>35</sub> Pd H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: 2H in an fcc and an hcp hollow next to Pd</b>: Cu<sub>35</sub> Pd H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.6358644825525754, 0.0, 0.0], [0.0, 3.6358644825525754, 0.0], [0.0, 0.0, 3.6358644825525754]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.636 Å (from the slab&#x27;s nearest-neighbour distance 2.571 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 14.1 Å of vacuum; the other atoms (Pd, H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/D4_pd1cu111_H/05_H2_on_pd1/2H_fcc_hcp</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D4 Pd1/Cu(111) + H
@@ -419,6 +451,8 @@ energies of the previous tutorial: two H atoms in neighbouring hollows barely di
 <p><b>What this does not tell you</b> is how fast it happens. That needs the barrier between the two states (the NEB tutorial) and,
 for a free-energy comparison, zero-point energies (phonons tutorial).</p>
 
+
+
 <div class="callout have"><b>Check:</b> ΔE(2H, fcc+hcp) = -0.517 eV per H2; ΔE(H2 flat) = -0.12 eV per H2.
 </div>
 <h3>If your number is off</h3><ul><li>ΔE(diss) ≈ −0.26 eV per H2 → divided by two twice.</li>
@@ -429,7 +463,7 @@ for a free-energy comparison, zero-point energies (phonons tutorial).</p>
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Hammer, B. and Norskov, J. K. (1995). <i>Why gold is the noblest of all the metals</i>. Nature, 376, 238–240. <a href="https://doi.org/10.1038/376238a0">doi:10.1038/376238a0</a></li><li>Greeley, J. et al. (2009). <i>Alloys of platinum and early transition metals as oxygen reduction electrocatalysts</i>. Nature Chemistry, 1, 552–556. <a href="https://doi.org/10.1038/nchem.367">doi:10.1038/nchem.367</a></li><li>Kyriakou, Georgios et al. (2012). <i>Isolated Metal Atom Geometries as a Strategy for Selective Heterogeneous Hydrogenations</i>. Science, 335, 1209–1212. <a href="https://doi.org/10.1126/science.1215864">doi:10.1126/science.1215864</a></li><li>Hannagan, Ryan T. et al. (2020). <i>Single-Atom Alloy Catalysis</i>. Chemical Reviews, 120, 12044--12088. <a href="https://doi.org/10.1021/acs.chemrev.0c00078">doi:10.1021/acs.chemrev.0c00078</a></li></ul>
 
-<div class="ws-done callout need" data-page="S10.06"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="S10.06"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="S10.06" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>

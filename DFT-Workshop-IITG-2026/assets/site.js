@@ -231,3 +231,29 @@ document.addEventListener("DOMContentLoaded", function () {
     if (v) window.wsSetView(v);
   });
 })();
+
+// Sortable tables (structures glossary): click a heading; numeric cells carry data-v.
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("table.sortable").forEach(function (t) {
+    t.querySelectorAll("thead th").forEach(function (th, col) {
+      th.addEventListener("click", function () {
+        var asc = !th.classList.contains("asc");
+        t.querySelectorAll("thead th").forEach(function (h) { h.classList.remove("asc", "desc"); });
+        th.classList.add(asc ? "asc" : "desc");
+        var tb = t.tBodies[0], rows = Array.prototype.slice.call(tb.rows);
+        function key(r) { var c = r.cells[col]; var v = c.getAttribute("data-v"); return v !== null ? parseFloat(v) : c.textContent.trim().toLowerCase(); }
+        rows.sort(function (a, b) { var x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1); });
+        rows.forEach(function (r) { tb.appendChild(r); });
+      });
+    });
+  });
+  // crystal-system filter for structure cards
+  var bar = document.querySelector(".sgfilter");
+  if (!bar) return;
+  bar.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    var s = b.getAttribute("data-sys");
+    document.querySelectorAll("article.proto").forEach(function (a) { a.style.display = (!s || a.getAttribute("data-sys") === s) ? "" : "none"; });
+  });
+});

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S04.08"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T4 · Relaxation: positions and cell — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T4 · Relaxation: positions and cell</h1>
 
 <p class="meta">Tutorial T4 · Day 1, hands-on session from 14:30 IST · Advanced · about 15 min · inputs in <code>WS_in/tutorials/D1/S04/S04.08/</code></p>
@@ -29,7 +29,7 @@ is largest exactly when the cutoff is low.
 </div><div class="callout need"><b>What we need:</b> <ul><li>The relaxed volume at each cutoff, and the E(V) minimum at the same cutoff.</li>
 <li>The percentage difference, and which of the two volumes to trust.</li></ul>
 </div></div>
-<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
+<h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
 from POSCAR
 Si 0.00000 0.00000 0.00000
 Si 1.35775 1.35775 1.35775
@@ -85,7 +85,26 @@ Si 8.14650 8.14650 10.86200
 Si 9.50425 9.50425 12.21975
 Si 10.86200 10.86200 10.86200
 Si 12.21975 12.21975 12.21975
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Si before the relaxation</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[-0.0, 8.197459553082275, 8.197459553082275], [8.197459553082275, -0.0, 8.197459553082275], [8.197459553082275, 8.197459553082275, 0.0]]"><script type="text/plain" class="xyz">54
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Si before the relaxation</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[5.431, 0.0, 0.0], [0.0, 5.431, 0.0], [0.0, 0.0, 5.431]]"><script type="text/plain" class="xyz">17
+conventional cell
+Si 0.00000 0.00000 2.71550
+Si 5.43100 0.00000 2.71550
+Si 0.00000 5.43100 2.71550
+Si 5.43100 5.43100 2.71550
+Si 1.35775 4.07325 1.35775
+Si 0.00000 2.71550 0.00000
+Si 5.43100 2.71550 0.00000
+Si 0.00000 2.71550 5.43100
+Si 5.43100 2.71550 5.43100
+Si 1.35775 1.35775 4.07325
+Si 2.71550 0.00000 0.00000
+Si 2.71550 5.43100 0.00000
+Si 2.71550 0.00000 5.43100
+Si 2.71550 5.43100 5.43100
+Si 4.07325 4.07325 4.07325
+Si 2.71550 2.71550 2.71550
+Si 4.07325 1.35775 1.35775
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 8 atoms = 4 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: diamond (two interpenetrating fcc lattices; each atom bonded to four neighbours)</b>, space group Fd<span style="text-decoration:overline">3</span>m (No. 227), a = 5.431 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (2 atoms), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[-0.0, 8.197459553082275, 8.197459553082275], [8.197459553082275, -0.0, 8.197459553082275], [8.197459553082275, 8.197459553082275, 0.0]]"><script type="text/plain" class="xyz">54
 from POSCAR
 Si 0.00000 0.00000 0.00000
 Si 1.36624 1.36624 1.36624
@@ -141,7 +160,26 @@ Si 8.19746 8.19746 10.92995
 Si 9.56370 9.56370 12.29619
 Si 10.92995 10.92995 10.92995
 Si 12.29619 12.29619 12.29619
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Si after ISIF = 3 at 250 eV (CONTCAR)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The same diamond structure, slightly smaller: only the volume changed, as symmetry allows.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Si after ISIF = 3 at 250 eV (CONTCAR)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. The same diamond structure, slightly smaller: only the volume changed, as symmetry allows.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[5.464973035388184, 0.0, 0.0], [0.0, 5.464973035388184, 0.0], [0.0, 0.0, 5.464973035388184]]"><script type="text/plain" class="xyz">17
+conventional cell
+Si 0.00000 0.00000 2.73249
+Si 5.46497 0.00000 2.73249
+Si 0.00000 5.46497 2.73249
+Si 5.46497 5.46497 2.73249
+Si 1.36624 4.09873 1.36624
+Si 0.00000 2.73249 0.00000
+Si 5.46497 2.73249 0.00000
+Si 0.00000 2.73249 5.46497
+Si 5.46497 2.73249 5.46497
+Si 1.36624 1.36624 4.09873
+Si 2.73249 0.00000 0.00000
+Si 2.73249 5.46497 0.00000
+Si 2.73249 0.00000 5.46497
+Si 2.73249 5.46497 5.46497
+Si 4.09873 4.09873 4.09873
+Si 2.73249 2.73249 2.73249
+Si 4.09873 1.36624 1.36624
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 8 atoms = 4 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: diamond (two interpenetrating fcc lattices; each atom bonded to four neighbours)</b>, space group Fd<span style="text-decoration:overline">3</span>m (No. 227), a = 5.465 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (2 atoms), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/D1_si/09_bug_C_pulay/01_relax_isif3_e250</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D1 Si diamond primitive
@@ -234,6 +272,56 @@ plane waves spread over a larger cutoff.</p>
 basis is rebuilt for the new cell) and finish with a static run. For an equilibrium volume the safest number is still the E(V)
 fit (next tutorial).</p>
 
+
+<h3 id="vs-experiment">Comparison with experiment</h3><table class="tags"><tr><th>quantity</th><th>this calculation</th><th>experiment</th><th>error</th><th>experimental conditions and source</th></tr><tr><td>lattice constant a<sub>0</sub> (Å), converged E(V) fit</td><td>5.469</td><td>5.416</td><td><span class="gr gr-good" title="good agreement with experiment">+1.0 %</span></td><td class='fnote'>RT value (Wyckoff) corrected to T-&gt;0 with Touloukian thermal expansion, then ZPAE (Debye-model estimate, Eq. 7) subtracted: static-lattice estimate; Csonka et al. 2009, Table II, row Si, column &#x27;Expt.-ZPAE&#x27; (ZPAE column 0.014)<br>The converged PBE value (E(V) fit at a high cutoff), not the 250 eV ISIF = 3 result of this tutorial, which carries the Pulay error.</td></tr></table><p class="grleg"><span class="gr gr-good">green</span> good, <span class="gr gr-fair">orange</span> moderate, <span class="gr gr-poor">red</span> poor agreement with experiment: lattice constant green ≤ 1 %, orange ≤ 2 %, red beyond. <a href="#grading">How the colours are decided</a>.</p><details class="crit" id="grading"><summary><b>How the colours are decided: accuracy, precision, and energy vs force criteria</b></summary>
+<p><b>Two different questions.</b> A computed number can disagree with experiment for two reasons. <i>Precision</i> (numerical
+convergence): would the number change if we used more plane waves, more k-points, a tighter SCF or a tighter relaxation? That is
+under our control and is set by ENCUT, the k-mesh, EDIFF and EDIFFG. <i>Accuracy</i> (the physics): even a perfectly converged
+calculation carries the error of the exchange–correlation functional, the frozen PAW core, the neglected zero-point and thermal
+motion, and the model (a perfect crystal, a small slab, one adsorbate in a p(3×3) cell). The colours grade <b>accuracy</b>: the
+difference from a measured value. They are meaningful only once precision is much better than the threshold. A colour is never a
+verdict on whether you ran the tutorial correctly.</p>
+<p><b>Why the thresholds differ by property.</b> They are set from the spread one expects for a good, standard functional
+(PBE-class GGA, or better) on well-measured reference systems, so that green means "as good as this level of theory usually gets",
+orange "typical GGA error, usable for trends", and red "a systematic failure that must be explained before the number is used".</p>
+<table class="tags"><tr><th>property</th><th>thresholds</th><th>why there</th></tr><tr><td>lattice constant</td><td>green ≤ 1 %, orange ≤ 2 %, red beyond</td><td>PBE overestimates and LDA underestimates a<sub>0</sub> by ≈ 1–2 %; the best functionals reach ≈ 0.5 %.</td></tr><tr><td>bulk modulus</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>A curvature (second derivative): more sensitive to the functional and to fit noise; ±5–10 % is typical even for good functionals.</td></tr><tr><td>cohesive energy</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>An energy difference between a solid and a free atom, where self-interaction and atomic multiplets do not cancel; GGA errors of 5–20 % are common.</td></tr><tr><td>band gap</td><td>green ≤ 10 %, orange ≤ 30 %, red beyond</td><td>Semi-local functionals lack the derivative discontinuity; Kohn–Sham gaps are systematically 30–50 % too small.</td></tr><tr><td>surface energy</td><td>green ≤ 10 %, orange ≤ 25 %, red beyond</td><td>Surface energies are under-estimated by GGA (missing long-range correlation at the surface); experimental values themselves scatter by ≈ 10 %.</td></tr><tr><td>work function</td><td>green ≤ 0.1 eV, orange ≤ 0.3 eV, red beyond</td><td>Work functions from slabs usually agree to 0.1–0.2 eV; the measured value depends on surface cleanliness and steps.</td></tr><tr><td>frequency</td><td>green ≤ 3 %, orange ≤ 8 %, red beyond</td><td>Harmonic finite-difference frequencies agree with measured fundamentals to a few per cent; anharmonicity is a few per cent for H stretches.</td></tr><tr><td>adsorption energy</td><td>green ≤ 0.1 eV, orange ≤ 0.25 eV, red beyond</td><td>GGA adsorption energies carry ≈ 0.1–0.2 eV errors; differences between sites are more reliable than absolute values.</td></tr><tr><td>barrier</td><td>green ≤ 0.1 eV, orange ≤ 0.25 eV, red beyond</td><td>Barriers inherit the adsorption-energy error and the GGA tendency to under-estimate barriers by ≈ 0.1–0.2 eV.</td></tr><tr><td>magnetic moment</td><td>green ≤ 0.05 μB, orange ≤ 0.2 μB, red beyond</td><td>Spin moments are sensitive to the volume and to the functional near a magnetic instability (Pd is the textbook case).</td></tr><tr><td>voltage</td><td>green ≤ 0.1 V, orange ≤ 0.3 V, red beyond</td><td>Voltages are energy differences across a redox change; plain GGA under-binds localised d electrons and under-estimates them by up to 1 V.</td></tr><tr><td>bond length</td><td>green ≤ 1 %, orange ≤ 2 %, red beyond</td><td>Bond lengths of light molecules are accurate to ≈ 1 % in GGA.</td></tr><tr><td>binding energy</td><td>green ≤ 5 %, orange ≤ 15 %, red beyond</td><td>GGA over-binds O<sub>2</sub> by ≈ 1 eV (≈ 20 %); H<sub>2</sub> is within a few per cent.</td></tr></table>
+<p><b>Energy criterion or force criterion? Both, for different things.</b></p>
+<ul>
+<li><b>EDIFF</b> (eV) stops the <i>electronic</i> loop: the SCF ends when the total energy changes by less than EDIFF between two steps.
+It sets how well the density, and therefore every energy, force and stress, is converged at <i>fixed</i> atoms. Energy errors are
+second order in the density error, but forces and stresses are first order, so they need a tighter EDIFF than the energy alone
+(10<sup>−6</sup> eV here, 10<sup>−7</sup>–10<sup>−8</sup> eV for finite-difference phonons).</li>
+<li><b>EDIFFG</b> stops the <i>ionic</i> loop (relaxation). If positive, it is an energy criterion (stop when the energy changes by less
+than EDIFFG between ionic steps); if negative, a force criterion (stop when every force is below |EDIFFG| eV/Å). Near a minimum
+the energy is flat (quadratic) while the force is linear in the displacement, so <b>an energy criterion can stop a relaxation while
+atoms are still 0.01–0.05 Å from their minimum</b>. That matters little for a total energy and a lot for a bond length, an
+interlayer relaxation or a vibrational frequency. Use a force criterion (EDIFFG = −0.01 to −0.02 eV/Å) whenever geometry or
+curvature is the result.</li>
+<li><b>Stress</b> matters for cell relaxations (ISIF = 3): it converges much more slowly with ENCUT than the energy (Pulay stress),
+which is why lattice constants are taken from an energy-vs-volume fit at fixed ENCUT and not from one ISIF = 3 run at a low cutoff.</li>
+</ul>
+<p><b>What this means for each kind of result.</b></p>
+<ul>
+<li><b>Equation of state (a<sub>0</sub>, B, B′) of a 1-atom fcc or bcc cell:</b> every atom sits on an inversion centre, so the forces are
+zero by symmetry at every volume. Only the energy (EDIFF) and the k-mesh/ENCUT matter. a<sub>0</sub> is the position of the minimum
+and is robust; B is the <i>curvature</i>, a second derivative, so it amplifies energy noise: 0.1 meV of scatter can move B by a few
+GPa. That is why the fit residuals are shown, and why B has looser thresholds than a<sub>0</sub>.</li>
+<li><b>Experiment must be made comparable.</b> DFT gives a static lattice at 0 K. Measured a<sub>0</sub> includes thermal expansion and
+zero-point vibration (≈ 0.2–0.5 % for light metals, less for Au), so compare with the zero-point-corrected value where it exists.
+Measured B is usually from ultrasonic elastic constants at room temperature, ≈ 2–5 % softer than the static value.
+Cohesive energies must have the isolated atom in its spin-polarised ground state.</li>
+<li><b>Slabs, adsorption and barriers</b> depend on both: a force-converged relaxation (EDIFFG &lt; 0) and an energy difference
+between calculations that share ENCUT, k-density, smearing and PAW set, so that systematic errors cancel. Errors are then quoted in
+eV, not %, because the quantity is itself a small difference.</li>
+<li><b>Vibrational frequencies</b> are curvatures by finite differences: they need a tight SCF (EDIFF ≤ 10<sup>−7</sup> eV), a
+force-relaxed minimum and a displacement step of ≈ 0.01–0.015 Å. They are harmonic; measured fundamentals include anharmonicity,
+which lowers an H–H or metal–H stretch by a few per cent, so a harmonic value a little <i>above</i> experiment is expected.</li>
+<li><b>Band gaps</b> from semi-local functionals are Kohn–Sham eigenvalue differences, not quasiparticle gaps: a PBE gap 30–50 % too
+small is the expected, well-understood failure (red) and is the reason hybrid functionals or GW are used.</li>
+</ul>
+<p><b>How to use the colours.</b> Green and orange numbers can be used for trends between similar systems. A red number is not
+"wrong" in the sense of a bug; it tells you that the method has a systematic error for this property, and the discussion on the
+page says which.</p></details>
 <div class="callout have"><b>Check:</b> ISIF = 3 at 250 eV: V = 40.8 Å³ against 40.9868 Å³ from E(V): ΔV = -0.45 %.
 </div>
 <h3>If your number is off</h3><ul><li>No difference between the two volumes → you compared the 400 eV runs, or the E(V) fit used the relaxed cells.</li>
@@ -244,7 +332,7 @@ fit (next tutorial).</p>
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Pulay, Péter (1980). <i>Convergence acceleration of iterative sequences. the case of scf iteration</i>. Chemical Physics Letters, 73, 393–398. <a href="https://doi.org/10.1016/0009-2614(80)80396-4">doi:10.1016/0009-2614(80)80396-4</a></li><li>Kresse, G. and Furthmüller, J. (1996). <i>Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set</i>. Physical Review B, 54, 11169–11186. <a href="https://doi.org/10.1103/physrevb.54.11169">doi:10.1103/physrevb.54.11169</a></li><li>Birch, Francis (1947). <i>Finite Elastic Strain of Cubic Crystals</i>. Physical Review, 71, 809–824. <a href="https://doi.org/10.1103/physrev.71.809">doi:10.1103/physrev.71.809</a></li></ul>
 
-<div class="ws-done callout need" data-page="S04.08"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="S04.08"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="S04.08" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>

@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S04.03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T2 · Getting started: your first VASP run — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=450eb2654a">
+<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=450eb2654a" defer></script>
-<script src="assets/config.js?v=450eb2654a"></script>
-<script src="assets/auth.js?v=450eb2654a" defer></script>
+<script src="assets/site.js?v=6867e4e375" defer></script>
+<script src="assets/config.js?v=6867e4e375"></script>
+<script src="assets/auth.js?v=6867e4e375" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main><h1>T2 · Getting started: your first VASP run</h1>
 
 <p class="meta">Tutorial T2 · Day 1, hands-on session from 14:30 IST · Basic · about 4 min · inputs taken from the finished reference run</p>
@@ -31,7 +31,7 @@ converged, and which number is <i>the</i> energy.
 <li>How many SCF steps the run took and whether the last energy change is below EDIFF.</li>
 <li>The total energy to quote: <code>energy(sigma->0)</code>, and the residual pressure.</li></ul>
 </div></div>
-<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
+<h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
 from POSCAR
 Si 0.00000 0.00000 0.00000
 Si 1.35775 1.35775 1.35775
@@ -87,7 +87,26 @@ Si 8.14650 8.14650 10.86200
 Si 9.50425 9.50425 12.21975
 Si 10.86200 10.86200 10.86200
 Si 12.21975 12.21975 12.21975
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Diamond Si, primitive cell (2 atoms)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. Shown as 3×3×3 copies so the tetrahedral bonding is visible; the cell itself holds two atoms.</figcaption></figure>
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Diamond Si, primitive cell (2 atoms)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell. Shown as 3×3×3 copies so the tetrahedral bonding is visible; the cell itself holds two atoms.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[5.431, 0.0, 0.0], [0.0, 5.431, 0.0], [0.0, 0.0, 5.431]]"><script type="text/plain" class="xyz">17
+conventional cell
+Si 0.00000 0.00000 2.71550
+Si 5.43100 0.00000 2.71550
+Si 0.00000 5.43100 2.71550
+Si 5.43100 5.43100 2.71550
+Si 1.35775 4.07325 1.35775
+Si 0.00000 2.71550 0.00000
+Si 5.43100 2.71550 0.00000
+Si 0.00000 2.71550 5.43100
+Si 5.43100 2.71550 5.43100
+Si 1.35775 1.35775 4.07325
+Si 2.71550 0.00000 0.00000
+Si 2.71550 5.43100 0.00000
+Si 2.71550 0.00000 5.43100
+Si 2.71550 5.43100 5.43100
+Si 4.07325 4.07325 4.07325
+Si 2.71550 2.71550 2.71550
+Si 4.07325 1.35775 1.35775
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 8 atoms = 4 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: diamond (two interpenetrating fcc lattices; each atom bonded to four neighbours)</b>, space group Fd<span style="text-decoration:overline">3</span>m (No. 227), a = 5.431 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (2 atoms), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p>
 <h2>The input files</h2>
 <p class="fnote">Folder <code>calc/curriculum_runs/ch01/si_bulk_first_run/01_sp</code>.</p>
 <div class="file "><div class="fname">INCAR</div><pre>SYSTEM = diamond Si bulk, primitive cell, single point
@@ -158,6 +177,43 @@ printed digits; for a metal they do not, and you quote <code>energy(sigma->0)</c
 8×8×8 mesh reduces by symmetry to 29 irreducible k-points. The cell is not at its PBE equilibrium volume: OUTCAR reports a
 pressure of 19.32 kB, which the equation-of-state tutorial removes.</p>
 
+<h3 id="which-cell">Discussion: one atom, the unit cell, or a supercell?</h3>
+<p>Under every structure on this site you will now find two pictures: the <b>cell used in the calculation</b> and the
+<b>conventional unit cell</b> (the cube of the textbook). Here they differ: the run uses the 2-atom primitive cell of diamond
+silicon, while the cubic cell holds 8 atoms. Which one to compute is a decision you make for every new system. The rule:
+<b>use the smallest cell that has the periodicity of what you want to describe.</b></p>
+<table class="tags"><tr><th>Cell</th><th>Atoms (examples on this site)</th><th>Use it when</th><th>Why</th></tr>
+<tr><td><b>Primitive cell</b></td><td>fcc Cu, Pd, Au: 1; bcc Li: 1; diamond Si: 2; LiCoO<sub>2</sub>: 4</td>
+<td>A perfect, infinite crystal: lattice constant, bulk modulus, cohesive energy, DOS, band structure.</td>
+<td>Every atom is equivalent, so every per-atom property is identical to the conventional cell's, at 4–8 times fewer atoms.
+Plane-wave DFT cost grows roughly as N<sup>2</sup>–N<sup>3</sup> with the number of atoms. The band structure of the
+primitive cell is the textbook one; a bigger cell folds the same bands back into a smaller zone, which looks different.</td></tr>
+<tr><td><b>Conventional cell</b></td><td>fcc: 4; bcc: 2; diamond: 8</td>
+<td>You need the cubic axes: strain along [100] for elastic constants, an ordered alloy that only fits a larger cell
+(L1<sub>2</sub> Cu<sub>3</sub>Au: 4 atoms), an antiferromagnetic order, building a surface by hand.</td>
+<td>Same physics as the primitive cell. Check: with the same k-point <i>density</i> the energy per atom agrees with the
+primitive-cell value to within about 1 meV.</td></tr>
+<tr><td><b>Supercell</b> (several unit cells)</td><td>Cu(111) slab (5 layers + vacuum); H on Cu(111) in a p(3×3) cell
+(4 layers × 9 Cu + 1 H); one Pd in the Cu(111) top layer; Li<sub>1/3</sub>CoO<sub>2</sub></td>
+<td>Anything that breaks the periodicity of the crystal: surfaces, adsorbates, vacancies and dopants, interfaces, ordered
+vacancies or partial occupancies, phonons by finite displacements, molecular dynamics.</td>
+<td>The cell repeats whatever you put in it. One H in a 1×1 cell is a full monolayer, with each H 2.6 Å from its own copy;
+in p(3×3) the copies are 7.7 Å apart and the coverage is 1/9. Make the cell large enough that the property you want
+stops changing (a convergence test, like ENCUT).</td></tr>
+<tr><td><b>Box</b> (no lattice)</td><td>C, O, Au atoms; O<sub>2</sub>, H<sub>2</sub></td>
+<td>Isolated atoms and molecules: references for cohesive, binding and adsorption energies.</td>
+<td>Periodicity is unavoidable in a plane-wave code, so the molecule sits in a box with enough vacuum that its copies
+barely interact; k-points: Γ only.</td></tr></table>
+<p><b>k-points scale with the cell.</b> What must stay fixed is the k-point <i>density</i>, not the count: a 12×12×12 mesh
+on the 1-atom fcc cell samples the same as 4×4×4 on a 3×3×3 supercell of it. When a tutorial changes the cell, it changes
+the mesh so that (cell length) × (number of k-points along it) stays roughly constant.</p>
+<p><b>Questions to discuss.</b> (1) Why is the energy per atom of a 1-atom fcc cell equal to that of the 4-atom cube, but the
+number of bands is four times larger in the cube? (2) You want the energy of a Cu vacancy. Why can you not take one atom out
+of the 1-atom primitive cell? How would you decide whether a 2×2×2 conventional supercell (31 atoms) is large enough?
+(3) A phonon calculation by finite displacements moves one atom and reads the forces on the others. Why does it need a
+supercell, while the equation of state does not?</p>
+
+
 <div class="callout have"><b>Check:</b> 11 SCF steps, E = -10.8408 eV per 2-atom cell, 29 irreducible k-points,
 8 electrons.
 </div>
@@ -171,7 +227,7 @@ relative to PBE equilibrium.
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Kresse, G. and Furthmüller, J. (1996). <i>Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set</i>. Physical Review B, 54, 11169–11186. <a href="https://doi.org/10.1103/physrevb.54.11169">doi:10.1103/physrevb.54.11169</a></li><li>Blöchl, P. E. (1994). <i>Projector augmented-wave method</i>. Physical Review B, 50, 17953–17979. <a href="https://doi.org/10.1103/physrevb.50.17953">doi:10.1103/physrevb.50.17953</a></li><li>Perdew, John P. et al. (1996). <i>Generalized Gradient Approximation Made Simple</i>. Physical Review Letters, 77, 3865–3868. <a href="https://doi.org/10.1103/physrevlett.77.3865">doi:10.1103/physrevlett.77.3865</a></li><li>Monkhorst, Hendrik J. and Pack, James D. (1976). <i>Special points for Brillouin-zone integrations</i>. Physical Review B, 13, 5188–5192. <a href="https://doi.org/10.1103/physrevb.13.5188">doi:10.1103/physrevb.13.5188</a></li></ul>
 
-<div class="ws-done callout need" data-page="S04.03"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+<div class="ws-done callout need" data-page="S04.03"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div><div class="ws-fb callout have" data-page="S04.03" hidden><p class="fb-q"><b>Your feedback on this tutorial</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
