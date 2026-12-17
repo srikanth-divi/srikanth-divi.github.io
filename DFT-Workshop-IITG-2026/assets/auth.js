@@ -42,6 +42,22 @@
     for (var i = 0; i < idx; i++) for (var j = 0; j < S[i].pages.length; j++) if (done.indexOf(S[i].pages[j]) < 0) return S[i];
     return null;
   }
+  var admin = false;                     // the instructor account: every page open, no locks
+  var TIMED = C.timed || [], OPEN = C.tutorialsOpen || "";
+  function notYet(p) {                   // a tutorial page before the first hands-on session starts (IST)
+    if (admin || !OPEN || TIMED.indexOf(p) < 0) return false;
+    var n = istNow();
+    return n.date + "T" + n.time < OPEN;
+  }
+  function openText() {
+    var d = new Date(OPEN + ":00+05:30");
+    return OPEN.slice(11, 16) + " IST on " + d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+  }
+  function lockOf(p, done) {             // why p is closed for this user, or null
+    if (admin) return null;
+    if (notYet(p)) return { time: true };
+    return blocker(p, done);
+  }
   function nextPage(done) {
     for (var i = 0; i < S.length; i++) for (var j = 0; j < S[i].pages.length; j++) if (done.indexOf(S[i].pages[j]) < 0) return S[i].pages[j];
     return null;
@@ -53,22 +69,27 @@
     var done = a.done || [];
     // 1. this page locked?
     var main = document.querySelector("main");
-    var b = blocker(page, done);
+    var b = lockOf(page, done);
     var old = document.getElementById("ws-locked");
     if (old) old.remove();
     main.classList.toggle("ws-is-locked", !!b);
     if (b) {
       var nxt = nextPage(done);
+      var why = b.time ? "The tutorials open at " + esc(openText()) + ", when the first hands-on session starts." :
+        "It opens when you have finished the session <i>" + esc(b.title) + "</i>.";
       var box = el("div", { id: "ws-locked", class: "callout need" },
-        "<p><b>&#128274; Not open yet.</b> This page belongs to the session <i>" + esc(S[slotOf(page)].title) + "</i>. It opens when you have " +
-        "finished the session <i>" + esc(b.title) + "</i>.</p>" + (nxt ? "<p>Your next page: " + link(nxt) + "</p>" : "") +
-        '<p><a href="index.html">Back to the timetable</a></p>');
+        "<p><b>&#128274; Not open yet.</b> This page belongs to the session <i>" + esc(S[slotOf(page)].title) + "</i>. " + why + "</p>" +
+        (nxt && !b.time ? "<p>Your next page: " + link(nxt) + "</p>" : "") +
+        '<p><a href="tutorials.html">See all tutorials</a> · <a href="index.html">Back to the timetable</a></p>');
       main.insertBefore(box, main.children[1] || null);
     }
     // 2. the "finished" box at the end of a page
     document.querySelectorAll(".ws-done").forEach(function (box) {
       var p = box.getAttribute("data-page"), btn = box.querySelector("button"), msg = box.querySelector(".ws-msg");
-      if (done.indexOf(p) >= 0) {
+      if (admin) {
+        btn.hidden = true;
+        msg.textContent = "Instructor view: every page is open; progress is recorded for participants only.";
+      } else if (done.indexOf(p) >= 0) {
         var nxt = nextPage(done);
         box.classList.add("is-done");
         btn.hidden = true;
@@ -83,16 +104,30 @@
     document.querySelectorAll("[data-ws-page]").forEach(function (lnk) {
       var p = lnk.getAttribute("data-ws-page");
       lnk.classList.toggle("ws-done-p", done.indexOf(p) >= 0);
-      lnk.classList.toggle("ws-locked-p", !!blocker(p, done));
+      lnk.classList.toggle("ws-locked-p", !!lockOf(p, done));
     });
     document.querySelectorAll("[data-ws-slot]").forEach(function (row) {
       var s = S.filter(function (x) { return x.id === row.getAttribute("data-ws-slot"); })[0];
       if (!s || !s.pages.length) return;
       var n = s.pages.filter(function (p) { return done.indexOf(p) >= 0; }).length;
       var badge = row.querySelector(".ws-badge");
-      badge.textContent = n === s.pages.length ? "finished" : (blocker(s.pages[0], done) ? "locked" : n + " of " + s.pages.length + " done");
-      badge.className = "ws-badge " + (n === s.pages.length ? "b-done" : blocker(s.pages[0], done) ? "b-locked" : "b-open");
+      var lk = lockOf(s.pages[0], done);
+      badge.textContent = admin ? "open (instructor)" : n === s.pages.length ? "finished" : lk ? (lk.time && TIMED.indexOf(s.pages[0]) === 0 ? "opens " + OPEN.slice(11, 16) + " on 18 Dec" : "locked") : n + " of " + s.pages.length + " done";
+      badge.className = "ws-badge " + (admin ? "b-open" : n === s.pages.length ? "b-done" : lk ? "b-locked" : "b-open");
     });
+    document.querySelectorAll("[data-ws-slot-badge]").forEach(function (badge) {
+      var s = S.filter(function (x) { return x.id === badge.getAttribute("data-ws-slot-badge"); })[0];
+      if (!s) return;
+      var n = s.pages.filter(function (p) { return done.indexOf(p) >= 0; }).length, lk = lockOf(s.pages[0], done);
+      var first = S.filter(function (x) { return TIMED.indexOf(x.pages[0]) >= 0; })[0];
+      badge.textContent = admin ? "open (instructor)" : n === s.pages.length ? "finished" :
+        lk ? (lk.time && s === first ? "opens at " + openText() : "opens after the session before") : n + " of " + s.pages.length + " done";
+      badge.className = "ws-badge " + (admin ? "b-open" : n === s.pages.length ? "b-done" : lk ? "b-locked" : "b-open");
+    });
+    var to = document.getElementById("ws-tut-open");
+    if (to && OPEN) to.innerHTML = admin ? "<b>Instructor view:</b> every tutorial is open to you now. Participants see them from " + esc(openText()) + "." :
+      notYet(TIMED[0]) ? "<b>&#128274; The tutorials open at " + esc(openText()) + ".</b> Until then you can look through them here; the preparation pages under <i>HPC Skills</i> are open now." :
+      "<b>The tutorials are open.</b> They unlock session by session: finish every page of one hands-on session and the next one opens.";
     var you = document.getElementById("ws-you");
     if (you) {
       var nxt = nextPage(done);
@@ -231,8 +266,10 @@
     var a = get();
     if (!a || !(a.exp > Date.now())) { location.replace("login.html?next=" + encodeURIComponent(file)); return; }
     logoutLink(a);
+    admin = a.role === "admin";
     if (page === "instructor") { reveal(); return instructorPage(a); }
     apply(a); renderNow(a); reveal();
+    setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
     call("progress", { token: a.token }).then(function (r) {
       if (r.auth === false) { localStorage.removeItem(KEY); location.replace("login.html?next=" + encodeURIComponent(file)); return; }
       if (r.ok) { a.done = r.done; put(a); apply(a); }

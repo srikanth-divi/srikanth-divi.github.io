@@ -202,3 +202,15 @@ td.c-done{background:#e2f3e7}td.c-part{background:#fff3cf}td.c-none{color:#999}
 .cg-node .r0{background:#1f6fb4}.cg-node .r1{background:#d9631e}.cg-node .r2{background:#1d7a46}.cg-node .r3{background:#7b3fa0}
 .cg-node .r4{background:#b8860b}.cg-node .r5{background:#0f8a8a}.cg-node .r6{background:#b03060}.cg-node .r7{background:#4a5563}
 .term.mini .body:has(.edscreen){max-height:none}
+
+/* tutorials overview */
+h3.tslot{font-size:1rem;margin:1.2rem 0 .5rem;color:var(--ink,#222)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+.tcard{display:flex;gap:.7rem;border:1px solid #dde3ea;border-radius:10px;padding:.6rem;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tcard .tpic{flex:0 0 96px;height:96px;display:flex;align-items:center;justify-content:center;background:#f5f8fb;border-radius:8px}
+.tcard .tsvg{width:88px;height:88px}
+.tcard h4{margin:.1rem 0 .3rem;font-size:.98rem;line-height:1.3}
+.tcard ul.tmat{margin:0 0 .3rem;padding:0;list-style:none;font-size:.82rem;color:#2c4a63}
+.tcard ul.tmat li{display:inline-block;background:#eef4fa;border-radius:6px;padding:.05rem .4rem;margin:0 .25rem .25rem 0}
+.tcard p.tsum{margin:0;font-size:.82rem;color:var(--mut,#666);line-height:1.35}
+@media (max-width:520px){.tgrid{grid-template-columns:1fr}.tcard .tpic{flex-basis:72px;height:72px}.tcard .tsvg{width:66px;height:66px}}
