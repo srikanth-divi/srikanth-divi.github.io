@@ -10,7 +10,8 @@
 # vasp4.sh : run VASP on 4 cores in THIS folder.
 #   cd <run folder>        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
 #   sbatch vasp4.sh
-# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), otherwise vasp_std.
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
 
 # ---- environment (as on the workshop cluster; change only if your admin says so) ----
 source /etc/profile.d/modules.sh 2>/dev/null
@@ -29,6 +30,7 @@ for f in INCAR KPOINTS POSCAR POTCAR; do
 done
 EXE=vasp_std
 if sed -n 3p KPOINTS | grep -qi '^g' && sed -n 4p KPOINTS | grep -Eq '^ *1 +1 +1 *$'; then EXE=vasp_gam; fi
+if grep -Eqi '^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T' INCAR; then EXE=vasp_ncl; fi
 command -v $EXE >/dev/null || { echo "ERROR: $EXE not found; check VASP_DIR"; exit 1; }
 
 echo "VASP: $(command -v $EXE)   folder: $PWD   start: $(date '+%F %T')"

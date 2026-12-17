@@ -123,6 +123,18 @@ def main(res, out):
         if a and f in S["eos"]:
             S["ecoh_eV"][f] = round(a["e0"] - S["eos"][f]["e0"], 3)
 
+    # ---- spin-orbit coupling (vasp_ncl, LSORBIT): same EOS points and atom, per functional ----
+    S["soc"] = {}
+    for f in FUNCS:
+        pts = sorted((r["vol"], r["e0"]) for k, r in R.items() if k.startswith(f"au_soc/{f}/eos/"))
+        a = R.get(f"au_soc/{f}/atom")
+        if len(pts) >= 7:
+            v, e = map(np.array, zip(*pts))
+            fit = fit_bm3(v, e)
+            if a:
+                fit["E_coh"] = round(a["e0"] - fit["e0"], 3)
+            S["soc"][f] = fit
+
     # ---- timings: one run of each kind, measured on the hardware it ran on ----
     by = defaultdict(list)
     for k, r in R.items():
