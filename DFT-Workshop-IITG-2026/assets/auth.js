@@ -219,17 +219,52 @@
     var f = document.getElementById("ws-login"), msg = document.getElementById("ws-login-msg");
     if (!C.backend) { msg.textContent = "Login is not switched on in this copy of the site."; return; }
     var a = get();
-    if (a && a.exp > Date.now()) { msg.innerHTML = "You are logged in as <b>" + esc(a.user) + "</b>. <a href=\"index.html\">Go to the timetable</a>."; }
+    function goOn(role) {
+      var next = new URLSearchParams(location.search).get("next") || "";
+      var now = new URLSearchParams(location.search).get("now") || "";
+      location.href = (/^[\w.\-]+\.html(#[\w.\-]*)?$/.test(next) && next !== "login.html" ? next : (role === "admin" ? "instructor.html" : "index.html")) +
+        (NOW_RE.test(now) ? "?now=" + encodeURIComponent(now) : "");
+    }
+    // first login: the registration form, shown once, before any other page
+    function askDetails(a) {
+      var g = document.getElementById("ws-reg"), gm = document.getElementById("ws-reg-msg");
+      f.hidden = true;
+      var note = document.getElementById("ws-login-note"); if (note) note.hidden = true;
+      g.hidden = false;
+      msg.textContent = "";
+      var other = document.getElementById("ws-reg-other");
+      g.designation.addEventListener("change", function () {
+        other.hidden = g.designation.value !== "Others";
+        g.designation_other.required = !other.hidden;
+      });
+      g.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var d = {};
+        ["name", "designation", "designation_other", "department", "institute", "email", "phone", "topic", "experience", "expectations"]
+          .forEach(function (k) { d[k] = g[k].value; });
+        if (d.designation !== "Others") d.designation_other = "";
+        gm.textContent = "Saving…";
+        call("register", { token: a.token, details: d }).then(function (r) {
+          if (r.auth === false) { localStorage.removeItem(KEY); location.reload(); return; }
+          if (!r.ok) { gm.textContent = r.error || "Could not save. Try again."; return; }
+          a.registered = true; put(a); goOn(a.role);
+        }, function () { gm.textContent = "Cannot reach the server. Check your internet connection and try again."; });
+      });
+      g.name.focus();
+    }
+    if (a && a.exp > Date.now()) {
+      if (a.registered === false && a.role !== "admin") return askDetails(a);
+      msg.innerHTML = "You are logged in as <b>" + esc(a.user) + "</b>. <a href=\"index.html\">Go to the timetable</a>.";
+    }
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       msg.textContent = "Checking…";
       call("login", { user: f.user.value, password: f.password.value }).then(function (r) {
         if (!r.ok) { msg.textContent = r.error || "Login failed."; return; }
-        put({ user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done });
-        var next = new URLSearchParams(location.search).get("next") || "";
-        var now = new URLSearchParams(location.search).get("now") || "";
-        location.href = (/^[\w.\-]+\.html(#[\w.\-]*)?$/.test(next) && next !== "login.html" ? next : (r.role === "admin" ? "instructor.html" : "index.html")) +
-          (NOW_RE.test(now) ? "?now=" + encodeURIComponent(now) : "");
+        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered };
+        put(a2);
+        if (r.registered === false && r.role !== "admin") return askDetails(a2);    // older back ends send no flag: no form
+        goOn(r.role);
       }, function () { msg.textContent = "Cannot reach the login server. Check your internet connection and try again."; });
     });
   }
@@ -242,10 +277,11 @@
       out.innerHTML = "<p>Loading…</p>";
       call("dashboard", { token: a.token }).then(function (r) {
         if (!r.ok) { out.innerHTML = "<p>" + esc(r.error) + "</p>"; return; }
-        var head = "<tr><th>User</th><th>Last login</th><th>Last page finished</th><th>Pages</th><th>Working on</th>" +
+        var head = "<tr><th>User</th><th>Name</th><th>Institute</th><th>Last login</th><th>Last page finished</th><th>Pages</th><th>Working on</th>" +
           r.slots.map(function (s) { return '<th title="' + esc(s.title) + '">' + esc(s.id) + "</th>"; }).join("") + "</tr>";
         var rows = r.rows.map(function (u) {
-          return "<tr><td><b>" + esc(u.user) + "</b></td><td>" + esc(u.last_login || "never") + "</td><td>" + esc(u.last_finish || "–") +
+          return "<tr><td><b>" + esc(u.user) + "</b></td><td>" + esc(u.name || "not registered") + "</td><td>" + esc(u.institute || "") +
+            "</td><td>" + esc(u.last_login || "never") + "</td><td>" + esc(u.last_finish || "–") +
             "</td><td>" + u.pages_done + "</td><td>" + esc(u.current) + "</td>" +
             u.per_slot.map(function (c) {
               var p = c.split("/"), cls = p[0] === p[1] ? "c-done" : p[0] === "0" ? "c-none" : "c-part";
@@ -277,6 +313,7 @@
     if (!C.backend) { reveal(); renderNow({ done: [] }); return; }      // open copy: no login, no locks
     var a = get();
     if (!a || !(a.exp > Date.now())) { location.replace(loginUrl()); return; }
+    if (a.registered === false && a.role !== "admin") { location.replace(loginUrl()); return; }
     logoutLink(a);
     admin = a.role === "admin";
     if (page === "instructor") { reveal(); return instructorPage(a); }
@@ -284,7 +321,12 @@
     setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
     call("progress", { token: a.token }).then(function (r) {
       if (r.auth === false) { localStorage.removeItem(KEY); location.replace(loginUrl()); return; }
-      if (r.ok) { a.done = r.done; put(a); apply(a); }
+      if (r.ok) {
+        a.done = r.done;
+        if (r.registered === false && a.role !== "admin") { a.registered = false; put(a); location.replace(loginUrl()); return; }
+        if (r.registered === true) a.registered = true;
+        put(a); apply(a);
+      }
     }, function () {});
     document.querySelectorAll(".ws-done button").forEach(function (btn) {
       btn.addEventListener("click", function () {

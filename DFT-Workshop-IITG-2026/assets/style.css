@@ -143,6 +143,10 @@ form.login{display:grid;gap:.8rem;max-width:340px;margin:1.2rem 0}
 form.login label{display:grid;gap:.25rem;font-weight:600}
 form.login input{padding:.5rem;border:1px solid var(--line);border-radius:6px;font-size:1rem}
 form.login .btn{border:0;cursor:pointer;font-size:1rem}
+form.login.reg{max-width:560px}
+form.login select,form.login textarea{padding:.5rem;border:1px solid var(--line);border-radius:6px;font-size:1rem;font-family:inherit}
+form.login.reg h2{margin:.2rem 0 0}
+form.login[hidden],form.login label[hidden],.fnote[hidden]{display:none}
 .now-box{font-size:1.05rem}
 details.day{border:1px solid var(--line);border-radius:10px;margin:.8rem 0;padding:.2rem .9rem;background:#fff}
 details.day.today{border-color:#1f6fb2;box-shadow:0 0 0 2px #d6e6f5}

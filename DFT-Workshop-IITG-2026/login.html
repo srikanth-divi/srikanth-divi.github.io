@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="login"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=2dba377f9f">
+<link rel="stylesheet" href="assets/style.css?v=3ebe753a3f">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=2dba377f9f" defer></script>
-<script src="assets/config.js?v=2dba377f9f"></script>
-<script src="assets/auth.js?v=2dba377f9f" defer></script>
+<script src="assets/site.js?v=3ebe753a3f" defer></script>
+<script src="assets/config.js?v=3ebe753a3f"></script>
+<script src="assets/auth.js?v=3ebe753a3f" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
@@ -20,7 +20,27 @@
 <button type="submit" class="btn">Log in</button>
 <p id="ws-login-msg" class="fnote" role="status"></p>
 </form>
-<p class="fnote">Your user name and password are on the card you received at registration. Lost it? Ask the instructor.</p>
+<p class="fnote" id="ws-login-note">Your user name and password are on the card you received at registration. Lost it? Ask the instructor.</p>
+<form id="ws-reg" class="login reg" hidden autocomplete="on">
+<h2>Welcome! Tell us about yourself</h2>
+<p class="fnote">Asked once, at your first login. Only the workshop organisers see these details; they are kept in the organisers'
+records and are not shown on this website. Fields marked * are required.</p>
+<label>Full name * <input name="name" autocomplete="name" maxlength="120" required></label>
+<label>Designation * <select name="designation" required>
+<option value="">Choose…</option><option>PhD Scholar</option><option>Postdoc</option><option>Faculty</option>
+<option>M.Tech</option><option>B.Tech</option><option>Research Fellow</option><option>Others</option></select></label>
+<label id="ws-reg-other" hidden>Your designation * <input name="designation_other" maxlength="80"></label>
+<label>Department * <input name="department" maxlength="160" required></label>
+<label>Institute / organisation * <input name="institute" autocomplete="organization" maxlength="200" required></label>
+<label>Email * <input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+<label>Phone number * <input name="phone" type="tel" autocomplete="tel" maxlength="25" required placeholder="+91 98765 43210"></label>
+<label>Research topic you are working on * <textarea name="topic" rows="3" maxlength="600" required></textarea></label>
+<label>Experience with DFT / VASP * <select name="experience" required>
+<option value="">Choose…</option><option>None</option><option>Some (a course or a few calculations)</option><option>Regular user</option></select></label>
+<label>What do you hope to learn here? <textarea name="expectations" rows="2" maxlength="600"></textarea></label>
+<button type="submit" class="btn">Save and continue</button>
+<p id="ws-reg-msg" class="fnote" role="status"></p>
+</form>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
