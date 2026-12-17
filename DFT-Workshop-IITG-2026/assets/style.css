@@ -224,3 +224,42 @@ h3.tslot{font-size:1rem;margin:1.2rem 0 .5rem;color:var(--ink,#222)}
 .ksess { display: block; font-size: .84rem; color: #55606e; }
 h2.tby { margin-top: 1.4rem; }
 @media (max-width: 760px) { .kcols { grid-template-columns: 1fr; } }
+/* a hidden button stays hidden (.btn sets display, which would otherwise override the hidden attribute) */
+.ws-done .btn[hidden]{display:none}
+/* ---- VASP glossary: workflow diagram, sticky input/output rails ---- */
+main.wide{max-width:1440px}
+.wf{display:grid;grid-template-columns:1fr auto 1.15fr auto 1.3fr;gap:.6rem;align-items:stretch;margin:1rem 0 .4rem}
+.wf-col{border:1px solid var(--line);border-radius:10px;padding:.6rem .7rem;background:var(--soft)}
+.wf-col h3{margin:.1rem 0 .5rem;font-size:1.05rem}.wf-col h3 a{color:inherit;text-decoration:none}
+.wf-in{background:#eef5fc;border-color:#bcd4ea}.wf-out{background:#fdf3ec;border-color:#efcdb4}.wf-vasp{background:#f1f8f3;border-color:#bfdcc9}
+.wf-file{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.3rem .55rem;margin:.3rem 0;text-decoration:none;color:var(--ink)}
+.wf-file b{font-family:ui-monospace,Consolas,monospace;color:var(--acc)}.wf-out .wf-file b{color:var(--acc2)}
+.wf-file span{font-size:.82rem;color:var(--mut)}.wf-file:hover{border-color:var(--acc)}
+.wf-out .wf-file{display:inline-flex;width:calc(50% - .35rem);margin:.15rem .1rem;vertical-align:top}
+.wf-grp{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:.45rem 0 .05rem}
+.wf-opt{font-size:.82rem;color:var(--mut);margin-top:.4rem}
+.wf-vasp ol{margin:.2rem 0 .5rem;padding-left:1.3rem}.wf-vasp li{margin:.25rem 0}
+.wf-cmd{font-size:.85rem;background:var(--term);color:var(--termfg);border-radius:5px;padding:.25rem .5rem}.wf-cmd code{color:inherit;background:none}
+.wf-arrow{align-self:center;font-size:1.8rem;color:var(--mut)}
+.wf-loop{font-size:.92rem;background:var(--soft);border-radius:8px;padding:.45rem .7rem}
+.vg{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:1.4rem;margin-top:1.4rem}
+.vg-rail{display:block;position:sticky;top:calc(var(--hdr,7rem) + .6rem);align-self:start;max-height:calc(100vh - var(--hdr,7rem) - 1.2rem);overflow:auto;font-size:.9rem;border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem}
+.vg-left{background:#f4f8fc}.vg-right{background:#fdf8f4}
+.vg-rail a{display:block;padding:.12rem .4rem;border-radius:4px;text-decoration:none;color:var(--ink);font-family:ui-monospace,Consolas,monospace}
+.vg-rail a.sub{font-family:inherit;font-size:.8rem;color:var(--mut);padding-left:1rem}
+.vg-rail a:hover{background:#fff}.vg-rail a.on{background:var(--acc);color:#fff}.vg-right a.on{background:var(--acc2)}
+.rail-h{font-weight:700;margin:.3rem 0 .2rem;font-size:.95rem}.rail-g{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:.45rem 0 .1rem}
+.vg-sec{scroll-margin-top:calc(var(--hdr,7rem) + .5rem)}.vg-sec h2{margin-top:1.6rem}
+.vg-main [id^="tag-"],.vg-main h3[id],.vg-main li[id]{scroll-margin-top:calc(var(--hdr,7rem) + .5rem)}
+.vg-sec.in>h2{border-bottom-color:#bcd4ea}.vg-sec.out>h2{border-bottom-color:#efcdb4}.vg-sec.run>h2{border-bottom-color:#bfdcc9}
+.chipcloud{display:flex;flex-direction:column;gap:.35rem}.chipgrp{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.chiph{font-size:.82rem;font-weight:600;min-width:14rem;color:var(--mut);text-decoration:none}
+.chip{font:.82rem ui-monospace,Consolas,monospace;background:#eef5fc;border:1px solid #bcd4ea;border-radius:999px;padding:.05rem .5rem;text-decoration:none;color:var(--acc)}
+.chip:hover{background:var(--acc);color:#fff}
+ol.steps li{margin:.45rem 0}
+table.recipes{border-collapse:collapse;width:100%;font-size:.92rem}table.recipes th,table.recipes td{border-top:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}
+@media (max-width:1100px){.vg{grid-template-columns:180px minmax(0,1fr)}.vg-main{grid-row:1/3;grid-column:2}.vg-right{grid-column:1;grid-row:2}}
+@media (max-width:860px){
+  .wf{grid-template-columns:minmax(0,1fr)}.wf-arrow{transform:rotate(90deg);justify-self:center}
+  .vg{grid-template-columns:minmax(0,1fr)}.vg-rail{position:static;max-height:none}.vg-right,.vg-main{grid-row:auto;grid-column:auto}
+  .vg-rail a{display:inline-block}.vg-rail a.sub{display:none}.chiph{min-width:100%}}

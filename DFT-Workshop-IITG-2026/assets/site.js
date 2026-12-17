@@ -84,3 +84,23 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   update();
 });
+
+// VASP glossary: the header height sets the sticky offset; the rails highlight the file you are reading.
+document.addEventListener("DOMContentLoaded", function () {
+  var vg = document.querySelector(".vg");
+  if (!vg) return;
+  var hdr = document.querySelector("header");
+  function setHdr() { document.documentElement.style.setProperty("--hdr", (hdr ? hdr.offsetHeight : 100) + "px"); }
+  setHdr(); window.addEventListener("resize", setHdr);
+  var links = Array.prototype.slice.call(vg.querySelectorAll(".vg-rail a"));
+  var secs = Array.prototype.slice.call(vg.querySelectorAll(".vg-sec[id], .vg-main h3[id^='incar-']"));
+  function spy() {
+    var top = (hdr ? hdr.offsetHeight : 100) + 40, cur = null, curSec = null;
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top <= top) { cur = s.id; if (s.tagName === "SECTION") curSec = s.id; } });
+    links.forEach(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      a.classList.toggle("on", id === cur || (id === curSec && !a.classList.contains("sub")));
+    });
+  }
+  window.addEventListener("scroll", spy, { passive: true }); spy();
+});

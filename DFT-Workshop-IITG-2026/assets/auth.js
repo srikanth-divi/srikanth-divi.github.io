@@ -31,7 +31,9 @@
       return loaded.then(function () { return JSON.parse(window.doPost({ postData: { contents: JSON.stringify(body) } }).getContent()); });
     }
     // text/plain keeps this a "simple" request, which Apps Script web apps accept from another site
-    return fetch(C.backend, { method: "POST", body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, 60000);
+    return fetch(C.backend, { method: "POST", body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(t); return r.json(); }, function (e) { clearTimeout(t); throw e; });
   }
 
   // ------------------------------------------------------------ sessions
@@ -207,6 +209,11 @@
   }
 
   // ------------------------------------------------------------ login page
+  function loginUrl() {                  // back to this page after login, keeping a rehearsal time (?now=)
+    var n = new URLSearchParams(location.search).get("now");
+    return "login.html?next=" + encodeURIComponent(file) + (NOW_RE.test(n || "") ? "&now=" + encodeURIComponent(n) : "");
+  }
+  var NOW_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
   function loginPage() {
     reveal();
     var f = document.getElementById("ws-login"), msg = document.getElementById("ws-login-msg");
@@ -220,7 +227,9 @@
         if (!r.ok) { msg.textContent = r.error || "Login failed."; return; }
         put({ user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done });
         var next = new URLSearchParams(location.search).get("next") || "";
-        location.href = /^[\w.\-]+\.html(#[\w.\-]*)?$/.test(next) && next !== "login.html" ? next : (r.role === "admin" ? "instructor.html" : "index.html");
+        var now = new URLSearchParams(location.search).get("now") || "";
+        location.href = (/^[\w.\-]+\.html(#[\w.\-]*)?$/.test(next) && next !== "login.html" ? next : (r.role === "admin" ? "instructor.html" : "index.html")) +
+          (NOW_RE.test(now) ? "?now=" + encodeURIComponent(now) : "");
       }, function () { msg.textContent = "Cannot reach the login server. Check your internet connection and try again."; });
     });
   }
@@ -267,14 +276,14 @@
     if (page === "login") return loginPage();
     if (!C.backend) { reveal(); renderNow({ done: [] }); return; }      // open copy: no login, no locks
     var a = get();
-    if (!a || !(a.exp > Date.now())) { location.replace("login.html?next=" + encodeURIComponent(file)); return; }
+    if (!a || !(a.exp > Date.now())) { location.replace(loginUrl()); return; }
     logoutLink(a);
     admin = a.role === "admin";
     if (page === "instructor") { reveal(); return instructorPage(a); }
     apply(a); renderNow(a); reveal();
     setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
     call("progress", { token: a.token }).then(function (r) {
-      if (r.auth === false) { localStorage.removeItem(KEY); location.replace("login.html?next=" + encodeURIComponent(file)); return; }
+      if (r.auth === false) { localStorage.removeItem(KEY); location.replace(loginUrl()); return; }
       if (r.ok) { a.done = r.done; put(a); apply(a); }
     }, function () {});
     document.querySelectorAll(".ws-done button").forEach(function (btn) {
