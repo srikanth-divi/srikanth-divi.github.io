@@ -1,4 +1,4 @@
-# VASP Workshop 2026: hands-on DFT tutorials (pilot)
+# DFT Materials Science Workshop: hands-on DFT tutorials (pilot)
 
 Static site built by `build_site.py` from the workshop's run-ready inputs and finished reference runs. Open `index.html`.
 

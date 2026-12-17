@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="hpc"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HPC fundamentals — VASP Workshop 2026</title>
+<title>HPC fundamentals — DFT Materials Science Workshop</title>
 <link rel="stylesheet" href="assets/style.css">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
 <script src="assets/site.js" defer></script>
@@ -8,7 +8,10 @@
 <script src="assets/auth.js" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
-<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html" class=on>HPC fundamentals</a><a href="linux.html">Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile wide"><img src="assets/manipal-logo.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Timetable</a><div class="dd on"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html" class=on>HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
 <main><h1>HPC fundamentals</h1><p class="sub">What a cluster is, what it is made of, what you need before your first login, and what the screen looks like when you get there.</p>
 <div class="prep"><p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
 typing a few commands, making small mistakes and reading what the screen says back. You cannot break the cluster from your
@@ -167,77 +170,10 @@ The key&#x27;s randomart image is:
 Number of key(s) added: 1
 
 Now try logging into the machine, with:   &quot;ssh &#x27;&lt;user&gt;@login&#x27;&quot;</pre></div></div></div></div>
-<h3 id="install">Software to install on your laptop</h3><p>Install these <b>before Day 1</b>; on workshop Wi-Fi a download can take a long time. Everything listed is free.
-You need only the rows marked <b>must have</b>; the rest make life easier. Always download from the official page linked here.</p>
-<h3>Windows 10 / 11</h3>
-<table class="simple">
-<tr><th></th><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
-<tr><td><b>must have</b></td><td><b>MobaXterm</b> (Home Edition)</td><td>terminal, SSH and file transfer in one window: log in, then drag files between your laptop and the cluster in the left-hand panel; also shows graphical windows from the cluster</td><td><a href="https://mobaxterm.mobatek.net/download-home-edition.html" target="_blank" rel="noopener">mobaxterm.mobatek.net</a>: the <i>Installer edition</i>, or the <i>Portable edition</i> if you cannot install programs on your laptop</td></tr>
-<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>look at POSCAR, CONTCAR, CHGCAR and ELFCAR in 3D (read the caution about extra atoms below)</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a>: unzip and run <code>VESTA.exe</code></td></tr>
-<tr><td>already there</td><td><b>ssh</b> in PowerShell / Windows Terminal</td><td>a plain terminal login, without MobaXterm</td><td>built into Windows 10 (1809 or later) and 11; type <code>ssh -V</code> in PowerShell to check. If it is missing: <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse" target="_blank" rel="noopener">Microsoft's OpenSSH guide</a></td></tr>
-<tr><td>optional</td><td><b>PuTTY</b></td><td>a small SSH-only alternative to MobaXterm</td><td><a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html" target="_blank" rel="noopener">chiark.greenend.org.uk/~sgtatham/putty</a></td></tr>
-<tr><td>optional</td><td><b>Notepad++</b></td><td>edit input files on your laptop; <i>Edit &rarr; EOL Conversion &rarr; Unix (LF)</i> avoids the Windows line-ending problem</td><td><a href="https://notepad-plus-plus.org/downloads/" target="_blank" rel="noopener">notepad-plus-plus.org</a></td></tr>
-</table>
-<h3>macOS</h3>
-<table class="simple">
-<tr><th></th><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
-<tr><td>already there</td><td><b>Terminal</b> (with <code>ssh</code>, <code>scp</code>, <code>rsync</code>)</td><td>log in and copy files</td><td>Applications &rarr; Utilities &rarr; Terminal</td></tr>
-<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>look at structures and densities in 3D</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a>: pick the build for your Mac (Intel or Apple silicon)</td></tr>
-<tr><td>optional</td><td><b>Cyberduck</b></td><td>drag-and-drop file transfer (SFTP), if you prefer it to <code>scp</code></td><td><a href="https://cyberduck.io/download/" target="_blank" rel="noopener">cyberduck.io</a></td></tr>
-<tr><td>optional</td><td><b>XQuartz</b></td><td>only needed to open graphical windows from the cluster (<code>ssh -X</code>)</td><td><a href="https://www.xquartz.org/" target="_blank" rel="noopener">xquartz.org</a></td></tr>
-</table>
-<h3>Linux</h3>
-<table class="simple">
-<tr><th></th><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
-<tr><td>already there</td><td><b>terminal</b> with <code>ssh</code>, <code>scp</code>, <code>rsync</code></td><td>log in and copy files</td><td>if <code>ssh</code> is missing: <code>sudo apt install openssh-client</code> (Ubuntu / Debian)</td></tr>
-<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>look at structures and densities in 3D</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a></td></tr>
-</table>
-<h3>All systems, optional</h3>
-<table class="simple">
-<tr><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
-<tr><td><b>Miniforge</b> (Python 3 with conda)</td><td>run the analysis scripts (EOS fits, plots) on your laptop: after installing, <code>conda install numpy matplotlib ase</code>. Not needed if you run them on the cluster.</td><td><a href="https://conda-forge.org/download/" target="_blank" rel="noopener">conda-forge.org/download</a></td></tr>
-<tr><td><b>VS Code</b> with the <b>Remote - SSH</b> extension</td><td>open and edit files on the cluster in a full editor. Ask the organisers before using it: some clusters limit it on the login node.</td><td><a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">code.visualstudio.com</a> and <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh" target="_blank" rel="noopener">the extension</a></td></tr>
-</table>
-<h3>Viewers and analysis tools for VASP output</h3>
-<table class="simple">
-<tr><th></th><th>Program</th><th>What it opens</th><th>Where to get it</th></tr>
-<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>POSCAR, CONTCAR, CHGCAR, ELFCAR, PARCHG: crystal structures, densities, isosurfaces and slices. Read the caution below.</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a></td></tr>
-<tr><td>optional</td><td><b>VMD</b></td><td>POSCAR, CONTCAR, CHGCAR, ELFCAR and trajectories (XDATCAR, OUTCAR, vasprun.xml): best for <b>watching an AIMD run or a relaxation as a movie</b></td><td><a href="http://www.ks.uiuc.edu/Research/vmd/" target="_blank" rel="noopener">ks.uiuc.edu/Research/vmd</a>: free; the download page asks you to register. Open a file with <i>File &rarr; New Molecule</i> and pick the VASP file type in <i>Determine file type</i>.</td></tr>
-<tr><td>optional</td><td><b>py4vasp</b></td><td><code>vaspout.h5</code>: the official Python tool from the VASP developers; plots structure, energies, DOS, bands and densities in a few lines (example below)</td><td><code>pip install py4vasp</code>; documentation at <a href="https://www.vasp.at/py4vasp/latest/" target="_blank" rel="noopener">vasp.at/py4vasp</a></td></tr>
-<tr><td>optional</td><td><b>HDFView</b></td><td>any <code>.h5</code> file, opened like folders, to see exactly what <code>vaspout.h5</code> holds</td><td><a href="https://www.hdfgroup.org/download-hdfview/" target="_blank" rel="noopener">hdfgroup.org</a></td></tr>
-<tr><td>optional</td><td><b>h5py</b> and <b>h5dump</b></td><td><code>.h5</code> files from Python (<code>h5py.File("vaspout.h5")</code>) or the command line (<code>h5dump -n vaspout.h5</code> lists the contents)</td><td><code>conda install h5py</code>; <code>h5dump</code> comes with the HDF5 tools (often a module on the cluster)</td></tr>
-</table>
-<p><b>About <code>vaspout.h5</code>:</b> VASP 6 writes this single file next to OUTCAR only when it was compiled with HDF5 support.
-If your run folder has no <code>vaspout.h5</code>, use the text files (OUTCAR, OSZICAR, DOSCAR, CHGCAR) with VESTA, VMD and the workshop's Python scripts.
-VESTA cannot open <code>.h5</code> files.</p>
-<div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">python, in the run folder: py4vasp</span></div><div class="body">
-<div class="cmd"><span class="c">import py4vasp</span></div>
-<div class="cmd"><span class="c">calc = py4vasp.Calculation.from_path(".")</span></div>
-<div class="cmd"><span class="c">calc.structure.plot()      # the cell in 3D</span></div>
-<div class="cmd"><span class="c">calc.energy.plot()         # energy at each step</span></div>
-<div class="cmd"><span class="c">calc.dos.plot()            # density of states; calc.dos.plot("s,p,d") needs LORBIT</span></div>
-<div class="cmd"><span class="c">calc.band.plot()           # bands, from a line-mode KPOINTS run</span></div>
-<div class="cmd"><span class="c">calc.density.plot()        # charge density</span></div>
-<div class="cmd"><span class="c">calc.energy.read()         # the numbers instead of a plot</span></div>
-</div></div>
-<div class="callout need">
-<p><b>Caution: VESTA draws extra atoms.</b> Open the 2-atom primitive Si cell and VESTA may show many more spheres. Your file is fine:
-VESTA draws every atom whose position falls inside the drawing box <b>0 to 1, ends included</b>, so an atom at the corner (0,0,0) is
-drawn again at every corner, and atoms on faces and edges are drawn twice. It also adds atoms <b>outside</b> the box when they are bonded to an atom inside it.
-Counting atoms from such a picture gives the wrong number. To see each atom once:</p>
-<ol>
-<li><b>Objects &rarr; Boundary&hellip;</b> (or <b>Ctrl+Shift+B</b>, or the <i>Boundary</i> button in the side panel).
-    Set the ranges of <b>x</b>, <b>y</b> and <b>z</b> to <b>min 0</b> and <b>max 0.999</b> instead of 1. Press <b>OK</b>.</li>
-<li><b>Edit &rarr; Bonds&hellip;</b> (or <b>Ctrl+B</b>). Select each bond row in the list and set <b>Boundary mode</b> to
-    <b>&ldquo;Do not search atoms beyond the boundary&rdquo;</b>. Press <b>Apply</b>, then <b>OK</b>.</li>
-<li>Check: the number of spheres now equals the number of atoms in your POSCAR (the counts on its 7th line added up).</li>
-</ol>
-<p>Changing the boundary redraws everything and resets colours and hidden atoms, so do it first. To see the bonds that cross the cell
-walls again (nicer pictures for a talk), set the ranges back to 0 and 1 and the boundary mode back to
-&ldquo;Search additional atoms if A1 is included in the boundary&rdquo;, the default.</p>
-</div>
-<p><b>Check before Day 1:</b> open MobaXterm (or a terminal) and type <code>ssh -V</code>: it prints a version, not an error.
-Open VESTA and load any POSCAR from the Day 1 package: you see the crystal.</p>
+<h3 id="getsoft">Software to install on your laptop</h3><p>Install the <b>must have</b> programs <b>before Day 1</b>: <b>MobaXterm</b> on Windows (macOS and Linux already have a
+terminal) and <b>VESTA</b> to look at structures. The <a href="tools.html">Tools page</a> lists what to install on each system,
+with download links, the programs that open VASP output (VESTA, VMD, py4vasp, HDF5 viewers) and the VESTA setting that stops it
+drawing extra atoms.</p>
 <h3 id="login">Your first login: what the environment looks like</h3><p>Open a terminal on your laptop and connect. The first time, ssh asks you to confirm the cluster's key fingerprint: answer
 <code>yes</code> only if it matches the one the organisers gave you. Typing a password shows nothing on screen; that is normal.</p>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">on your laptop</span><button class="copy" data-copy="ssh &lt;user&gt;@login" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">ssh &lt;user&gt;@login</span></div><pre class="out">&lt;user&gt;@login&#x27;s password:

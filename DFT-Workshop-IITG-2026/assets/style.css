@@ -2,7 +2,26 @@
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 header{position:sticky;top:0;z-index:5;background:#102236;color:#fff;padding:.55rem 1.2rem;display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center}
-.brand{font-weight:700;letter-spacing:.2px}
+.hdr-top{display:flex;align-items:center;gap:.8rem;width:100%}
+.brand{flex:1;display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.b-title{font-weight:700;font-size:1.12rem;letter-spacing:.2px}
+.b-org{font-size:.8rem;color:#b9cde2}
+.logo-tile{background:#fff;border-radius:8px;padding:3px;display:flex;align-items:center;flex:none}
+.logo-tile img{height:44px;width:auto;display:block}
+.logo-tile.wide{padding:4px 8px}
+.logo-tile.wide img{height:38px}
+.dd{position:relative}
+.dd>button{background:none;border:0;color:#cfe0f3;padding:.2rem .6rem;border-radius:4px;font:inherit;font-size:.92rem;cursor:pointer}
+.dd>button:hover,.dd:focus-within>button{background:#1c3652}
+.dd.on>button{background:#2b5683;color:#fff}
+.dd .caret{font-size:.7rem}
+.dd-menu{display:none;position:absolute;left:0;top:100%;min-width:15rem;background:#13283f;border-radius:6px;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:10}
+.dd:hover .dd-menu,.dd:focus-within .dd-menu{display:flex;flex-direction:column}
+.dd-menu a{display:block;padding:.4rem .7rem;white-space:nowrap}
+.org-banner{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin:.2rem 0 .6rem}
+.org-banner img{height:64px;width:auto;max-width:100%}
+.org-line{font-weight:600;color:#2b5683;margin:.2rem 0 1rem}
+@media (max-width:640px){table.simple{display:block;overflow-x:auto;max-width:100%}.logo-tile img{height:32px}.logo-tile.wide img{height:26px}.b-title{font-size:.98rem}.b-org{font-size:.72rem}.org-banner img{height:44px}}
 nav{display:flex;flex-wrap:wrap;gap:.2rem}
 nav a{color:#cfe0f3;text-decoration:none;padding:.2rem .6rem;border-radius:4px;font-size:.92rem}
 nav a:hover{background:#1c3652}nav a.on{background:#2b5683;color:#fff}
