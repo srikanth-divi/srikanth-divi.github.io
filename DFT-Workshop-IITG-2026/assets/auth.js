@@ -37,9 +37,12 @@
   // ------------------------------------------------------------ sessions
   var S = C.sessions || [];
   function slotOf(p) { for (var i = 0; i < S.length; i++) if (S[i].pages.indexOf(p) >= 0) return i; return -1; }
-  function blocker(p, done) {           // the first unfinished session before p's, or null
+  function blocker(p, done) {           // the first unfinished earlier session of the same kind (preparation or hands-on), or null
     var idx = slotOf(p);
-    for (var i = 0; i < idx; i++) for (var j = 0; j < S[i].pages.length; j++) if (done.indexOf(S[i].pages[j]) < 0) return S[i];
+    for (var i = 0; i < idx; i++) {
+      if (S[i].kind !== S[idx].kind) continue;   // preparation pages never hold a tutorial back
+      for (var j = 0; j < S[i].pages.length; j++) if (done.indexOf(S[i].pages[j]) < 0) return S[i];
+    }
     return null;
   }
   var admin = false;                     // the instructor account: every page open, no locks

@@ -214,3 +214,13 @@ h3.tslot{font-size:1rem;margin:1.2rem 0 .5rem;color:var(--ink,#222)}
 .tcard ul.tmat li{display:inline-block;background:#eef4fa;border-radius:6px;padding:.05rem .4rem;margin:0 .25rem .25rem 0}
 .tcard p.tsum{margin:0;font-size:.82rem;color:var(--mut,#666);line-height:1.35}
 @media (max-width:520px){.tgrid{grid-template-columns:1fr}.tcard .tpic{flex-basis:72px;height:72px}.tcard .tsvg{width:66px;height:66px}}
+
+/* Tutorials page: the numbered tutorial list in three columns, above the session cards */
+.klist { margin: 0 0 1.6rem; }
+.kcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 1.6rem; }
+.kcol { margin: 0; padding-left: 1.9rem; }
+.kcol li { margin: 0 0 .55rem; line-height: 1.35; }
+.kcol li a { font-weight: 600; }
+.ksess { display: block; font-size: .84rem; color: #55606e; }
+h2.tby { margin-top: 1.4rem; }
+@media (max-width: 760px) { .kcols { grid-template-columns: 1fr; } }
