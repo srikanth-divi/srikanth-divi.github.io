@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="linux"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux fundamentals — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html">HPC fundamentals</a><a href="linux.html" class=on>Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Linux fundamentals</h1><p class="sub">The commands, editors, modules and bash you need to work on a cluster, learned by typing them.</p>
+<p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
+typing a few commands, making small mistakes and reading what the screen says back. You cannot break the cluster from your
+account; the only thing to be careful with is deleting your own files.</p>
+<p>The preparation is a ladder of six short levels on three pages: <a href="hpc.html">HPC fundamentals</a> (levels 1–2),
+<a href="linux.html">Linux fundamentals</a> (3–4) and <a href="slurm.html">Running jobs</a> (5–6). Each level starts with what you
+will be able to do, gives you something to try, and ends with a short checklist. <b>Tick the boxes when you can honestly say yes</b>
+and the next level opens. When every box on the page is ticked, press <b>I have finished this page</b> at the bottom: that opens
+the next session for you.</p>
+<p><b>About the terminal panels.</b> They show what you would type (after the prompt) and what comes back. Your user name,
+folders, job numbers and node names will differ: outputs marked <i>example</i> show the shape of the answer, not a real record.
+Text in angle brackets, such as <code>&lt;user&gt;</code>, is a placeholder you replace. The Copy button copies the commands only.</p>
+<h2>Your path</h2><ol class="road"><li><a href="#level-3">Level 3: Find your way in Linux</a> <span class="fnote">(45 min, hands on)</span></li><li><a href="#level-4">Level 4: Software and scripts</a> <span class="fnote">(30 min)</span></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
+<section class="level" id="level-3" data-level="3">
+<h2><span class="lvl-n">Level 3</span> Find your way in Linux <span class="lvl-time">45 min, hands on</span></h2>
+<div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 2.</p>
+<button type="button" class="lvl-skip">Show it anyway</button></div>
+<div class="lvl-body">
+<div class="callout have"><b>By the end of this level you can</b> move between folders, copy and delete safely, read long output files, and find numbers in them with grep.</div>
+<div class="callout why"><b>Beginner tip:</b> Type the commands yourself rather than pasting them: your fingers learn faster than your eyes. Use Tab all the time; it saves typing and catches spelling mistakes.</div>
+<h3 id="linux">Essential Linux commands</h3><p>Learn these in this order; the first block is enough for Day 1. Press <b>Tab</b> to complete file names (press twice to see
+the choices), <b>↑</b> to recall earlier commands, <b>Ctrl-C</b> to stop the command running in front of you, <b>Ctrl-R</b> to
+search your history. Linux is case-sensitive: <code>INCAR</code> and <code>incar</code> are different files.</p>
+<h3>Moving around and looking</h3>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: navigate</span><button class="copy" data-copy="cd &lt;workshop_dir&gt;/Day1/day1
+ls
+ls -l calc/D1_si/03_eos_e400
+cd calc/D1_si/03_eos_e400/V_1.000
+pwd
+cd ../..
+cd -
+cd" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">cd &lt;workshop_dir&gt;/Day1/day1</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">ls</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">ls -l calc/D1_si/03_eos_e400</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">cd calc/D1_si/03_eos_e400/V_1.000</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">pwd</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">cd ../..</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">cd -</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">cd</span></div><pre class="out">analysis  calc  env.sh  make_lattice_folders.sh  make_potcars.sh  README.md  run.sh  run_day1.sh  tools  vasp_job.sh
+total 28
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt; 4096 &lt;date&gt; V_0.940
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt; 4096 &lt;date&gt; V_0.960
+...
+/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000
+/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000</pre></div></div><h3>Files and folders</h3>
+<table class="simple">
+<tr><th>Command</th><th>Does</th><th>Watch out</th></tr>
+<tr><td><code>mkdir -p a/b</code></td><td>make folders, parents too</td><td></td></tr>
+<tr><td><code>cp f g</code>, <code>cp -r d e</code></td><td>copy a file; copy a folder and everything in it</td><td>overwrites <code>g</code> without asking; add <code>-i</code> to be asked</td></tr>
+<tr><td><code>mv old new</code></td><td>rename or move</td><td>same: overwrites silently</td></tr>
+<tr><td><code>rm f</code>, <code>rm -r d</code></td><td>delete</td><td><b>there is no recycle bin.</b> Check with <code>ls</code> first.</td></tr>
+<tr><td><code>touch f</code></td><td>create an empty file</td><td></td></tr>
+<tr><td><code>ln -s target name</code></td><td>a shortcut (symbolic link)</td><td></td></tr>
+</table>
+<h3>Reading files</h3>
+<table class="simple">
+<tr><td><code>cat INCAR</code></td><td>print a short file</td></tr>
+<tr><td><code>less OUTCAR</code></td><td>page through a long file: Space down, <code>b</code> up, <code>/text</code> search, <code>n</code> next, <code>G</code> end, <code>q</code> quit</td></tr>
+<tr><td><code>head -20 f</code>, <code>tail -5 f</code></td><td>first 20 or last 5 lines</td></tr>
+<tr><td><code>tail -f slurm-&lt;jobid&gt;.out</code></td><td>watch a file grow (Ctrl-C stops watching, not the job)</td></tr>
+<tr><td><code>wc -l f</code></td><td>count lines</td></tr>
+<tr><td><code>diff a/INCAR b/INCAR</code></td><td>show the lines that differ: the fastest way to compare two calculations</td></tr>
+</table>
+<h3>Searching, pipes and redirection</h3>
+<p>Most DFT analysis on a cluster is <code>grep</code> plus a pipe. <code>|</code> sends the output of one command into the next;
+<code>&gt;</code> writes output to a file (replacing it), <code>&gt;&gt;</code> appends, <code>2&gt;&amp;1</code> also captures error
+messages. Wildcards: <code>*</code> any text, <code>?</code> one character, so <code>V_*/OUTCAR</code> means the OUTCAR of every
+<code>V_</code> folder.</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: search and combine</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1
+grep -c &quot;F=&quot; V_1.000/OSZICAR
+grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR &gt; energies.txt
+wc -l energies.txt
+find . -name CONTCAR | head -3
+grep -l &quot;General timing&quot; */OUTCAR | wc -l" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep -c &quot;F=&quot; V_1.000/OSZICAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR &gt; energies.txt</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">wc -l energies.txt</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">find . -name CONTCAR | head -3</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep -l &quot;General timing&quot; */OUTCAR | wc -l</span></div><pre class="out">(one line per command: the last energy, the number of ionic steps, nothing (written to the file),
+ the line count of the file, the first three CONTCAR paths, the number of finished runs)</pre></div></div><h3>Permissions</h3>
+<p><code>ls -l</code> starts each line with ten characters such as <code>-rwxr-xr--</code>: the type (<code>-</code> file,
+<code>d</code> folder, <code>l</code> link), then read/write/execute for the owner, the group, and everyone else. A script you want
+to run as <code>./run.sh</code> needs <code>x</code>: <code>chmod +x run.sh</code> (or run it as <code>bash run.sh</code>, which
+needs only <code>r</code>). Keep your home private: <code>chmod 700 ~</code>.</p>
+<h3>Space, processes, packing and transfer</h3>
+<table class="simple">
+<tr><td><code>du -sh *</code></td><td>size of each item here (WAVECAR and CHGCAR files are the usual culprits)</td></tr>
+<tr><td><code>df -h ~</code>, <code>quota</code></td><td>free space; your quota, where the cluster uses one</td></tr>
+<tr><td><code>top</code> / <code>htop</code></td><td>what is running on this machine now (<code>q</code> quits)</td></tr>
+<tr><td><code>ps -u $USER</code>, <code>kill &lt;pid&gt;</code></td><td>your processes; stop one (on the login node only — jobs are stopped with <code>scancel</code>)</td></tr>
+<tr><td><code>tar czf r.tgz results/</code>, <code>tar xzf r.tgz</code></td><td>pack, unpack</td></tr>
+<tr><td><code>unzip day1_hpc.zip</code></td><td>unpack a zip</td></tr>
+<tr><td><code>scp &lt;user&gt;@login:~/r.tgz .</code></td><td>copy from the cluster to your laptop — run it <b>on the laptop</b></td></tr>
+<tr><td><code>rsync -av calc/ &lt;user&gt;@login:~/calc/</code></td><td>copy only what changed; safe to repeat</td></tr>
+</table>
+<h3>Editing a file on the cluster</h3>
+<table class="simple">
+<tr><th>nano (easiest)</th><th>vi / vim (everywhere)</th></tr>
+<tr><td><code>nano INCAR</code>; type; <b>Ctrl-O</b> Enter to save, <b>Ctrl-X</b> to quit; <b>Ctrl-W</b> search</td>
+    <td><code>vi INCAR</code>; press <b>i</b> to type, <b>Esc</b> to stop; <code>:wq</code> save and quit, <code>:q!</code> quit without saving; <code>/text</code> search</td></tr>
+</table>
+<p class="warn">Files edited in Windows Notepad and copied over carry Windows line endings, which make bash scripts fail with
+<code>$'\r': command not found</code>. Fix: <code>dos2unix file</code> or <code>sed -i 's/\r$//' file</code>.</p>
+
+<div class="tryq"><p><b>Try it:</b> You are at /home/&lt;user&gt;/day1/calc/D1_si. Which command takes you to /home/&lt;user&gt;/day1?</p><details class="answer"><summary>Show the answer</summary><div>cd ../.. (two levels up). cd ~/day1 also works from anywhere.</div></details></div><div class="tryq"><p><b>Try it:</b> Write one command that prints the last energy(sigma-&gt;0) line of the OUTCAR in V_1.000.</p><details class="answer"><summary>Show the answer</summary><div>grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1</div></details></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I can use pwd, ls, cd and Tab completion without looking them up.</label></li><li><label><input type="checkbox" class="ready"> I can copy, move and delete files, and I check with ls before rm.</label></li><li><label><input type="checkbox" class="ready"> I can open OUTCAR with less, search in it and quit.</label></li><li><label><input type="checkbox" class="ready"> I can use grep with a pipe, e.g. grep ... | tail -1.</label></li><li><label><input type="checkbox" class="ready"> I can edit and save a file with nano (or vi).</label></li></ul></div>
+<p class="lvl-next">Tick every box above to open <a href="#level-4">Level 4</a>.</p>
+</div>
+</section>
+<section class="level" id="level-4" data-level="4">
+<h2><span class="lvl-n">Level 4</span> Software and scripts <span class="lvl-time">30 min</span></h2>
+<div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 3.</p>
+<button type="button" class="lvl-skip">Show it anyway</button></div>
+<div class="lvl-body">
+<div class="callout have"><b>By the end of this level you can</b> understand how software is loaded (PATH, modules, env.sh) and read a bash script line by line.</div>
+<div class="callout why"><b>Beginner tip:</b> You do not have to write scripts from scratch. Reading one and changing a folder name or a number in it is the skill you need this week.</div>
+<h3 id="env">The environment: variables, PATH and modules</h3><p>When you type <code>mpirun</code>, the shell looks for it in the folders listed in the <b>PATH</b> variable. Clusters keep
+many versions of compilers, MPI and libraries side by side; a <b>module</b> (or <code>spack load</code>) adds one version to PATH and
+<code>LD_LIBRARY_PATH</code>. A program built with one MPI and run with another fails, often with unhelpful messages: load exactly
+what the program was built with.</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: variables and modules</span><button class="copy" data-copy="echo $USER $HOME
+export MYDIR=$PWD/calc
+echo $MYDIR
+module avail
+module load &lt;module/version&gt;
+module list
+which mpirun
+module purge" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $USER $HOME</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">export MYDIR=$PWD/calc</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $MYDIR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module avail</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module load &lt;module/version&gt;</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module list</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">which mpirun</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module purge</span></div><pre class="out">(module avail lists the installed software by name/version; module list shows what is loaded now;
+ which prints the full path of the mpirun the shell will use)</pre></div></div><div class="file "><div class="fname">env.sh</div><pre># env.sh - module and library setup, taken from your working testing2.sh.
+# Sourced by run_day1.sh. Edit paths here only.
+
+source /home/apps/spack/share/spack/setup-env.sh
+spack load gcc@12.2.0/zkcsjla
+spack load nvhpc/75eg7nk
+module load mpi/openmpi-cuda          # OpenMPI used by your VASP executable
+module load oneapi/mkl/2022.2.0       # Intel MKL runtime libraries
+
+# one thread per CPU the job was given; more threads than CPUs makes VASP crawl
+export OMP_NUM_THREADS=&quot;${SLURM_CPUS_PER_TASK:-1}&quot;
+
+export VASP_DIR=&quot;${VASP_DIR:-/home/<user>/VASP/vasp.6.5.1}&quot;
+export HDF5_DIR=&quot;${HDF5_DIR:-/home/<user>/VASP/HDF5_nvc/hdf5-1.14.6/build}&quot;
+VASP=&quot;$VASP_DIR/bin/vasp_std&quot;
+MPI=&quot;$(which mpirun)&quot;
+export PATH=&quot;$VASP_DIR/bin:$HDF5_DIR/bin:$PATH&quot;
+export LD_LIBRARY_PATH=&quot;$HDF5_DIR/lib:$LD_LIBRARY_PATH&quot;
+
+NVFORTRAN=$(readlink -f &quot;$(which nvfortran)&quot;)
+if [ -z &quot;$NVFORTRAN&quot; ] || [ ! -f &quot;$NVFORTRAN&quot; ]; then echo &quot;ERROR: NVHPC compiler not found.&quot;; exit 1; fi
+QD_LIB=&quot;$(dirname &quot;$(dirname &quot;$NVFORTRAN&quot;)&quot;)/extras/qd/lib&quot;
+if [ ! -d &quot;$QD_LIB&quot; ]; then echo &quot;ERROR: QD library directory not found: $QD_LIB&quot;; exit 1; fi
+export LD_LIBRARY_PATH=&quot;$QD_LIB:$LD_LIBRARY_PATH&quot;
+
+echo &quot;MPI:  $MPI&quot;
+echo &quot;VASP: $VASP&quot;
+if ldd &quot;$VASP&quot; 2&gt;&amp;1 | grep &quot;not found&quot;; then echo &quot;ERROR: missing VASP runtime libraries.&quot;; exit 1; fi</pre></div><p>The workshop collects all of this in one file, <code>env.sh</code>. Every job script runs <code>source env.sh</code>
+(<b>source</b>, not <code>bash env.sh</code>: sourcing changes the environment of the script that reads it; running it would change
+only a throw-away copy). Here it is as shipped (paths sanitised):</p>
+<p>Read it top to bottom: load the compiler and libraries VASP was built with; set <code>OMP_NUM_THREADS</code>; record where
+<code>vasp_std</code> and <code>mpirun</code> are; check that every library VASP needs is found (<code>ldd</code>) and stop with a
+clear message if not. A job that fails within seconds almost always fails here: read the top of <code>slurm-&lt;jobid&gt;.out</code>.</p>
+<h3 id="bash">Bash scripts: what you need to read and change them</h3><p>A bash script is a text file of the commands you would otherwise type, run from top to bottom. You will mostly read and
+edit scripts, not write them from scratch. The pieces that appear in every workshop script:</p>
+<div class="file"><div class="fname">example.sh — a teaching script</div><pre>#!/bin/bash                       # 1. shebang: run this file with bash
+set -u                            #    stop if a variable is used before it is set
+
+folder="calc/D1_si/03_eos_e400"   # 2. a variable: no spaces around =
+echo "Collecting energies in $folder"      # use it with $; keep "double quotes" around it
+
+for d in "$folder"/V_*/ ; do      # 3. a loop over every V_ folder
+    if grep -q "General timing" "$d/OUTCAR" 2&gt;/dev/null ; then     # 4. a test: did VASP finish?
+        e=$(grep "energy(sigma-&gt;0)" "$d/OUTCAR" | tail -1 | awk '{print $NF}')   # 5. $( ) captures output
+        echo "$(basename "$d")  $e"
+    else
+        echo "$(basename "$d")  NOT FINISHED"
+    fi
+done
+exit 0                            # 6. exit code: 0 = success, anything else = failure</pre></div>
+<table class="simple">
+<tr><td><code>$1</code>, <code>$2</code>, <code>$@</code></td><td>the arguments given to the script</td></tr>
+<tr><td><code>$?</code></td><td>exit code of the last command (0 = it worked)</td></tr>
+<tr><td><code>${VAR:-default}</code></td><td>the value of VAR, or <i>default</i> if it is unset (used throughout the workshop scripts)</td></tr>
+<tr><td><code>cmd1 &amp;&amp; cmd2</code></td><td>run cmd2 only if cmd1 succeeded; <code>||</code> only if it failed</td></tr>
+<tr><td><code>[ -s f ]</code>, <code>[ -d d ]</code></td><td>file exists and is not empty; folder exists</td></tr>
+<tr><td><code># text</code></td><td>a comment; but <code>#SBATCH</code> at the top of a job script is read by Slurm</td></tr>
+</table>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">run it</span><button class="copy" data-copy="nano example.sh
+bash example.sh
+chmod +x example.sh &amp;&amp; ./example.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">nano example.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">bash example.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">chmod +x example.sh &amp;&amp; ./example.sh</span></div><pre class="out">Collecting energies in calc/D1_si/03_eos_e400
+V_0.940  &lt;energy&gt;
+...</pre></div></div>
+<div class="tryq"><p><b>Try it:</b> Write a loop that prints the last energy line of every V_ folder.</p><details class="answer"><summary>Show the answer</summary><div>for d in V_*/; do grep &quot;energy(sigma-&gt;0)&quot; $d/OUTCAR | tail -1; done   (grep over V_*/OUTCAR alone prints every ionic step, not only the last.)</div></details></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I know why we source env.sh, and that it loads the software VASP was built with.</label></li><li><label><input type="checkbox" class="ready"> I can read a for-loop and an if-test in a bash script.</label></li><li><label><input type="checkbox" class="ready"> I can run a script with bash script.sh.</label></li></ul></div>
+<p class="lvl-next">That is the last level on this page. Tick every box, then press <i>I have finished this page</i> below.</p>
+</div>
+</section>
+<div class="ws-done callout need" data-page="linux"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote">Tick every checklist box on this page first.</span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

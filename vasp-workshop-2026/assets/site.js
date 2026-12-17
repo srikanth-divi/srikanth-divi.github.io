@@ -43,3 +43,44 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
+// Beginner levels on hpc-basics.html: a level opens when every box of the level before it is ticked.
+// Ticks are kept in this browser (localStorage); "Show it anyway" opens a level without them.
+document.addEventListener("DOMContentLoaded", function () {
+  var levels = Array.prototype.slice.call(document.querySelectorAll("section.level"));
+  if (!levels.length) return;
+  var KEY = "ws2026-hpc-levels";
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { st = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function done(lv) {
+    var boxes = lv.querySelectorAll("input.ready");
+    return boxes.length > 0 && Array.prototype.every.call(boxes, function (b) { return b.checked; });
+  }
+  function update() {
+    var open = true;
+    levels.forEach(function (lv) {
+      var n = lv.getAttribute("data-level");
+      var unlocked = open || st["skip" + n];
+      lv.classList.toggle("locked", !unlocked);
+      lv.classList.toggle("complete", done(lv));
+      open = unlocked && done(lv);
+    });
+  }
+  levels.forEach(function (lv) {
+    var n = lv.getAttribute("data-level");
+    lv.querySelectorAll("input.ready").forEach(function (b, i) {
+      b.checked = !!st["l" + n + "_" + i];
+      b.addEventListener("change", function () { st["l" + n + "_" + i] = b.checked; save(); update(); });
+    });
+    var skip = lv.querySelector(".lvl-skip");
+    if (skip) skip.addEventListener("click", function () { st["skip" + n] = true; save(); update(); });
+  });
+  var reset = document.getElementById("lvl-reset");
+  if (reset) reset.addEventListener("click", function () {
+    st = {}; save();
+    document.querySelectorAll("input.ready").forEach(function (b) { b.checked = false; });
+    update();
+  });
+  update();
+});
