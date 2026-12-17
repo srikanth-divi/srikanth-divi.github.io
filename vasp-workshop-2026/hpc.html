@@ -10,7 +10,7 @@
 </head><body>
 <header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html" class=on>HPC fundamentals</a><a href="linux.html">Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
 <main><h1>HPC fundamentals</h1><p class="sub">What a cluster is, what it is made of, what you need before your first login, and what the screen looks like when you get there.</p>
-<p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
+<div class="prep"><p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
 typing a few commands, making small mistakes and reading what the screen says back. You cannot break the cluster from your
 account; the only thing to be careful with is deleting your own files.</p>
 <p>The preparation is a ladder of six short levels on three pages: <a href="hpc.html">HPC fundamentals</a> (levels 1–2),
@@ -21,9 +21,9 @@ the next session for you.</p>
 <p><b>About the terminal panels.</b> They show what you would type (after the prompt) and what comes back. Your user name,
 folders, job numbers and node names will differ: outputs marked <i>example</i> show the shape of the answer, not a real record.
 Text in angle brackets, such as <code>&lt;user&gt;</code>, is a placeholder you replace. The Copy button copies the commands only.</p>
-<h2>Your path</h2><ol class="road"><li><a href="#level-1">Level 1: Meet the cluster</a> <span class="fnote">(15 min, reading only)</span></li><li><a href="#level-2">Level 2: Get ready and log in</a> <span class="fnote">(20 min, with your laptop)</span></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
+<h2>Your path</h2><ol class="road"><li><a href="#level-1">Level 1: Meet the cluster</a></li><li><a href="#level-2">Level 2: Get ready and log in</a></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
 <section class="level" id="level-1" data-level="1">
-<h2><span class="lvl-n">Level 1</span> Meet the cluster <span class="lvl-time">15 min, reading only</span></h2>
+<h2><span class="lvl-n">Level 1</span> Meet the cluster</h2>
 <div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 0.</p>
 <button type="button" class="lvl-skip">Show it anyway</button></div>
 <div class="lvl-body">
@@ -114,7 +114,7 @@ fairly among many users by a <b>scheduler</b> (on this cluster: Slurm).</p>
 </div>
 </section>
 <section class="level" id="level-2" data-level="2">
-<h2><span class="lvl-n">Level 2</span> Get ready and log in <span class="lvl-time">20 min, with your laptop</span></h2>
+<h2><span class="lvl-n">Level 2</span> Get ready and log in</h2>
 <div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 1.</p>
 <button type="button" class="lvl-skip">Show it anyway</button></div>
 <div class="lvl-body">
@@ -131,21 +131,73 @@ fairly among many users by a <b>scheduler</b> (on this cluster: Slurm).</p>
 <tr><td>Python 3 with numpy and matplotlib</td><td>the analysis scripts (EOS fits, plots)</td><td>on the cluster via a module, or on your laptop (Anaconda / Miniforge); ASE is useful but optional</td></tr>
 <tr><td>A structure viewer</td><td>to look at POSCAR, CONTCAR, CHGCAR, ELFCAR</td><td>VESTA (free) on your laptop; the 3D viewers on this site for quick looks</td></tr>
 </table>
-<p><b>Optional but worth ten minutes:</b> an SSH key, so you do not type your password every time. On your laptop:
-<code>ssh-keygen -t ed25519</code>, then <code>ssh-copy-id &lt;user&gt;@login</code> (macOS/Linux) or append the contents of
-<code>~/.ssh/id_ed25519.pub</code> to <code>~/.ssh/authorized_keys</code> on the cluster. Never share the private key file.</p>
+<p><b>Optional but worth ten minutes:</b> an SSH key, so you do not type your password every time. These run <b>on your laptop</b>
+(Windows PowerShell has <code>ssh</code> and <code>ssh-keygen</code>; instead of <code>ssh-copy-id</code>, append the contents of
+<code>~/.ssh/id_ed25519.pub</code> to <code>~/.ssh/authorized_keys</code> on the cluster).</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">ssh</code><span class="cc-does">open a terminal on the cluster from your laptop (<b>s</b>ecure <b>sh</b>ell). Type <code>exit</code> to leave.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="ssh &lt;user&gt;@login" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">ssh &lt;user&gt;@login</span></div><pre class="out">&lt;user&gt;@login&#x27;s password:
+Last login: &lt;date&gt; from &lt;your address&gt;
+[&lt;user&gt;@login ~]$</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ssh-keygen</code><span class="cc-does">make a key pair on your laptop, so you can log in without typing the password. Press Enter to accept the defaults.</span></div><p class="cc-warn">&#9888; The file without <code>.pub</code> is your private key: never copy it anywhere or send it to anyone.</p><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ssh-keygen -t ed25519" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">ssh-keygen -t ed25519</span></div><pre class="out">Generating public/private ed25519 key pair.
+Your identification has been saved in /home/&lt;user&gt;/.ssh/id_ed25519
+Your public key has been saved in /home/&lt;user&gt;/.ssh/id_ed25519.pub
+The key fingerprint is:
+SHA256:Y2wuGOeKA+NMpkOdZqPBSDsrYETax0Qc1MSt+XExEq8 &lt;user&gt;@laptop
+The key&#x27;s randomart image is:
++--[ED25519 256]--+
+|   ++=....       |
+| .  o o o.o      |
+|o. o   o ..o     |
+|.o. o o....      |
+|= o.o ..Eo       |
+|=X * = +..       |
+|XoB o o .        |
+|+=.. . .         |
+|.....            |
++----[SHA256]-----+</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ssh-copy-id</code><span class="cc-does">copy your public key to the cluster (macOS and Linux). Next time <code>ssh</code> does not ask for the password.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="ssh-copy-id &lt;user&gt;@login" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">ssh-copy-id &lt;user&gt;@login</span></div><pre class="out">/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+&lt;user&gt;@login&#x27;s password:
+
+Number of key(s) added: 1
+
+Now try logging into the machine, with:   &quot;ssh &#x27;&lt;user&gt;@login&#x27;&quot;</pre></div></div></div></div>
+<h3 id="install">Software to install on your laptop</h3><p>Install these <b>before Day 1</b>; on workshop Wi-Fi a download can take a long time. Everything listed is free.
+You need only the rows marked <b>must have</b>; the rest make life easier. Always download from the official page linked here.</p>
+<h3>Windows 10 / 11</h3>
+<table class="simple">
+<tr><th></th><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
+<tr><td><b>must have</b></td><td><b>MobaXterm</b> (Home Edition)</td><td>terminal, SSH and file transfer in one window: log in, then drag files between your laptop and the cluster in the left-hand panel; also shows graphical windows from the cluster</td><td><a href="https://mobaxterm.mobatek.net/download-home-edition.html" target="_blank" rel="noopener">mobaxterm.mobatek.net</a>: the <i>Installer edition</i>, or the <i>Portable edition</i> if you cannot install programs on your laptop</td></tr>
+<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>look at POSCAR, CONTCAR, CHGCAR and ELFCAR in 3D</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a>: unzip and run <code>VESTA.exe</code></td></tr>
+<tr><td>already there</td><td><b>ssh</b> in PowerShell / Windows Terminal</td><td>a plain terminal login, without MobaXterm</td><td>built into Windows 10 (1809 or later) and 11; type <code>ssh -V</code> in PowerShell to check. If it is missing: <a href="https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse" target="_blank" rel="noopener">Microsoft's OpenSSH guide</a></td></tr>
+<tr><td>optional</td><td><b>PuTTY</b></td><td>a small SSH-only alternative to MobaXterm</td><td><a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html" target="_blank" rel="noopener">chiark.greenend.org.uk/~sgtatham/putty</a></td></tr>
+<tr><td>optional</td><td><b>Notepad++</b></td><td>edit input files on your laptop; <i>Edit &rarr; EOL Conversion &rarr; Unix (LF)</i> avoids the Windows line-ending problem</td><td><a href="https://notepad-plus-plus.org/downloads/" target="_blank" rel="noopener">notepad-plus-plus.org</a></td></tr>
+</table>
+<h3>macOS</h3>
+<table class="simple">
+<tr><th></th><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
+<tr><td>already there</td><td><b>Terminal</b> (with <code>ssh</code>, <code>scp</code>, <code>rsync</code>)</td><td>log in and copy files</td><td>Applications &rarr; Utilities &rarr; Terminal</td></tr>
+<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>look at structures and densities in 3D</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a>: pick the build for your Mac (Intel or Apple silicon)</td></tr>
+<tr><td>optional</td><td><b>Cyberduck</b></td><td>drag-and-drop file transfer (SFTP), if you prefer it to <code>scp</code></td><td><a href="https://cyberduck.io/download/" target="_blank" rel="noopener">cyberduck.io</a></td></tr>
+<tr><td>optional</td><td><b>XQuartz</b></td><td>only needed to open graphical windows from the cluster (<code>ssh -X</code>)</td><td><a href="https://www.xquartz.org/" target="_blank" rel="noopener">xquartz.org</a></td></tr>
+</table>
+<h3>Linux</h3>
+<table class="simple">
+<tr><th></th><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
+<tr><td>already there</td><td><b>terminal</b> with <code>ssh</code>, <code>scp</code>, <code>rsync</code></td><td>log in and copy files</td><td>if <code>ssh</code> is missing: <code>sudo apt install openssh-client</code> (Ubuntu / Debian)</td></tr>
+<tr><td><b>must have</b></td><td><b>VESTA</b></td><td>look at structures and densities in 3D</td><td><a href="https://jp-minerals.org/vesta/en/download.html" target="_blank" rel="noopener">jp-minerals.org/vesta</a></td></tr>
+</table>
+<h3>All systems, optional</h3>
+<table class="simple">
+<tr><th>Program</th><th>What it is for</th><th>Where to get it</th></tr>
+<tr><td><b>Miniforge</b> (Python 3 with conda)</td><td>run the analysis scripts (EOS fits, plots) on your laptop: after installing, <code>conda install numpy matplotlib ase</code>. Not needed if you run them on the cluster.</td><td><a href="https://conda-forge.org/download/" target="_blank" rel="noopener">conda-forge.org/download</a></td></tr>
+<tr><td><b>VS Code</b> with the <b>Remote - SSH</b> extension</td><td>open and edit files on the cluster in a full editor. Ask the organisers before using it: some clusters limit it on the login node.</td><td><a href="https://code.visualstudio.com/download" target="_blank" rel="noopener">code.visualstudio.com</a> and <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh" target="_blank" rel="noopener">the extension</a></td></tr>
+</table>
+<p><b>Check before Day 1:</b> open MobaXterm (or a terminal) and type <code>ssh -V</code>: it prints a version, not an error.
+Open VESTA and load any POSCAR from the Day 1 package: you see the crystal.</p>
 <h3 id="login">Your first login: what the environment looks like</h3><p>Open a terminal on your laptop and connect. The first time, ssh asks you to confirm the cluster's key fingerprint: answer
 <code>yes</code> only if it matches the one the organisers gave you. Typing a password shows nothing on screen; that is normal.</p>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">on your laptop</span><button class="copy" data-copy="ssh &lt;user&gt;@login" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">ssh &lt;user&gt;@login</span></div><pre class="out">&lt;user&gt;@login&#x27;s password:
-Last login: &lt;date&gt; from &lt;your address&gt;</pre></div></div><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: first look around</span><button class="copy" data-copy="whoami
-hostname
-pwd
-echo $HOME
-ls" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">whoami</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">hostname</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">pwd</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">echo $HOME</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">ls</span></div><pre class="out">&lt;user&gt;
-login
-/home/&lt;user&gt;
-/home/&lt;user&gt;
-&lt;workshop_dir&gt;</pre></div></div><p><b>Reading the prompt</b> <code>[&lt;user&gt;@login day1]$</code>:</p>
+Last login: &lt;date&gt; from &lt;your address&gt;</pre></div></div><p>Your first commands on the cluster:</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">whoami</code><span class="cc-does">print your user name.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="whoami" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">whoami</span></div><pre class="out">&lt;user&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">hostname</code><span class="cc-does">print the name of the machine you are on: <code>login</code> on the login node, a node name such as <code>node001</code> inside a job.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="hostname" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">hostname</span></div><pre class="out">login</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">echo $HOME</code><span class="cc-does">print a variable; <code>$HOME</code> holds your home folder. <code>~</code> is a short way to write it.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="echo $HOME" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">echo $HOME</span></div><pre class="out">/home/&lt;user&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">exit</code><span class="cc-does">log out (or leave an interactive job). The prompt goes back to your laptop.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="exit" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">exit</span></div><pre class="out">logout
+Connection to login closed.</pre></div></div></div></div>
+<p><b>Reading the prompt</b> <code>[&lt;user&gt;@login day1]$</code>:</p>
 <table class="simple">
 <tr><td><code>&lt;user&gt;</code></td><td>who you are</td></tr>
 <tr><td><code>login</code></td><td>which machine you are on. If this shows a compute node name, you are inside a job.</td></tr>
@@ -167,10 +219,10 @@ workshop package unpacks to a tree like this:</p>
 <code>-</code> (with <code>cd</code>) the folder you were in before.</p>
 
 <div class="tryq"><p><b>Try it:</b> The prompt reads [&lt;user&gt;@login calc]$. Where are you?</p><details class="answer"><summary>Show the answer</summary><div>Logged in as &lt;user&gt;, on the login node, in a folder named calc. Type pwd to see its full path.</div></details></div>
-<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I can open a terminal on my laptop and log in with ssh.</label></li><li><label><input type="checkbox" class="ready"> I can read the prompt and tell which machine and folder I am in.</label></li><li><label><input type="checkbox" class="ready"> I know what ~, . and .. mean.</label></li></ul></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I installed MobaXterm (Windows) or have a terminal (macOS, Linux), and VESTA.</label></li><li><label><input type="checkbox" class="ready"> I can open a terminal on my laptop and log in with ssh.</label></li><li><label><input type="checkbox" class="ready"> I can read the prompt and tell which machine and folder I am in.</label></li><li><label><input type="checkbox" class="ready"> I know what ~, . and .. mean.</label></li></ul></div>
 <p class="lvl-next">That is the last level on this page. Tick every box, then press <i>I have finished this page</i> below.</p>
 </div>
-</section>
+</section></div>
 <div class="ws-done callout need" data-page="hpc"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote">Tick every checklist box on this page first.</span><span class="ws-msg"></span></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
