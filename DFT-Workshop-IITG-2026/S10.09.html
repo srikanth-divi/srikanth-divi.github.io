@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S10.09"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Molecular vibrations and free energy — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=463b762b3c">
+<title>T14 · Molecular vibrations and free energy — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=463b762b3c" defer></script>
-<script src="assets/config.js?v=463b762b3c"></script>
-<script src="assets/auth.js?v=463b762b3c" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
-<main><h1>Molecular vibrations and free energy</h1>
+<main><h1>T14 · Molecular vibrations and free energy</h1>
 
-<p class="meta">Session S10: Surface Relaxations and Adsorption Energy · Day 2 · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D2/S10/S10.09/</code></p>
+<p class="meta">Tutorial T14 · Day 3, hands-on session from 14:00 IST · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D2/S10/S10.09/</code></p>
 <p class="lead">From Delta E to Delta G: do zero-point and entropy change the story?</p>
 <p>Compute the vibrations of an H2 molecule in a box, keep the one real stretch, and use it with the tabulated entropy of H2 gas to go from ΔE to ΔG.</p>
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> A gas molecule has 3N degrees of freedom: for H<sub>2</sub> three translations, two rotations and one stretch. Only the stretch is a
@@ -70,9 +70,67 @@ CHGCAR_FROM=&quot;&quot;
 IMAGES_FROM=&quot;&quot;
 IMAGES=0</pre></div>
 <h3>Every INCAR tag, and why it has this value here</h3>
-<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D4 Pd1/Cu(111) + H</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>EDIFF = 1E-8</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-EDIFF">first explained in S04.03</a></td></tr><tr><td><code>ISPIN = 2</code></td><td><span class="pill chg">changed</span> 2, as in the reference H2 relaxation: the same settings for every H2 term. <a href="S04.03.html#tag-ISPIN">first explained in S04.03</a></td></tr><tr><td><code>MAGMOM = 2*0.5</code></td><td><span class="pill chg">changed</span>  <a href="magnetism.html#tag-MAGMOM">first explained in magnetism</a></td></tr><tr><td><code>IBRION = 5</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>POTIM = 0.015</code></td><td><span class="pill chg">changed</span>  <a href="S14.07.html#tag-POTIM">first explained in S14.07</a></td></tr><tr><td><code>NSW = 1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-ENCUT"><code>ENCUT = 450</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-NELM"><code>NELM = 300</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S04.03.html#tag-ISMEAR"><code>ISMEAR = 1</code></a>, <a href="S04.03.html#tag-SIGMA"><code>SIGMA = 0.10</code></a>, <a href="S10.02.html#tag-ISYM"><code>ISYM = 0</code></a>, <a href="S14.07.html#tag-NFREE"><code>NFREE = 2</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D4 Pd1/Cu(111) + H</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>EDIFF = 1E-8</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-EDIFF">first explained in T1</a></td></tr><tr><td><code>ISPIN = 2</code></td><td><span class="pill chg">changed</span> 2, as in the reference H2 relaxation: the same settings for every H2 term. <a href="atoms.html#tag-ISPIN">first explained in T1</a></td></tr><tr><td><code>MAGMOM = 2*0.5</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-MAGMOM">first explained in T1</a></td></tr><tr><td><code>IBRION = 5</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-IBRION">first explained in T1</a></td></tr><tr><td><code>POTIM = 0.015</code></td><td><span class="pill chg">changed</span>  <a href="S14.07.html#tag-POTIM">first explained in T13</a></td></tr><tr><td><code>NSW = 1</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-NSW">first explained in T1</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-ENCUT"><code>ENCUT = 450</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-NELM"><code>NELM = 300</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="atoms.html#tag-ISMEAR"><code>ISMEAR = 1</code></a>, <a href="atoms.html#tag-SIGMA"><code>SIGMA = 0.10</code></a>, <a href="atoms.html#tag-ISYM"><code>ISYM = 0</code></a>, <a href="S14.07.html#tag-NFREE"><code>NFREE = 2</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
 
-<h2>Run it on the cluster</h2><h4>1. Run the finite-difference step (tutorial bundle)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S10.09</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D2/S10/S10.09
+<h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">These runs were <b>not</b> repeated with the 17 Dec 2026 standard inputs: together they need more than the 2-hour limit set for the re-runs, and 2 of them have not been run at all. Results on this page come from the earlier runs listed here. Wall time is the <code>Elapsed time</code> line at the end of each OUTCAR; one after another the runs take 8 h 24 min.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>D4_pd1cu111_H/01_references/H2_box_relax</code></td><td>8 CPU cores</td><td>1 min 20 s</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/03_H_sites_clean/H_fcc</code></td><td>1 GPU</td><td>43 min 51 s</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/04_H_sites_pd1/H_bridge_PdCu</code></td><td>1 GPU</td><td>1 h 03 min</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/04_H_sites_pd1/H_fcc_adj</code></td><td>1 GPU</td><td>1 h 05 min</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/04_H_sites_pd1/H_hcp_adj</code></td><td>1 GPU</td><td>1 h 04 min</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/04_H_sites_pd1/H_top_Pd</code></td><td>1 GPU</td><td>1 h 06 min</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/05_H2_on_pd1/2H_fcc_fcc</code></td><td>1 GPU</td><td>1 h 09 min</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/05_H2_on_pd1/2H_fcc_hcp</code></td><td>1 GPU</td><td>1 h 04 min</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/09_vib_H/2H_best_pd1</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D4_pd1cu111_H/09_vib_H/H2_gas</code></td><td>8 CPU cores</td><td>15 min 19 s</td><td>earlier inputs, VASP 6.5.1</td></tr><tr><td><code>D4_pd1cu111_H/09_vib_H/H_best_pd1</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D4_pd1cu111_H/09_vib_H/H_fcc_clean</code></td><td>1 GPU</td><td>50 min 19 s</td><td>earlier inputs, VASP 6.5.1</td></tr></table><div class="file "><div class="fname">job_S10.09.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=T14
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --gpus=1
+#SBATCH --time=12:40:00
+# Load VASP 6.5.1 the way your cluster provides it, e.g.:
+module load vasp/6.5.1
+set -e
+TOP=$PWD
+
+# H2_box_relax  (took 1 min 20 s on 8 CPU cores)
+cd $TOP/calc/calculations/D4_pd1cu111_H/01_references/H2_box_relax
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# H_fcc  (took 43 min 51 s on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/03_H_sites_clean/H_fcc
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# H_bridge_PdCu  (took 1 h 03 min on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/04_H_sites_pd1/H_bridge_PdCu
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# H_fcc_adj  (took 1 h 05 min on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/04_H_sites_pd1/H_fcc_adj
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# H_hcp_adj  (took 1 h 04 min on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/04_H_sites_pd1/H_hcp_adj
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# H_top_Pd  (took 1 h 06 min on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/04_H_sites_pd1/H_top_Pd
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# 2H_fcc_fcc  (took 1 h 09 min on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/05_H2_on_pd1/2H_fcc_fcc
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# 2H_fcc_hcp  (took 1 h 04 min on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/05_H2_on_pd1/2H_fcc_hcp
+mpirun -np 1 vasp_std &gt; vasp.out
+
+# 2H_best_pd1
+cd $TOP/calc/calculations/D4_pd1cu111_H/09_vib_H/2H_best_pd1
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# H2_gas  (took 15 min 19 s on 8 CPU cores)
+cd $TOP/calc/calculations/D4_pd1cu111_H/09_vib_H/H2_gas
+cp ../../01_references/H2_box_relax/CONTCAR POSCAR
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# H_best_pd1
+cd $TOP/calc/calculations/D4_pd1cu111_H/09_vib_H/H_best_pd1
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# H_fcc_clean  (took 50 min 19 s on 1 GPU)
+cd $TOP/calc/calculations/D4_pd1cu111_H/09_vib_H/H_fcc_clean
+mpirun -np 1 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. Each run copies what it needs from the previous one (the cp lines).</p></details><h4>1. Run the finite-difference step (tutorial bundle)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S10.09</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D2/S10/S10.09
 export POTDIR=/path/to/potpaw_PBE.64
 sbatch ../../../../tools/slurm_template.sbatch" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login S10.09]$ </span><span class="c">cd ~/WS_in/tutorials/D2/S10/S10.09</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S10.09]$ </span><span class="c">export POTDIR=/path/to/potpaw_PBE.64</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S10.09]$ </span><span class="c">sbatch ../../../../tools/slurm_template.sbatch</span></div><pre class="out">Submitted batch job &lt;jobid&gt;</pre></div></div><h4>2. The six modes of H2</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D4_pd1cu111_H/09_vib_H/H2_gas</span><button class="copy" data-copy="grep THz OUTCAR | tail -6" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D4_pd1cu111_H/09_vib_H/H2_gas]$ </span><span class="c">grep THz OUTCAR | tail -6</span></div><pre class="out">   1 f  =  129.813136 THz   815.639988 2PiTHz 4330.100122 cm-1   536.863751 meV
    2 f  =    0.000060 THz     0.000378 2PiTHz    0.002009 cm-1     0.000249 meV

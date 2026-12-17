@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S15.08"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phase stability: the convex hull — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=463b762b3c">
+<title>T19 · Phase stability: the convex hull — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=463b762b3c" defer></script>
-<script src="assets/config.js?v=463b762b3c"></script>
-<script src="assets/auth.js?v=463b762b3c" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
-<main><h1>Phase stability: the convex hull</h1>
+<main><h1>T19 · Phase stability: the convex hull</h1>
 
-<p class="meta">Session S15: Project Discussions: Case Studies - 2 · Day 3 · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D3/S15/S15.08/</code></p>
+<p class="meta">Tutorial T19 · Day 3, hands-on session from 15:15 IST · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D3/S15/S15.08/</code></p>
 <p class="lead">From one average to voltage steps: the convex hull</p>
 <p>Plan the formation-energy convex hull of LixCoO2 at four compositions, and learn how the hull turns one average voltage into voltage steps.</p>
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> The DFT+U tutorial gave one average voltage between LiCoO<sub>2</sub> and CoO<sub>2</sub>. A real cell shows steps. The convex hull
@@ -107,9 +107,73 @@ datasets: Li_sv Co O
 titel: PAW_PBE Li_sv 10Sep2004 | PAW_PBE Co 02Aug2007 | PAW_PBE O 08Apr2002
 sha256: 201875120238865c2f235e24081bce20639c4ae21bc4e97e31f9e3b7cc8fb95b 3ae14252e5e27e2e5a5730c8d8131c6a7ea573dcc9d4d3d392959f07a3f519ee 8a74b9a1f5fdb3d0c3e0183c7873177abdbef07d407b310b7edcd9ed0a3eea64</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
 <h3>Every INCAR tag, and why it has this value here</h3>
-<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D7 LiCoO2 voltage</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 520</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>EDIFF = 1E-6</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-EDIFF">first explained in S04.03</a></td></tr><tr><td><code>NELM = 200</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NELM">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 0</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>SIGMA = 0.05</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SIGMA">first explained in S04.03</a></td></tr><tr><td><code>ISPIN = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISPIN">first explained in S04.03</a></td></tr><tr><td><code>MAGMOM = 0 3*1 6*0</code></td><td><span class="pill chg">changed</span>  <a href="magnetism.html#tag-MAGMOM">first explained in magnetism</a></td></tr><tr><td><code>IBRION = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>ISIF = 3</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISIF">first explained in S04.03</a></td></tr><tr><td><code>NSW = 100</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>EDIFFG = 1E-5</code></td><td><span class="pill chg">changed</span>  <a href="S04.08.html#tag-EDIFFG">first explained in S04.08</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S15.04.html#tag-LASPH"><code>LASPH = .TRUE.</code></a>, <a href="S15.04.html#tag-LMAXMIX"><code>LMAXMIX = 4</code></a>, <a href="S04.03.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D7 LiCoO2 voltage</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>ENCUT = 520</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ENCUT">first explained in T1</a></td></tr><tr><td><code>EDIFF = 1E-6</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-EDIFF">first explained in T1</a></td></tr><tr><td><code>NELM = 200</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-NELM">first explained in T1</a></td></tr><tr><td><code>ISMEAR = 0</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ISMEAR">first explained in T1</a></td></tr><tr><td><code>SIGMA = 0.05</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SIGMA">first explained in T1</a></td></tr><tr><td><code>ISPIN = 2</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ISPIN">first explained in T1</a></td></tr><tr><td><code>MAGMOM = 0 3*1 6*0</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-MAGMOM">first explained in T1</a></td></tr><tr><td><code>IBRION = 2</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-IBRION">first explained in T1</a></td></tr><tr><td><code>ISIF = 3</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISIF">first explained in T2</a></td></tr><tr><td><code>NSW = 100</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-NSW">first explained in T1</a></td></tr><tr><td><code>EDIFFG = 1E-5</code></td><td><span class="pill chg">changed</span>  <a href="S04.08.html#tag-EDIFFG">first explained in T4</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="atoms.html#tag-LASPH"><code>LASPH = .TRUE.</code></a>, <a href="S15.04.html#tag-LMAXMIX"><code>LMAXMIX = 4</code></a>, <a href="atoms.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
 
-<h2>Run it on the cluster</h2><h4>How the set would be run (not launched)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S15.08</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D3/S15/S15.08
+<h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">None of these 12 runs has been done yet, with the earlier or the 17 Dec 2026 standard inputs: they were left out because together they need more than the 2-hour limit set for the re-runs. The table lists the folders and the script runs them in order.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.000_01_relax</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.000_02_relax_restart</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.000_03_static</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_01_relax</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_02_relax_restart</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_03_static</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.667_01_relax</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.667_02_relax_restart</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.667_03_static</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x1.000_01_relax</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x1.000_02_relax_restart</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D7_licoo2_voltage/08_optional_hull_PBE_r1/x1.000_03_static</code></td><td>–</td><td>not run</td><td>–</td></tr></table><div class="file "><div class="fname">job_S15.08.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=T19
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=00:10:00
+# Load VASP 6.5.1 the way your cluster provides it, e.g.:
+module load vasp/6.5.1
+set -e
+TOP=$PWD
+
+# x0.000_01_relax
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.000_01_relax
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.000_02_relax_restart
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.000_02_relax_restart
+cp ../x0.000_01_relax/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.000_03_static
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.000_03_static
+cp ../x0.000_02_relax_restart/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.333_01_relax
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_01_relax
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.333_02_relax_restart
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_02_relax_restart
+cp ../x0.333_01_relax/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.333_03_static
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_03_static
+cp ../x0.333_02_relax_restart/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.667_01_relax
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.667_01_relax
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.667_02_relax_restart
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.667_02_relax_restart
+cp ../x0.667_01_relax/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x0.667_03_static
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.667_03_static
+cp ../x0.667_02_relax_restart/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x1.000_01_relax
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x1.000_01_relax
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x1.000_02_relax_restart
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x1.000_02_relax_restart
+cp ../x1.000_01_relax/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# x1.000_03_static
+cd $TOP/calc/calculations/D7_licoo2_voltage/08_optional_hull_PBE_r1/x1.000_03_static
+cp ../x1.000_02_relax_restart/CONTCAR POSCAR
+mpirun -np 8 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. Each run copies what it needs from the previous one (the cp lines).</p></details><h4>How the set would be run (not launched)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S15.08</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D3/S15/S15.08
 export POTDIR=/path/to/potpaw_PBE.64
 sbatch ../../../../tools/slurm_template.sbatch" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login S15.08]$ </span><span class="c">cd ~/WS_in/tutorials/D3/S15/S15.08</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S15.08]$ </span><span class="c">export POTDIR=/path/to/potpaw_PBE.64</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S15.08]$ </span><span class="c">sbatch ../../../../tools/slurm_template.sbatch</span></div><pre class="out">(not run: 12 steps, 4 compositions × relax, re-relax, static)</pre></div></div>
 <h2>The result</h2><div class="callout need"><b>Not yet run, so no results here:</b> The four PBE hull calculations (x = 0, 1/3, 2/3, 1 in Li<sub>x</sub>CoO<sub>2</sub>) are prepared but were not launched. This page shows the inputs and the method; no hull energy or plateau voltage is given.</div>

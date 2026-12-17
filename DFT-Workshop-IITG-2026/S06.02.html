@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S06.02"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Equation of state: lattice constant and bulk modulus — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=463b762b3c">
+<title>T5 · Equation of state: lattice constant and bulk modulus — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=463b762b3c" defer></script>
-<script src="assets/config.js?v=463b762b3c"></script>
-<script src="assets/auth.js?v=463b762b3c" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
-<main><h1>Equation of state: lattice constant and bulk modulus</h1>
+<main><h1>T5 · Equation of state: lattice constant and bulk modulus</h1>
 
-<p class="meta">Session S06: Tutorials: Bulk Calculations, DOS and Band Structure (Part A) · Day 1 · Basic · about 12 min · inputs taken from the finished reference run</p>
+<p class="meta">Tutorial T5 · Day 1, hands-on session from 14:30 IST · Basic · about 12 min · inputs taken from the finished reference run</p>
 <p class="lead">Fit Birch-Murnaghan to Cu and compare a0 and B0 with experiment</p>
 <p>Compute the energy of fcc copper at eleven volumes, fit Birch–Murnaghan, and compare a0 and B0 with experiment.</p>
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> The equilibrium lattice constant is the first number any study reports and the first check that the setup is sound. A fit of
@@ -68,21 +68,82 @@ ISPIN  = 1
 NSW    = 0
 IBRION = -1
 LWAVE  = .FALSE.
-LCHARG = .FALSE.</pre></div><p class="fnote">The middle volume. The other ten folders differ only in the POSCAR scaling factor.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh; use the converged mesh from pt_bulk_conv</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>16 16 16</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Cu</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code> 1.0000000000000000</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>     0.0000000000000000    1.8149999999999999    1.8149999999999999</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>     1.8149999999999999    0.0000000000000000    1.8149999999999999</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>     1.8149999999999999    1.8149999999999999    0.0000000000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code> Cu </code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>   1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000000000  0.0000000000000000 -0.0000000000000000</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.symbols</div><pre>Cu</pre></div><p class="fnote">The element of each PAW dataset, in POSCAR order (this older run lists symbols only). POTCAR itself is licensed and not shown.</p>
+LCHARG = .FALSE.
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.</pre></div><p class="fnote">The middle volume. The other ten folders differ only in the POSCAR scaling factor.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh; use the converged mesh from pt_bulk_conv</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>16 16 16</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Cu</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code> 1.0000000000000000</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>     0.0000000000000000    1.8149999999999999    1.8149999999999999</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>     1.8149999999999999    0.0000000000000000    1.8149999999999999</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>     1.8149999999999999    1.8149999999999999    0.0000000000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code> Cu </code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>   1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000000000  0.0000000000000000 -0.0000000000000000</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification written from this run&#x27;s OUTCAR (TITEL lines).
+library: potpaw_PBE.64
+datasets: Cu
+titel: PAW_PBE Cu 22Jun2005
+sha256: -</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
 <h3>Every INCAR tag, and why it has this value here</h3>
-<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = Cu fcc E(V) point</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span> 450 eV: the cutoff of every Cu calculation of the workshop (ENMAX 295.4 eV), so later slab and bulk numbers are consistent. <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>EDIFF = 1E-7</code></td><td><span class="pill chg">changed</span> 1E-7 eV: the energy differences across the curve are only a few meV near the minimum. <a href="S04.03.html#tag-EDIFF">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span> 1 = Methfessel–Paxton, the usual smearing for a metal. <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>SIGMA = 0.10</code></td><td><span class="pill chg">changed</span> 0.10 eV: the entropy term stays below 1 meV/atom (compare &#x27;energy without entropy&#x27; with energy(sigma-&gt;0)). <a href="S04.03.html#tag-SIGMA">first explained in S04.03</a></td></tr><tr><td><code>NSW = 0</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>IBRION = -1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = Cu fcc E(V) point</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span> 450 eV: the cutoff of every Cu calculation of the workshop (ENMAX 295.4 eV), so later slab and bulk numbers are consistent. <a href="atoms.html#tag-ENCUT">first explained in T1</a></td></tr><tr><td><code>EDIFF = 1E-7</code></td><td><span class="pill chg">changed</span> 1E-7 eV: the energy differences across the curve are only a few meV near the minimum. <a href="atoms.html#tag-EDIFF">first explained in T1</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span> 1 = Methfessel–Paxton, the usual smearing for a metal. <a href="atoms.html#tag-ISMEAR">first explained in T1</a></td></tr><tr><td><code>SIGMA = 0.10</code></td><td><span class="pill chg">changed</span> 0.10 eV: the entropy term stays below 1 meV/atom (compare &#x27;energy without entropy&#x27; with energy(sigma-&gt;0)). <a href="atoms.html#tag-SIGMA">first explained in T1</a></td></tr><tr><td><code>NSW = 0</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-NSW">first explained in T1</a></td></tr><tr><td><code>IBRION = -1</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-IBRION">first explained in T1</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-LASPH"><code>LASPH = .TRUE.</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a></p>
 
-<h2>Run it on the cluster</h2><h4>1. Energy at every volume</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — ref_Cu_bulk_eos_for_a0</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ref_Cu_bulk_eos_for_a0]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR</span></div><pre class="out">V_0.940/OUTCAR:  energy  without entropy=       -3.70269833  energy(sigma-&gt;0) =       -3.70267867
-V_0.952/OUTCAR:  energy  without entropy=       -3.71131828  energy(sigma-&gt;0) =       -3.71132175
-V_0.964/OUTCAR:  energy  without entropy=       -3.71797977  energy(sigma-&gt;0) =       -3.71801106
-V_0.976/OUTCAR:  energy  without entropy=       -3.72272500  energy(sigma-&gt;0) =       -3.72278823
-V_0.988/OUTCAR:  energy  without entropy=       -3.72574371  energy(sigma-&gt;0) =       -3.72584200
-V_1.000/OUTCAR:  energy  without entropy=       -3.72705675  energy(sigma-&gt;0) =       -3.72719233
-V_1.012/OUTCAR:  energy  without entropy=       -3.72689795  energy(sigma-&gt;0) =       -3.72707160
-V_1.024/OUTCAR:  energy  without entropy=       -3.72528780  energy(sigma-&gt;0) =       -3.72549905
-V_1.036/OUTCAR:  energy  without entropy=       -3.72238970  energy(sigma-&gt;0) =       -3.72263702
-V_1.048/OUTCAR:  energy  without entropy=       -3.71822181  energy(sigma-&gt;0) =       -3.71850270
-V_1.060/OUTCAR:  energy  without entropy=       -3.71297703  energy(sigma-&gt;0) =       -3.71328789</pre></div></div><h4>2. Volume of each cell</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — ref_Cu_bulk_eos_for_a0</span><button class="copy" data-copy="grep &quot;volume of cell&quot; V_*/OUTCAR | awk &#x27;NR%2==0&#x27;" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ref_Cu_bulk_eos_for_a0]$ </span><span class="c">grep &quot;volume of cell&quot; V_*/OUTCAR | awk &#x27;NR%2==0&#x27;</span></div><pre class="out">V_0.940/OUTCAR:  volume of cell :       11.24
+<h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">All runs on this page were repeated on 17 Dec 2026 with the workshop standard inputs (VASP 6.5.1, PBE PAW datasets potpaw_PBE.64, tags GGA, LASPH, ALGO and LREAL written out). Wall time is the <code>Elapsed time</code> line at the end of each OUTCAR; one after another the runs take 1 min 29 s.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.940</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.952</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.964</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.976</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.988</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.000</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.012</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.024</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.036</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.048</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr><tr><td><code>curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.060</code></td><td>8 CPU cores</td><td>8 s</td><td>2026-12-17 standard</td></tr></table><div class="file "><div class="fname">job_S06.02.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=T5
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=00:10:00
+# Load VASP 6.5.1 the way your cluster provides it, e.g.:
+module load vasp/6.5.1
+set -e
+TOP=$PWD
+
+# V_0.940  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.940
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_0.952  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.952
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_0.964  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.964
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_0.976  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.976
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_0.988  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_0.988
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_1.000  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.000
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_1.012  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.012
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_1.024  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.024
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_1.036  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.036
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_1.048  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.048
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# V_1.060  (took 8 s on 8 CPU cores)
+cd $TOP/calc/curriculum_runs/ch07/ref_Cu_bulk_eos_for_a0/V_1.060
+mpirun -np 8 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. Each run copies what it needs from the previous one (the cp lines).</p></details><h4>1. Energy at every volume</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — ref_Cu_bulk_eos_for_a0</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ref_Cu_bulk_eos_for_a0]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR</span></div><pre class="out">V_0.940/OUTCAR:  energy  without entropy=       -3.70287322  energy(sigma-&gt;0) =       -3.70285306
+V_0.952/OUTCAR:  energy  without entropy=       -3.71149060  energy(sigma-&gt;0) =       -3.71149343
+V_0.964/OUTCAR:  energy  without entropy=       -3.71814954  energy(sigma-&gt;0) =       -3.71818003
+V_0.976/OUTCAR:  energy  without entropy=       -3.72289214  energy(sigma-&gt;0) =       -3.72295443
+V_0.988/OUTCAR:  energy  without entropy=       -3.72590828  energy(sigma-&gt;0) =       -3.72600551
+V_1.000/OUTCAR:  energy  without entropy=       -3.72721872  energy(sigma-&gt;0) =       -3.72735313
+V_1.012/OUTCAR:  energy  without entropy=       -3.72705726  energy(sigma-&gt;0) =       -3.72722969
+V_1.024/OUTCAR:  energy  without entropy=       -3.72544441  energy(sigma-&gt;0) =       -3.72565442
+V_1.036/OUTCAR:  energy  without entropy=       -3.72254355  energy(sigma-&gt;0) =       -3.72278966
+V_1.048/OUTCAR:  energy  without entropy=       -3.71837285  energy(sigma-&gt;0) =       -3.71865262
+V_1.060/OUTCAR:  energy  without entropy=       -3.71312524  energy(sigma-&gt;0) =       -3.71343508</pre></div></div><h4>2. Volume of each cell</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — ref_Cu_bulk_eos_for_a0</span><button class="copy" data-copy="grep &quot;volume of cell&quot; V_*/OUTCAR | awk &#x27;NR%2==0&#x27;" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ref_Cu_bulk_eos_for_a0]$ </span><span class="c">grep &quot;volume of cell&quot; V_*/OUTCAR | awk &#x27;NR%2==0&#x27;</span></div><pre class="out">V_0.940/OUTCAR:  volume of cell :       11.24
 V_0.952/OUTCAR:  volume of cell :       11.38
 V_0.964/OUTCAR:  volume of cell :       11.53
 V_0.976/OUTCAR:  volume of cell :       11.67

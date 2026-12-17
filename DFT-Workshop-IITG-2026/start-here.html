@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="start-here"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Start here: the cluster, the shell, and your first VASP job — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=463b762b3c">
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=463b762b3c" defer></script>
-<script src="assets/config.js?v=463b762b3c"></script>
-<script src="assets/auth.js?v=463b762b3c" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
@@ -395,7 +395,7 @@ Si 10.86200 10.86200 10.86200
 Si 12.21975 12.21975 12.21975
 </script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Silicon at a = 5.431 Å (folder V_1.000)</b>: Si<sub>2</sub>, 2 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
 <p>The four input files of <code>V_1.000</code>. Every tag is explained on the first tutorial page
-(<a href="S05.02.html">S05.02</a>), where the same INCAR (apart from LCHARG, which there keeps the charge density) is used for an ENCUT scan; for now, read it as: <i>one static
+(<a href="S05.02.html">T3</a>), where the same INCAR (apart from LCHARG, which there keeps the charge density) is used for an ENCUT scan; for now, read it as: <i>one static
 calculation (no atoms move), PBE, 400 eV cutoff, tight electronic convergence, Gaussian smearing suitable for a semiconductor,
 no spin</i>.</p>
 
@@ -458,7 +458,7 @@ from 7 points (fit misfit 0.05 meV). PBE overestimates lattice constants of cova
 <i>a</i><sub>0</sub> lands above the 5.431 Å starting value; this is expected, not an error. The curve is smooth and the minimum
 lies inside the sampled volumes (dashed line) — the two checks to make before trusting any EOS fit.</p>
 
-<p>Next: <a href="S05.02.html">S05.02</a> explains every tag of this INCAR while choosing the cutoff.</p>
+<p>Next: <a href="S05.02.html">T3</a> explains every tag of this INCAR while choosing the cutoff.</p>
 
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).

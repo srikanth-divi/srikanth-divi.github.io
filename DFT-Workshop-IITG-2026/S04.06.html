@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S04.06"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workflows: chaining calculations — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=463b762b3c">
+<title>T20 · Workflows: chaining calculations — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=463b762b3c" defer></script>
-<script src="assets/config.js?v=463b762b3c"></script>
-<script src="assets/auth.js?v=463b762b3c" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
-<main><h1>Workflows: chaining calculations</h1>
+<main><h1>T20 · Workflows: chaining calculations</h1>
 
-<p class="meta">Session S04: Introduction to VASP · Day 1 · Moderate · about 12 min · inputs taken from the finished reference run</p>
+<p class="meta">Tutorial T20 · Day 3, hands-on session from 15:15 IST · Moderate · about 12 min · inputs taken from the finished reference run</p>
 <p class="lead">Plan the dependency chain: relax, static SCF, then DOS and bands</p>
 <p>Plan and read a dependency chain: a static SCF that writes the density, then DOS and band runs that read it.</p>
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> Real projects are chains, not single runs. A DOS run needs the CHGCAR of an SCF run; the SCF needs the relaxed geometry. Doing the
@@ -105,7 +105,9 @@ LCHARG = .FALSE.
 LORBIT = 11
 ICHARG = 11
 NEDOS = 3001
-NBANDS = 16</pre></div><p class="fnote">The DOS step: ICHARG = 11 reads the CHGCAR of the SCF step; its POSCAR must be the SCF&#x27;s POSCAR.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 16x16x16: dense uniform mesh for the DOS (non-SCF)</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>16 16 16</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Si a = 5.431 A (identical cell in 02 k-scan, 05 SCF, 06 DOS, 07 bands)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  0.0000000000  2.7155000000  2.7155000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  2.7155000000  0.0000000000  2.7155000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  2.7155000000  2.7155000000  0.0000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Si</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  2</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.2500000000  0.2500000000  0.2500000000</code></td><td>atom 2 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+NBANDS = 16
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+LASPH = .TRUE.</pre></div><p class="fnote">The DOS step: ICHARG = 11 reads the CHGCAR of the SCF step; its POSCAR must be the SCF&#x27;s POSCAR.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 16x16x16: dense uniform mesh for the DOS (non-SCF)</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>16 16 16</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Si a = 5.431 A (identical cell in 02 k-scan, 05 SCF, 06 DOS, 07 bands)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  0.0000000000  2.7155000000  2.7155000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  2.7155000000  0.0000000000  2.7155000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  2.7155000000  2.7155000000  0.0000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Si</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  2</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.2500000000  0.2500000000  0.2500000000</code></td><td>atom 2 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
 # tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
 # and checks each TITEL; a sha256 that differs only means your library copy is a different release.
 #
@@ -115,16 +117,58 @@ datasets: Si
 titel: PAW_PBE Si 05Jan2001
 sha256: 2a6df1c19701e5d97aaa59e5470b14653ddbd76935b76dacdd8792eb2eba252c</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
 <h3>Every INCAR tag, and why it has this value here</h3>
-<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D1 Si diamond primitive</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>IBRION = -1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>NSW = 0</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 400</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>NELM = 100</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NELM">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = -5</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>ISPIN = 1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISPIN">first explained in S04.03</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a>, <a href="S04.03.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S06.03.html#tag-ICHARG"><code>ICHARG = 11</code></a>, <a href="S06.03.html#tag-NEDOS"><code>NEDOS = 3001</code></a>, <a href="S06.03.html#tag-NBANDS"><code>NBANDS = 16</code></a></p>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D1 Si diamond primitive</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>IBRION = -1</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-IBRION">first explained in T1</a></td></tr><tr><td><code>NSW = 0</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-NSW">first explained in T1</a></td></tr><tr><td><code>ENCUT = 400</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ENCUT">first explained in T1</a></td></tr><tr><td><code>NELM = 100</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-NELM">first explained in T1</a></td></tr><tr><td><code>ISMEAR = -5</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ISMEAR">first explained in T1</a></td></tr><tr><td><code>ISPIN = 1</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ISPIN">first explained in T1</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a>, <a href="atoms.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S06.03.html#tag-ICHARG"><code>ICHARG = 11</code></a>, <a href="S06.03.html#tag-NEDOS"><code>NEDOS = 3001</code></a>, <a href="S06.03.html#tag-NBANDS"><code>NBANDS = 16</code></a>, <a href="atoms.html#tag-LASPH"><code>LASPH = .TRUE.</code></a></p>
 
-<h2>Run it on the cluster</h2><h4>1. What the DOS step depends on (deps.env)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si/06_dos/tetra</span><button class="copy" data-copy="cat deps.env" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si/06_dos/tetra]$ </span><span class="c">cat deps.env</span></div><pre class="out"># dependencies of D1/06_dos/tetra (paths relative to this folder)
+<h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">All runs on this page were repeated on 17 Dec 2026 with the workshop standard inputs (VASP 6.5.1, PBE PAW datasets potpaw_PBE.64, tags GGA, LASPH, ALGO and LREAL written out). Wall time is the <code>Elapsed time</code> line at the end of each OUTCAR; one after another the runs take 40 s.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>D1_si/05_scf/01_scf_elf</code></td><td>8 CPU cores</td><td>2 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/06_dos/gauss_s0.02</code></td><td>8 CPU cores</td><td>6 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/06_dos/gauss_s0.05</code></td><td>8 CPU cores</td><td>6 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/06_dos/gauss_s0.10</code></td><td>8 CPU cores</td><td>6 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/06_dos/gauss_s0.20</code></td><td>8 CPU cores</td><td>6 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/06_dos/gauss_s0.30</code></td><td>8 CPU cores</td><td>6 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/06_dos/tetra</code></td><td>8 CPU cores</td><td>7 s</td><td>2026-12-17 standard</td></tr></table><div class="file "><div class="fname">job_S04.06.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=T20
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=00:10:00
+# Load VASP 6.5.1 the way your cluster provides it, e.g.:
+module load vasp/6.5.1
+set -e
+TOP=$PWD
+
+# 01_scf_elf  (took 2 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/05_scf/01_scf_elf
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# gauss_s0.02  (took 6 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/06_dos/gauss_s0.02
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# gauss_s0.05  (took 6 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/06_dos/gauss_s0.05
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# gauss_s0.10  (took 6 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/06_dos/gauss_s0.10
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# gauss_s0.20  (took 6 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/06_dos/gauss_s0.20
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# gauss_s0.30  (took 6 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/06_dos/gauss_s0.30
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# tetra  (took 7 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/06_dos/tetra
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. Each run copies what it needs from the previous one (the cp lines).</p></details><h4>1. What the DOS step depends on (deps.env)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si/06_dos/tetra</span><button class="copy" data-copy="cat deps.env" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si/06_dos/tetra]$ </span><span class="c">cat deps.env</span></div><pre class="out"># dependencies of D1/06_dos/tetra (paths relative to this folder)
 DEPENDS=&quot;../../05_scf/01_scf_elf&quot;
 CONTCAR_FROM=&quot;&quot;
 CHGCAR_FROM=&quot;../../05_scf/01_scf_elf&quot;
 IMAGES_FROM=&quot;&quot;
-IMAGES=0</pre></div></div><h4>2. Run one step of the chain; the script copies CHGCAR first</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si</span><button class="copy" data-copy="bash ../../../../tools/run_step.sh calc/06_dos/tetra" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">bash ../../../../tools/run_step.sh calc/06_dos/tetra</span></div><pre class="out">(run_step.sh checks that ../../05_scf/01_scf_elf finished, copies its CHGCAR, then starts VASP)</pre></div></div><h4>3. Wall time of each step</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si</span><button class="copy" data-copy="grep Elapsed 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">grep Elapsed 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR</span></div><pre class="out">05_scf/01_scf_elf/OUTCAR:                         Elapsed time (sec):        4.704
-06_dos/tetra/OUTCAR:                         Elapsed time (sec):        7.353
-07_bands/from_scf8/OUTCAR:                         Elapsed time (sec):       17.791</pre></div></div>
+IMAGES=0</pre></div></div><h4>2. Run one step of the chain; the script copies CHGCAR first</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si</span><button class="copy" data-copy="bash ../../../../tools/run_step.sh calc/06_dos/tetra" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">bash ../../../../tools/run_step.sh calc/06_dos/tetra</span></div><pre class="out">(run_step.sh checks that ../../05_scf/01_scf_elf finished, copies its CHGCAR, then starts VASP)</pre></div></div><h4>3. Wall time of each step</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si</span><button class="copy" data-copy="grep Elapsed 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">grep Elapsed 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR</span></div><pre class="out">05_scf/01_scf_elf/OUTCAR:                         Elapsed time (sec):        1.832
+06_dos/tetra/OUTCAR:                         Elapsed time (sec):        7.020
+07_bands/from_scf8/OUTCAR:                         Elapsed time (sec):       13.275</pre></div></div>
 <h2>The result</h2><figure class="plot"><img src="plots/si_chain.png" alt="The dependency chain as it ran: the arrows are files (CHGCAR) passed from the first step to the next two. Times are the OUTCAR wall times." loading="lazy"><figcaption>The dependency chain as it ran: the arrows are files (CHGCAR) passed from the first step to the next two. Times are the OUTCAR wall times. <a href="plots/si_chain.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd calc/D1_si
 cat 06_dos/tetra/deps.env
 grep &quot;Elapsed time&quot; 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D1_si</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat 06_dos/tetra/deps.env</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;Elapsed time&quot; 05_scf/01_scf_elf/OUTCAR 06_dos/tetra/OUTCAR 07_bands/from_scf8/OUTCAR</span></div></div></div>

@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S07.02"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Band structure — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=463b762b3c">
+<title>T7 · Band structure — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=463b762b3c" defer></script>
-<script src="assets/config.js?v=463b762b3c"></script>
-<script src="assets/auth.js?v=463b762b3c" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
-<main><h1>Band structure</h1>
+<main><h1>T7 · Band structure</h1>
 
-<p class="meta">Session S07: Tutorials: Bulk Calculations, DOS and Band Structure (Part B) · Day 1 · Basic · about 9 min · inputs in <code>WS_in/tutorials/D1/S07/S07.02/</code></p>
+<p class="meta">Tutorial T7 · Day 1, hands-on session from 15:45 IST · Basic · about 9 min · inputs in <code>WS_in/tutorials/D1/S07/S07.02/</code></p>
 <p class="lead">Find the band edges and read the indirect gap of Si</p>
 <p>Compute the bands of silicon along L–Γ–X–U|K–Γ and read the indirect gap: where the valence band peaks and where the conduction band bottoms out.</p>
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> The DOS tells you whether there is a gap; the band structure tells you where it is in k-space. Silicon's gap is indirect: the
@@ -104,7 +104,9 @@ LWAVE = .FALSE.
 LCHARG = .FALSE.
 LORBIT = 11
 ICHARG = 11
-NBANDS = 16</pre></div><p class="fnote">KPOINTS is in line mode; INCAR reads the SCF CHGCAR (ICHARG = 11).</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Si band path L-G-X-U|K-G (U and K are equivalent: the &#x27;|&#x27; jump), 80 points per segment</code></td><td>comment line</td></tr><tr><td><code>80</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Line-mode</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>Reciprocal</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0.500000 0.500000 0.500000 L</code></td><td>optional shift (0 0 0 = none)</td></tr><tr><td><code>0.000000 0.000000 0.000000 G</code></td><td></td></tr><tr><td><code></code></td><td></td></tr><tr><td><code>0.000000 0.000000 0.000000 G</code></td><td></td></tr><tr><td><code>0.500000 0.000000 0.500000 X</code></td><td></td></tr><tr><td><code></code></td><td></td></tr><tr><td><code>0.500000 0.000000 0.500000 X</code></td><td></td></tr><tr><td><code>0.625000 0.250000 0.625000 U</code></td><td></td></tr><tr><td><code></code></td><td></td></tr><tr><td><code>0.375000 0.375000 0.750000 K</code></td><td></td></tr><tr><td><code>0.000000 0.000000 0.000000 G</code></td><td></td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Si a = 5.431 A (identical cell in 02 k-scan, 05 SCF, 06 DOS, 07 bands)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  0.0000000000  2.7155000000  2.7155000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  2.7155000000  0.0000000000  2.7155000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  2.7155000000  2.7155000000  0.0000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Si</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  2</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.2500000000  0.2500000000  0.2500000000</code></td><td>atom 2 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+NBANDS = 16
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+LASPH = .TRUE.</pre></div><p class="fnote">KPOINTS is in line mode; INCAR reads the SCF CHGCAR (ICHARG = 11).</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Si band path L-G-X-U|K-G (U and K are equivalent: the &#x27;|&#x27; jump), 80 points per segment</code></td><td>comment line</td></tr><tr><td><code>80</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Line-mode</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>Reciprocal</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0.500000 0.500000 0.500000 L</code></td><td>optional shift (0 0 0 = none)</td></tr><tr><td><code>0.000000 0.000000 0.000000 G</code></td><td></td></tr><tr><td><code></code></td><td></td></tr><tr><td><code>0.000000 0.000000 0.000000 G</code></td><td></td></tr><tr><td><code>0.500000 0.000000 0.500000 X</code></td><td></td></tr><tr><td><code></code></td><td></td></tr><tr><td><code>0.500000 0.000000 0.500000 X</code></td><td></td></tr><tr><td><code>0.625000 0.250000 0.625000 U</code></td><td></td></tr><tr><td><code></code></td><td></td></tr><tr><td><code>0.375000 0.375000 0.750000 K</code></td><td></td></tr><tr><td><code>0.000000 0.000000 0.000000 G</code></td><td></td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Si a = 5.431 A (identical cell in 02 k-scan, 05 SCF, 06 DOS, 07 bands)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  0.0000000000  2.7155000000  2.7155000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  2.7155000000  0.0000000000  2.7155000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  2.7155000000  2.7155000000  0.0000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Si</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  2</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.2500000000  0.2500000000  0.2500000000</code></td><td>atom 2 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
 # tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
 # and checks each TITEL; a sha256 that differs only means your library copy is a different release.
 #
@@ -114,9 +116,80 @@ datasets: Si
 titel: PAW_PBE Si 05Jan2001
 sha256: 2a6df1c19701e5d97aaa59e5470b14653ddbd76935b76dacdd8792eb2eba252c</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
 <h3>Every INCAR tag, and why it has this value here</h3>
-<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D1 Si diamond primitive</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ISIF = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISIF">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 400</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>EDIFF = 1E-6</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-EDIFF">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 0</code></td><td><span class="pill chg">changed</span> 0 again: tetrahedra need a uniform mesh, a band path is not one. <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>SIGMA = 0.05</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SIGMA">first explained in S04.03</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-IBRION"><code>IBRION = -1</code></a>, <a href="S04.03.html#tag-NSW"><code>NSW = 0</code></a>, <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-NELM"><code>NELM = 100</code></a>, <a href="S04.03.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a>, <a href="S04.03.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S06.03.html#tag-ICHARG"><code>ICHARG = 11</code></a>, <a href="S06.03.html#tag-NBANDS"><code>NBANDS = 16</code></a></p>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D1 Si diamond primitive</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>ISIF = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISIF">first explained in T2</a></td></tr><tr><td><code>ENCUT = 400</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-ENCUT">first explained in T1</a></td></tr><tr><td><code>EDIFF = 1E-6</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-EDIFF">first explained in T1</a></td></tr><tr><td><code>ISMEAR = 0</code></td><td><span class="pill chg">changed</span> 0 again: tetrahedra need a uniform mesh, a band path is not one. <a href="atoms.html#tag-ISMEAR">first explained in T1</a></td></tr><tr><td><code>SIGMA = 0.05</code></td><td><span class="pill chg">changed</span>  <a href="atoms.html#tag-SIGMA">first explained in T1</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="atoms.html#tag-IBRION"><code>IBRION = -1</code></a>, <a href="atoms.html#tag-NSW"><code>NSW = 0</code></a>, <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-NELM"><code>NELM = 100</code></a>, <a href="atoms.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a>, <a href="atoms.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S06.03.html#tag-ICHARG"><code>ICHARG = 11</code></a>, <a href="S06.03.html#tag-NBANDS"><code>NBANDS = 16</code></a>, <a href="atoms.html#tag-LASPH"><code>LASPH = .TRUE.</code></a></p>
 
-<h2>Run it on the cluster</h2><h4>1. Run SCF, then bands (tutorial bundle)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S07.02</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D1/S07/S07.02
+<h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">All runs on this page were repeated on 17 Dec 2026 with the workshop standard inputs (VASP 6.5.1, PBE PAW datasets potpaw_PBE.64, tags GGA, LASPH, ALGO and LREAL written out). Wall time is the <code>Elapsed time</code> line at the end of each OUTCAR; one after another the runs take 1 min 42 s.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>D1_si/02_kmesh_scan/k02</code></td><td>8 CPU cores</td><td>1 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/02_kmesh_scan/k04</code></td><td>8 CPU cores</td><td>1 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/02_kmesh_scan/k06</code></td><td>8 CPU cores</td><td>1 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/02_kmesh_scan/k08</code></td><td>8 CPU cores</td><td>2 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/02_kmesh_scan/k10</code></td><td>8 CPU cores</td><td>2 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/02_kmesh_scan/k12</code></td><td>8 CPU cores</td><td>3 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/05_scf/01_scf_elf</code></td><td>8 CPU cores</td><td>2 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_kscan_k02</code></td><td>8 CPU cores</td><td>13 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_kscan_k04</code></td><td>8 CPU cores</td><td>13 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_kscan_k06</code></td><td>8 CPU cores</td><td>12 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_kscan_k08</code></td><td>8 CPU cores</td><td>13 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_kscan_k10</code></td><td>8 CPU cores</td><td>12 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_kscan_k12</code></td><td>8 CPU cores</td><td>13 s</td><td>2026-12-17 standard</td></tr><tr><td><code>D1_si/07_bands/from_scf8</code></td><td>8 CPU cores</td><td>13 s</td><td>2026-12-17 standard</td></tr></table><div class="file "><div class="fname">job_S07.02.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=T7
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=00:10:00
+# Load VASP 6.5.1 the way your cluster provides it, e.g.:
+module load vasp/6.5.1
+set -e
+TOP=$PWD
+
+# k02  (took 1 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/02_kmesh_scan/k02
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# k04  (took 1 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/02_kmesh_scan/k04
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# k06  (took 1 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/02_kmesh_scan/k06
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# k08  (took 2 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/02_kmesh_scan/k08
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# k10  (took 2 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/02_kmesh_scan/k10
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# k12  (took 3 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/02_kmesh_scan/k12
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# 01_scf_elf  (took 2 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/05_scf/01_scf_elf
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_kscan_k02  (took 13 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_kscan_k02
+cp ../../02_kmesh_scan/k02/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_kscan_k04  (took 13 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_kscan_k04
+cp ../../02_kmesh_scan/k04/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_kscan_k06  (took 12 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_kscan_k06
+cp ../../02_kmesh_scan/k06/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_kscan_k08  (took 13 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_kscan_k08
+cp ../../02_kmesh_scan/k08/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_kscan_k10  (took 12 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_kscan_k10
+cp ../../02_kmesh_scan/k10/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_kscan_k12  (took 13 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_kscan_k12
+cp ../../02_kmesh_scan/k12/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out
+
+# from_scf8  (took 13 s on 8 CPU cores)
+cd $TOP/calc/calculations/D1_si/07_bands/from_scf8
+cp ../../05_scf/01_scf_elf/CHGCAR CHGCAR
+mpirun -np 8 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. Each run copies what it needs from the previous one (the cp lines).</p></details><h4>1. Run SCF, then bands (tutorial bundle)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S07.02</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D1/S07/S07.02
 export POTDIR=/path/to/potpaw_PBE.64
 sbatch ../../../../tools/slurm_template.sbatch" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login S07.02]$ </span><span class="c">cd ~/WS_in/tutorials/D1/S07/S07.02</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S07.02]$ </span><span class="c">export POTDIR=/path/to/potpaw_PBE.64</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S07.02]$ </span><span class="c">sbatch ../../../../tools/slurm_template.sbatch</span></div><pre class="out">Submitted batch job &lt;jobid&gt;</pre></div></div><h4>2. How many k-points, and the Fermi level</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D1_si/07_bands/from_scf8</span><button class="copy" data-copy="grep NKPTS OUTCAR
 grep E-fermi OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si/07_bands/from_scf8]$ </span><span class="c">grep NKPTS OUTCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si/07_bands/from_scf8]$ </span><span class="c">grep E-fermi OUTCAR</span></div><pre class="out">   k-points           NKPTS =    320   k-points in BZ     NKDIM =    320   number of bands    NBANDS=     16

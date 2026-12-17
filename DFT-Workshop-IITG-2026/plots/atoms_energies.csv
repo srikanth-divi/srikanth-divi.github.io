@@ -1,0 +1,10 @@
+# E_b(O2) = 2E(O) - E(O2) = -6.0749 eV with whole-number O atoms
+species,run,folder,E0_eV
+C,non-spin,atoms/C_atom/01_nonspin,-0.014851
+C,"triplet, smeared",atoms/C_atom/02_spin_triplet,-1.246780
+C,"triplet, whole numbers",atoms/C_atom/03_spin_integer,-1.385624
+O,non-spin,atoms/O_atom/01_nonspin,-0.020462
+O,"triplet, smeared",atoms/O_atom/02_spin_triplet,-1.650054
+O,"triplet, whole numbers",atoms/O_atom/03_spin_integer,-1.904890
+O2,triplet,atoms/O2_molecule/02_static_triplet,-9.884656
+O2,non-spin,atoms/O2_molecule/03_static_nonspin,-8.742230

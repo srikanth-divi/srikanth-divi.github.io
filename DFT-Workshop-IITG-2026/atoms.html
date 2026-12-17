@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="atoms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T1 · First steps: the C atom, the O atom and the O2 molecule — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js?v=7103081a3e" defer></script>
+<script src="assets/config.js?v=7103081a3e"></script>
+<script src="assets/auth.js?v=7103081a3e" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<main><h1>T1 · First steps: the C atom, the O atom and the O2 molecule</h1>
+
+<p class="meta">Tutorial T1 · Day 1, hands-on session from 14:30 IST · inputs taken from the finished reference run</p>
+<p class="lead"></p>
+<p>Put one atom in a big box, switch spin polarisation on and off, then make O2 and measure its bond length and binding energy. Each run takes under two minutes.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> Before bulk solids, the smallest systems teach the habits every later page needs. You compute an energy, compare two
+settings, and ask which number is physical. A free atom shows three things. VASP energies are measured from a reference atom.
+Spin polarisation is worth more than an electronvolt. And how the electrons fill the p orbitals changes the answer.
+O2 then gives a bond length and a binding energy that you can set against experiment.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>One C or O atom in a 10 × 10.5 × 11 Å box: three slightly different lengths, so the box itself does not make the three p orbitals
+equivalent.</li>
+<li>Three runs per atom: non-spin-polarised; spin-polarised with smeared (fractional) occupations; spin-polarised with whole-number
+occupations fixed by hand.</li>
+<li>O2 in the same box: a relaxation of the bond in the triplet state, a static run at the relaxed bond, and a non-spin-polarised
+run for comparison.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>The spin-polarisation energy of C and of O.</li>
+<li>The O2 bond length and the binding energy E<sub>b</sub> = 2 E(O) − E(O2).</li>
+<li>An explanation of why the atom reference changes E<sub>b</sub> by half an electronvolt.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[10.0, 0.0, 0.0], [0.0, 10.5, 0.0], [0.0, 0.0, 11.0]]"><script type="text/plain" class="xyz">1
+from POSCAR
+C 5.00000 5.25000 5.50000
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>One C atom in a 10 × 10.5 × 11 Å box (the O atom sits in the same box)</b>: C, 1 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[10.0, 0.0, 0.0], [0.0, 10.5, 0.0], [0.0, 0.0, 11.0]]"><script type="text/plain" class="xyz">2
+from POSCAR
+O 5.00000 5.25000 4.88341
+O 5.00000 5.25000 6.11659
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>O2 at the relaxed bond length, same box</b>: O<sub>2</sub>, 2 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/atoms/C_atom/02_spin_triplet</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = carbon atom, spin-polarised (triplet)
+PREC = Accurate
+ENCUT = 520
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.
+EDIFF = 1E-6
+NELM = 200
+ISMEAR = 0
+SIGMA = 0.01
+ISYM = 0
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11
+ISPIN = 2
+MAGMOM = 2
+NUPDOWN = 2
+NSW = 0
+IBRION = -1</pre></div><p class="fnote">C atom, spin-polarised triplet. The non-spin run drops ISPIN, MAGMOM and NUPDOWN; the O atom differs only in POSCAR and POTCAR.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma point only</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>1 1 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>carbon atom, spin-polarised (triplet)</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>10.0 0 0</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>0 10.5 0</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>0 0 11.0</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>C</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>5.000000 5.250000 5.500000</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>C (potpaw_PBE.64)</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>New tags on this page <span class="pill new">20</span></h4><table class="tags"><tr id="tag-SYSTEM"><td><code>SYSTEM = carbon atom, spin-polarised (triplet)</code></td><td>A free-text title for the run. VASP copies it into OUTCAR; it changes nothing in the calculation.<div class=why><b>Why this value here:</b> A label for you; VASP only prints it.</div><div class="vals"><b>Usual values:</b> Any short text, e.g. &#x27;Si diamond EOS&#x27;.</div><div class=pit><b>Watch out:</b> None, but a clear title saves you when you open an old OUTCAR.</div></td></tr><tr id="tag-PREC"><td><code>PREC = Accurate</code></td><td>Overall precision: sets the FFT grids and, when ENCUT is not given, the cutoff. &#x27;Accurate&#x27; avoids wrap-around errors so forces and stress are reliable.<div class=why><b>Why this value here:</b> Accurate: fine FFT grids. Small cells are cheap, so use the safe setting.</div><div class="vals"><b>Usual values:</b> Normal (default), Accurate.</div><div class=pit><b>Watch out:</b> Low precision grids give noisy forces and stress in relaxations and EOS scans.</div></td></tr><tr id="tag-ENCUT"><td><code>ENCUT = 520</code></td><td>Plane-wave cutoff energy in eV: plane waves with kinetic energy below ENCUT form the basis. Larger ENCUT = bigger basis, more accurate, more expensive.<div class=why><b>Why this value here:</b> 520 eV = 1.3 × ENMAX of the C and O datasets (400 eV). Use this margin whenever energies of different systems are compared.</div><div class="vals"><b>Usual values:</b> At least the largest ENMAX in the POTCAR; about 1.3 x ENMAX when the cell volume or shape changes.</div><div class=pit><b>Watch out:</b> Comparing energies computed with different ENCUT; or a cell relaxation at ENCUT near ENMAX (Pulay stress shrinks the cell).</div></td></tr><tr id="tag-GGA"><td><code>GGA = PE</code></td><td>Selects the exchange-correlation functional of the GGA family. PE = PBE.<div class=why><b>Why this value here:</b> PE = the PBE functional. It is the default, but writing it makes the INCAR say what was used.</div><div class="vals"><b>Usual values:</b> PE (PBE), PS (PBEsol). If absent, VASP uses the functional named in the POTCAR (PBE for potpaw_PBE).</div><div class=pit><b>Watch out:</b> Mixing functionals between energies you subtract.</div></td></tr><tr id="tag-LASPH"><td><code>LASPH = .TRUE.</code></td><td>Include non-spherical contributions of the gradient corrections inside the PAW spheres.<div class=why><b>Why this value here:</b> .TRUE.: non-spherical gradient corrections inside the PAW spheres. Needed for accurate GGA energies of atoms and molecules, and cheap.</div><div class="vals"><b>Usual values:</b> .TRUE. recommended for d and f elements, +U, meta-GGA and hybrid functionals. Default .FALSE.</div><div class=pit><b>Watch out:</b> Changing it between energies you subtract.</div></td></tr><tr id="tag-ALGO"><td><code>ALGO = Normal</code></td><td>Algorithm for the electronic minimisation.<div class=why><b>Why this value here:</b> Normal (blocked Davidson): robust for an isolated atom.</div><div class="vals"><b>Usual values:</b> Normal (blocked Davidson, robust), Fast (Davidson then RMM-DIIS), All (for hybrids / difficult cases).</div><div class=pit><b>Watch out:</b> Fast can fail for magnetic or +U systems; switch to Normal.</div></td></tr><tr id="tag-LREAL"><td><code>LREAL = .FALSE.</code></td><td>Evaluate the projection operators in real space (.TRUE./Auto) or reciprocal space (.FALSE.).<div class=why><b>Why this value here:</b> .FALSE.: projections in reciprocal space, exact. The cell is small, so there is no reason to approximate.</div><div class="vals"><b>Usual values:</b> .FALSE. for small cells (exact); Auto for large cells (&gt; ~20 atoms) to save time.</div><div class=pit><b>Watch out:</b> Real-space projection in a small cell adds errors of a few meV/atom.</div></td></tr><tr id="tag-EDIFF"><td><code>EDIFF = 1E-6</code></td><td>Stop the electronic (SCF) loop when the total energy changes by less than EDIFF (eV) between steps.<div class=why><b>Why this value here:</b> 1E-6 eV: energy differences here are compared to meV.</div><div class="vals"><b>Usual values:</b> Default 1E-4; 1E-6 for energy differences and EOS; 1E-7 or tighter for slabs, phonons and accurate forces.</div><div class=pit><b>Watch out:</b> A loose EDIFF makes forces noisy and energy differences unreliable.</div></td></tr><tr id="tag-NELM"><td><code>NELM = 200</code></td><td>Maximum number of electronic (SCF) steps in one ionic step.<div class=why><b>Why this value here:</b> 200: an isolated atom can need more SCF steps than a solid; 200 is a generous ceiling.</div><div class="vals"><b>Usual values:</b> Default 60; 100-300 for metals, slabs, magnetic and +U systems.</div><div class=pit><b>Watch out:</b> If the SCF stops at NELM the energy is NOT converged even though the run &#x27;finished&#x27;. Check OSZICAR.</div></td></tr><tr id="tag-ISMEAR"><td><code>ISMEAR = 0</code></td><td>How electrons are spread over states near the Fermi level (smearing). Makes metals converge with a finite k-mesh.<div class=why><b>Why this value here:</b> 0 (Gaussian) with a tiny width: there is no band structure in an isolated atom, only levels; the smearing only decides how electrons fill degenerate levels.</div><div class="vals"><b>Usual values:</b> 0 = Gaussian (safe everywhere); 1 = Methfessel-Paxton (metals); -5 = tetrahedron with Bloechl corrections (accurate DOS and total energies of bulk, needs a uniform mesh). Default 1.</div><div class=pit><b>Watch out:</b> ISMEAR = 1 or 2 in a semiconductor or insulator gives wrong occupations; ISMEAR = -5 on a band path is not allowed.</div></td></tr><tr id="tag-SIGMA"><td><code>SIGMA = 0.01</code></td><td>Width of the smearing (eV).<div class=why><b>Why this value here:</b> 0.01 eV: small enough that the energy hardly depends on it (compare F and E0 in OSZICAR).</div><div class="vals"><b>Usual values:</b> Default 0.2; 0.05 for Gaussian in semiconductors and oxides; 0.1-0.2 for MP in metals. Keep the entropy term T*S below ~1 meV/atom.</div><div class=pit><b>Watch out:</b> Too large a SIGMA shifts energies; too small needs a denser k-mesh.</div></td></tr><tr id="tag-ISYM"><td><code>ISYM = 0</code></td><td>Use of symmetry: 0 = symmetry off.<div class=why><b>Why this value here:</b> 0: symmetry off, so the electron density is free to break the spherical symmetry of the atom.</div><div class="vals"><b>Usual values:</b> Default on; 0 for molecules, vibrations and NEB, where displaced atoms break the symmetry.</div><div class=pit><b>Watch out:</b> Symmetry can keep a displaced or distorted structure from relaxing the way it should.</div></td></tr><tr id="tag-LWAVE"><td><code>LWAVE = .FALSE.</code></td><td>Write the wavefunctions (WAVECAR).<div class=why><b>Why this value here:</b> .FALSE.: no WAVECAR is needed later.</div><div class="vals"><b>Usual values:</b> .FALSE. to save disk unless the next step reads WAVECAR.</div><div class=pit><b>Watch out:</b> WAVECAR files can be gigabytes.</div></td></tr><tr id="tag-LCHARG"><td><code>LCHARG = .FALSE.</code></td><td>Write the charge density (CHGCAR, CHG).<div class=why><b>Why this value here:</b> .FALSE.: no CHGCAR is needed later.</div><div class="vals"><b>Usual values:</b> .TRUE. when a DOS, band structure or charge analysis will read CHGCAR; .FALSE. otherwise.</div><div class=pit><b>Watch out:</b> Turning it off in the SCF run that a band-structure step depends on.</div></td></tr><tr id="tag-LORBIT"><td><code>LORBIT = 11</code></td><td>Write the projected (site- and orbital-resolved) DOS and moments to DOSCAR, PROCAR, OUTCAR.<div class=why><b>Why this value here:</b> 11: projects the levels on s, p, d of each atom (PROCAR, DOSCAR), so you can see which p orbitals are filled.</div><div class="vals"><b>Usual values:</b> 11 = lm-decomposed DOS using the PAW projectors (no RWIGS needed).</div><div class=pit><b>Watch out:</b> Without LORBIT no projected DOS or magnetic moments per atom.</div></td></tr><tr id="tag-ISPIN"><td><code>ISPIN = 2</code></td><td>Spin polarisation: 1 = non-spin-polarised, 2 = spin-polarised (separate up and down densities).<div class=why><b>Why this value here:</b> 2: spin-polarised. Carbon (2s² 2p²) and oxygen (2s² 2p⁴) have two unpaired p electrons in their ground state.</div><div class="vals"><b>Usual values:</b> 1 for Si, Cu; 2 when magnetic moments can form (Co, Fe, Ni, oxides, radicals). Default 1.</div><div class=pit><b>Watch out:</b> ISPIN = 1 on a magnetic system gives the wrong ground state and energy.</div></td></tr><tr id="tag-MAGMOM"><td><code>MAGMOM = 2</code></td><td>Starting magnetic moment of each atom (in muB), in POSCAR order, used with ISPIN = 2. Only a start: the final moments come from the SCF.<div class=why><b>Why this value here:</b> Starting moment of 2 μB: two unpaired electrons.</div><div class="vals"><b>Usual values:</b> e.g. &#x27;MAGMOM = 0 1 2*0&#x27; = Li 0, Co 1, two O 0. &#x27;n*x&#x27; repeats x for n atoms.</div><div class=pit><b>Watch out:</b> Wrong number of entries, or starting at 0 everywhere (the run then stays non-magnetic).</div></td></tr><tr id="tag-NUPDOWN"><td><code>NUPDOWN = 2</code></td><td>Fix the difference between the number of up and down electrons. 0 forces a zero total moment (low-spin or non-magnetic solution).<div class=why><b>Why this value here:</b> 2: fixes the difference of spin-up and spin-down electrons at 2 (a triplet), instead of letting the SCF wander to another spin state.</div><div class="vals"><b>Usual values:</b> Default -1 (not fixed). 0 to test whether a moment survives.</div><div class=pit><b>Watch out:</b> A fixed NUPDOWN is a constraint: its energy is that of the constrained state, not of the free ground state.</div></td></tr><tr id="tag-NSW"><td><code>NSW = 0</code></td><td>Maximum number of ionic steps. 0 = single-point calculation.<div class=why><b>Why this value here:</b> 0: a single point; one atom has nothing to relax.</div><div class="vals"><b>Usual values:</b> 0 for static runs; 50-200 for relaxations. Default 0.</div><div class=pit><b>Watch out:</b> A relaxation that stops at NSW without &#x27;reached required accuracy&#x27; is not relaxed.</div></td></tr><tr id="tag-IBRION"><td><code>IBRION = -1</code></td><td>How the ions move: -1 = no ionic update; 0 = molecular dynamics; 1 = quasi-Newton (RMM-DIIS); 2 = conjugate gradient; 3 = damped MD (with POTIM = 0 and the VTST code, control passes to the VTST optimiser set by IOPT); 5/6 = finite-difference vibrations.<div class=why><b>Why this value here:</b> -1: no ionic moves.</div><div class="vals"><b>Usual values:</b> -1 for single-point (static) runs; 2 for robust relaxations; 1 close to the minimum.</div><div class=pit><b>Watch out:</b> IBRION = -1 with NSW &gt; 0 does not relax anything.</div></td></tr></table>
+<h3>Other files worth a look</h3><h4>03_spin_integer</h4><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = oxygen atom, triplet, integer occupations
+PREC = Accurate
+ENCUT = 520
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.
+EDIFF = 1E-6
+NELM = 200
+ISMEAR = -2
+ISYM = 0
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11
+ISPIN = 2
+MAGMOM = 2
+NSW = 0
+IBRION = -1
+NBANDS = 8
+FERWE = 4*1 4*0
+FERDO = 2*1 6*0</pre></div><p class="fnote">Whole-number occupations for the O atom: ISMEAR = -2 reads the occupation of each band from FERWE (spin up) and FERDO (spin down). Up: s and all three p (4 electrons). Down: s and one p (2 electrons). Together that is 2s² 2p⁴, with two unpaired electrons.</p><h4>01_relax_triplet</h4><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = O2 molecule, triplet, relax bond
+PREC = Accurate
+ENCUT = 520
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.
+EDIFF = 1E-6
+NELM = 200
+ISMEAR = 0
+SIGMA = 0.01
+ISYM = 0
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11
+ISPIN = 2
+MAGMOM = 1 1
+NUPDOWN = 2
+IBRION = 2
+ISIF = 2
+NSW = 40
+EDIFFG = -0.01</pre></div><div class="file "><div class="fname">POSCAR</div><pre>O2 molecule, triplet, relax bond
+1.0
+10.0 0 0
+0 10.5 0
+0 0 11.0
+O
+2
+Cartesian
+5.000000 5.250000 4.885000
+5.000000 5.250000 6.115000</pre></div><p class="fnote">O2 relaxation: two O atoms 1.23 Å apart along z, a moment of 1 on each, total moment fixed at 2 (triplet). IBRION = 2 moves the atoms until every force is below 0.01 eV/Å.</p>
+<h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">All runs on this page were repeated on 17 Dec 2026 with the workshop standard inputs (VASP 6.5.1, PBE PAW datasets potpaw_PBE.64, tags GGA, LASPH, ALGO and LREAL written out). Wall time is the <code>Elapsed time</code> line at the end of each OUTCAR; one after another the runs take 7 min 05 s.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>atoms/C_atom/01_nonspin</code></td><td>8 CPU cores</td><td>15 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/C_atom/02_spin_triplet</code></td><td>8 CPU cores</td><td>42 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/C_atom/03_spin_integer</code></td><td>4 CPU cores</td><td>59 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/O_atom/01_nonspin</code></td><td>8 CPU cores</td><td>15 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/O_atom/02_spin_triplet</code></td><td>8 CPU cores</td><td>51 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/O_atom/03_spin_integer</code></td><td>4 CPU cores</td><td>56 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/O2_molecule/01_relax_triplet</code></td><td>8 CPU cores</td><td>1 min 47 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/O2_molecule/02_static_triplet</code></td><td>8 CPU cores</td><td>44 s</td><td>2026-12-17 standard</td></tr><tr><td><code>atoms/O2_molecule/03_static_nonspin</code></td><td>8 CPU cores</td><td>36 s</td><td>2026-12-17 standard</td></tr></table><div class="file "><div class="fname">job_atoms.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=T1
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH --time=00:10:00
+# Load VASP 6.5.1 the way your cluster provides it, e.g.:
+module load vasp/6.5.1
+set -e
+TOP=$PWD
+
+# 01_nonspin  (took 15 s on 8 CPU cores)
+cd $TOP/calc/atoms/C_atom/01_nonspin
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# 02_spin_triplet  (took 42 s on 8 CPU cores)
+cd $TOP/calc/atoms/C_atom/02_spin_triplet
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# 03_spin_integer  (took 59 s on 4 CPU cores)
+cd $TOP/calc/atoms/C_atom/03_spin_integer
+mpirun -np 4 vasp_gam &gt; vasp.out
+
+# 01_nonspin  (took 15 s on 8 CPU cores)
+cd $TOP/calc/atoms/O_atom/01_nonspin
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# 02_spin_triplet  (took 51 s on 8 CPU cores)
+cd $TOP/calc/atoms/O_atom/02_spin_triplet
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# 03_spin_integer  (took 56 s on 4 CPU cores)
+cd $TOP/calc/atoms/O_atom/03_spin_integer
+mpirun -np 4 vasp_gam &gt; vasp.out
+
+# 01_relax_triplet  (took 1 min 47 s on 8 CPU cores)
+cd $TOP/calc/atoms/O2_molecule/01_relax_triplet
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# 02_static_triplet  (took 44 s on 8 CPU cores)
+cd $TOP/calc/atoms/O2_molecule/02_static_triplet
+cp ../01_relax_triplet/CONTCAR POSCAR
+mpirun -np 8 vasp_gam &gt; vasp.out
+
+# 03_static_nonspin  (took 36 s on 8 CPU cores)
+cd $TOP/calc/atoms/O2_molecule/03_static_nonspin
+cp ../01_relax_triplet/CONTCAR POSCAR
+mpirun -np 8 vasp_gam &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. Each run copies what it needs from the previous one (the cp lines).</p></details><h4>1. Energies of the atoms</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — atoms</span><button class="copy" data-copy="grep F= C_atom/*/OSZICAR O_atom/*/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login atoms]$ </span><span class="c">grep F= C_atom/*/OSZICAR O_atom/*/OSZICAR</span></div><pre class="out">C_atom/01_nonspin/OSZICAR:   1 F= -.22564036E-01 E0= -.14850920E-01  d E =-.154262E-01
+C_atom/02_spin_triplet/OSZICAR:   1 F= -.12506363E+01 E0= -.12467798E+01  d E =-.771312E-02  mag=     2.0000
+C_atom/03_spin_integer/OSZICAR:   1 F= -.13856237E+01 E0= -.13856237E+01  d E =0.000000E+00  mag=     2.0000
+O_atom/01_nonspin/OSZICAR:   1 F= -.28175565E-01 E0= -.20462449E-01  d E =-.154262E-01
+O_atom/02_spin_triplet/OSZICAR:   1 F= -.16528750E+01 E0= -.16500541E+01  d E =-.564190E-02  mag=     2.0000
+O_atom/03_spin_integer/OSZICAR:   1 F= -.19048897E+01 E0= -.19048897E+01  d E =0.000000E+00  mag=     2.0000</pre></div></div><h4>2. The O2 molecule: relaxation, then two static runs</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — atoms</span><button class="copy" data-copy="grep F= O2_molecule/*/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login atoms]$ </span><span class="c">grep F= O2_molecule/*/OSZICAR</span></div><pre class="out">O2_molecule/01_relax_triplet/OSZICAR:   1 F= -.98842867E+01 E0= -.98842867E+01  d E =-.988429E+01  mag=     2.0000
+O2_molecule/01_relax_triplet/OSZICAR:   2 F= -.98719357E+01 E0= -.98719357E+01  d E =0.123510E-01  mag=     2.0000
+O2_molecule/01_relax_triplet/OSZICAR:   3 F= -.98846548E+01 E0= -.98846548E+01  d E =-.368106E-03  mag=     2.0000
+O2_molecule/02_static_triplet/OSZICAR:   1 F= -.98846556E+01 E0= -.98846556E+01  d E =-.644429E-21  mag=     2.0000
+O2_molecule/03_static_nonspin/OSZICAR:   1 F= -.87478723E+01 E0= -.87422304E+01  d E =-.112838E-01</pre></div></div><h4>3. The bond length: z coordinates of the two atoms after relaxation (Å)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — atoms/O2_molecule/02_static_triplet</span><button class="copy" data-copy="grep -A3 TOTAL-FORCE OUTCAR | tail -2" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login atoms/O2_molecule/02_static_triplet]$ </span><span class="c">grep -A3 TOTAL-FORCE OUTCAR | tail -2</span></div><pre class="out">      5.00000      5.25000      4.88341        -0.000000     -0.000000      0.000471
+      5.00000      5.25000      6.11659         0.000000      0.000000     -0.000471</pre></div></div>
+<h2>The result</h2><figure class="plot"><img src="plots/atoms_energies.png" alt="Energy (E0, eV) of every run on this page. Orange: the ground state used for the binding energy. A non-spin atom is close to zero because VASP measures energies from the non-spin reference atom of each PAW dataset." loading="lazy"><figcaption>Energy (E0, eV) of every run on this page. Orange: the ground state used for the binding energy. A non-spin atom is close to zero because VASP measures energies from the non-spin reference atom of each PAW dataset. <a href="plots/atoms_energies.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd ~/day1/calc/atoms
+grep F= C_atom/*/OSZICAR O_atom/*/OSZICAR O2_molecule/*/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd ~/day1/calc/atoms</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep F= C_atom/*/OSZICAR O_atom/*/OSZICAR O2_molecule/*/OSZICAR</span></div></div></div><table class="tags"><tr><th>Run</th><th>E0 (eV)</th><th>Moment (μB)</th></tr>
+<tr><td>C atom, non-spin</td><td>−0.0149</td><td>0</td></tr>
+<tr><td>C atom, triplet, smeared occupations</td><td>−1.2468</td><td>2</td></tr>
+<tr><td>C atom, triplet, whole-number occupations</td><td>−1.3856</td><td>2</td></tr>
+<tr><td>O atom, non-spin</td><td>−0.0205</td><td>0</td></tr>
+<tr><td>O atom, triplet, smeared occupations</td><td>−1.6501</td><td>2</td></tr>
+<tr><td>O atom, triplet, whole-number occupations</td><td>−1.9049</td><td>2</td></tr>
+<tr><td>O2, triplet, relaxed (d = 1.233 Å)</td><td>−9.8847</td><td>2</td></tr>
+<tr><td>O2, non-spin, same bond</td><td>−8.7422</td><td>0</td></tr></table>
+<p class="fnote">E0 is "energy(sigma→0)" from the last line of each OSZICAR. PBE, PAW datasets potpaw_PBE.64, 520 eV, Γ point only.</p>
+
+<h2>Discussion</h2><p><b>Why a free atom has almost zero energy.</b> VASP reports energies relative to the isolated, spherical, non-spin-polarised
+atoms from which each PAW dataset was built. A non-spin C or O atom is almost that reference, so its energy is close to zero
+(−0.015 and −0.020 eV). The small rest comes from the box, the cutoff and the smearing. A VASP energy is never an absolute
+energy: only differences between runs with the same datasets and settings mean anything.</p>
+<p><b>Spin polarisation is worth more than 1 eV.</b> Letting the two p electrons align their spins (Hund's rule) lowers C by
+1.37 eV and O by 1.88 eV (whole-number occupations). Every isolated atom with unpaired electrons must be run spin-polarised.
+A non-spin atom as a reference spoils every binding energy built on it.</p>
+<p><b>How the p orbitals are filled matters too.</b> With smearing (ISMEAR = 0) VASP spreads the two p electrons of carbon evenly
+over three p orbitals (2/3 each), a spherical average. Fixing whole numbers with ISMEAR = -2, FERWE and FERDO puts each electron
+in one orbital. The density then breaks the spherical symmetry, which is how the real ground state looks in a single-determinant
+picture. It lowers C by 0.14 eV and O by 0.25 eV. This is why the box has three different lengths and ISYM = 0: the density
+must be allowed to be non-spherical.</p>
+<p><b>O2.</b> The molecule is a triplet: its two highest electrons sit with parallel spins in two degenerate π* orbitals. The
+non-spin solution of the same bond is 1.14 eV higher. (It is not the excited singlet O2 of experiment; one non-spin calculation
+cannot describe that state properly.) The relaxed bond is 1.233 Å.</p>
+<p><b>Binding energy.</b> With whole-number atoms, E<sub>b</sub> = 2(−1.9049) − (−9.8847) = 6.07 eV. With the smeared atoms
+you would get 6.58 eV, half an electronvolt more, from the atom reference alone. Both are larger than experiment. PBE is known
+to overbind O2, and this is why oxide formation energies computed with GGA usually carry a fitted O2 correction.</p>
+
+<div class="callout have"><b>Check:</b> Your C and O triplet energies should agree with the table to a few meV. The O2 bond should come out between 1.22 and 1.24 Å, and E_b near 6.1 eV.</div>
+<h3>If your number is off</h3><ul><li>Moment 0 in a triplet run → MAGMOM or NUPDOWN missing, or ISPIN = 1.</li>
+<li>The atom energy changes by 0.1–0.3 eV between two runs that should be the same → the occupations differ (smeared versus whole
+numbers, or a different p orbital filled). Look at the occupations in OUTCAR.</li>
+<li>The run with ISMEAR = -2 stops with NaN → use ALGO = Normal rather than All, and leave NUPDOWN out (FERWE and FERDO already fix
+the spin).</li>
+<li>O2 bond much longer than 1.25 Å → the relaxation started from a wrong spin state; check that the moment is 2.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>Spin-polarisation energy (whole-number occupations): C 1.37 eV, O 1.88 eV. Whole numbers versus smeared occupations: C −0.14 eV,
+O −0.25 eV. O2 triplet: d = 1.233 Å, 1.14 eV below the non-spin solution. Binding energy 2E(O) − E(O2) = 6.07 eV with
+whole-number O atoms (6.58 eV with smeared O atoms). Exercise: look up the enthalpy of formation of O(g) at 0 K in the NIST-JANAF
+tables. Twice that value is the experimental dissociation energy D0. Add the zero-point energy of O2 to compare it with E_b.
+</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Perdew, John P. et al. (1996). <i>Generalized Gradient Approximation Made Simple</i>. Physical Review Letters, 77, 3865–3868. <a href="https://doi.org/10.1103/physrevlett.77.3865">doi:10.1103/physrevlett.77.3865</a></li><li>Blöchl, P. E. (1994). <i>Projector augmented-wave method</i>. Physical Review B, 50, 17953–17979. <a href="https://doi.org/10.1103/physrevb.50.17953">doi:10.1103/physrevb.50.17953</a></li><li>Kresse, G. and Joubert, D. (1999). <i>From ultrasoft pseudopotentials to the projector augmented-wave method</i>. Physical Review B, 59, 1758–1775. <a href="https://doi.org/10.1103/physrevb.59.1758">doi:10.1103/physrevb.59.1758</a></li><li>Chase, Jr., M. W. (1998). <i>NIST-JANAF Thermochemical Tables, Fourth Edition (J. Phys. Chem. Ref. Data, Monograph 9)</i>. American Chemical Society and American Institute of Physics for NIST. <a href="https://janaf.nist.gov/tables/H-050.html">https://janaf.nist.gov/tables/H-050.html</a></li><li>VASP Software GmbH (n.d.). <i>VASP Wiki</i>. . <a href="https://www.vasp.at/wiki/">https://www.vasp.at/wiki/</a></li></ul>
+
+<div class="ws-done callout need" data-page="atoms"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>
