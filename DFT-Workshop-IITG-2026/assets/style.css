@@ -287,7 +287,7 @@ sup.cite{font-size:.72em}
 ol.refs li{margin:.35rem 0;font-size:.92rem}
 ol.refs li:target,dl.terms dt:target{background:#fff6d6}
 @media (max-width:860px){.vg.two{grid-template-columns:minmax(0,1fr)}}
-.xbar{position:sticky;top:0;z-index:5;display:flex;gap:.5rem;justify-content:flex-end;padding:.3rem 0;background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
+.xbar{display:flex;gap:.5rem;justify-content:flex-end;padding:.3rem 0}
 .xbar button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:.2rem .7rem;cursor:pointer;font-size:.85rem}
 .xbar button:hover{background:var(--soft)}
 details.au-sec{border:1px solid var(--line);border-radius:10px;margin:.9rem 0;padding:.2rem .9rem;background:#fff}
