@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="linux"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux fundamentals — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html">HPC fundamentals</a><a href="linux.html" class=on>Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Linux fundamentals</h1><p class="sub">The commands, editors, modules and bash you need to work on a cluster, learned by typing them.</p>
+<div class="prep"><p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
+typing a few commands, making small mistakes and reading what the screen says back. You cannot break the cluster from your
+account; the only thing to be careful with is deleting your own files.</p>
+<p>The preparation is a ladder of six short levels on three pages: <a href="hpc.html">HPC fundamentals</a> (levels 1–2),
+<a href="linux.html">Linux fundamentals</a> (3–4) and <a href="slurm.html">Running jobs</a> (5–6). Each level starts with what you
+will be able to do, gives you something to try, and ends with a short checklist. <b>Tick the boxes when you can honestly say yes</b>
+and the next level opens. When every box on the page is ticked, press <b>I have finished this page</b> at the bottom: that opens
+the next session for you.</p>
+<p><b>About the terminal panels.</b> They show what you would type (after the prompt) and what comes back. Your user name,
+folders, job numbers and node names will differ: outputs marked <i>example</i> show the shape of the answer, not a real record.
+Text in angle brackets, such as <code>&lt;user&gt;</code>, is a placeholder you replace. The Copy button copies the commands only.</p>
+<h2>Your path</h2><ol class="road"><li><a href="#level-3">Level 3: Find your way in Linux</a></li><li><a href="#level-4">Level 4: Software and scripts</a></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
+<section class="level" id="level-3" data-level="3">
+<h2><span class="lvl-n">Level 3</span> Find your way in Linux</h2>
+<div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 2.</p>
+<button type="button" class="lvl-skip">Show it anyway</button></div>
+<div class="lvl-body">
+<div class="callout have"><b>By the end of this level you can</b> move between folders, copy and delete safely, read long output files, and find numbers in them with grep.</div>
+<div class="callout why"><b>Beginner tip:</b> Type the commands yourself rather than pasting them: your fingers learn faster than your eyes. Use Tab all the time; it saves typing and catches spelling mistakes.</div>
+<h3 id="linux">Essential Linux commands</h3><p>Learn these in this order; the first block is enough for Day 1. Press <b>Tab</b> to complete file names (press twice to see
+the choices), <b>↑</b> to recall earlier commands, <b>Ctrl-C</b> to stop the command running in front of you, <b>Ctrl-R</b> to
+search your history. Linux is case-sensitive: <code>INCAR</code> and <code>incar</code> are different files.</p>
+<h3>Moving around and looking</h3>
+<p>Every output below is real: the command was run on the Day 1 package with the workshop's finished Si runs in it.
+Folder names are shortened to <code>&lt;workshop_dir&gt;</code> and dates to <code>&lt;date&gt;</code>.</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">pwd</code><span class="cc-does">print the folder you are in (<b>p</b>rint <b>w</b>orking <b>d</b>irectory).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="pwd" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ls</code><span class="cc-does">list what is in a folder. Folders and files are listed together, in alphabetical order.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ls" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls</span></div><pre class="out">README.md
+analysis
+calc
+env.sh
+example.sh
+make_lattice_folders.sh
+make_potcars.sh
+run.sh
+run_day1.sh
+tools
+vasp_job.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ls -l</code><span class="cc-does">the long list: permissions, owner, size in bytes, date and name, one per line. <code>d</code> at the start marks a folder.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ls -l calc/D1_si/03_eos_e400" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -l calc/D1_si/03_eos_e400</span></div><pre class="out">total 32
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_0.940
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_0.960
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_0.980
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_1.000
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_1.020
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_1.040
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; V_1.060
+-rwxr-xr-x 1 &lt;user&gt; &lt;user&gt;  1649 &lt;date&gt; run.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ls -lh</code><span class="cc-does">the same with sizes people can read (K, M, G). Here a finished run: OUTCAR is the largest file.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ls -lh calc/D1_si/03_eos_e400/V_1.000" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -lh calc/D1_si/03_eos_e400/V_1.000</span></div><pre class="out">total 83K
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   539 &lt;date&gt; CONTCAR
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   336 &lt;date&gt; INCAR
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;    57 &lt;date&gt; KPOINTS
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;  1.1K &lt;date&gt; OSZICAR
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   65K &lt;date&gt; OUTCAR
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   283 &lt;date&gt; POSCAR
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   565 &lt;date&gt; POTCAR.spec
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   434 &lt;date&gt; STEP.json
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   139 &lt;date&gt; deps.env
+-rwxr-xr-x 1 &lt;user&gt; &lt;user&gt;  1.7K &lt;date&gt; run.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cd folder</code><span class="cc-does">go into a folder (<b>c</b>hange <b>d</b>irectory). The last part of the prompt changes with you.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cd calc/D1_si/03_eos_e400/V_1.000
+pwd" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D1_si/03_eos_e400/V_1.000</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cd ..</code><span class="cc-does">go up one folder; <code>../..</code> goes up two.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cd ..
+pwd
+cd ../..
+pwd" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">cd ..</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">cd ../..</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login calc]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cd -</code><span class="cc-does">go back to the folder you were in before, and print it.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cd calc/D1_si/03_eos_e400
+cd -" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D1_si/03_eos_e400</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">cd -</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cd</code><span class="cc-does">on its own (or <code>cd ~</code>): go to your home folder, from anywhere.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cd
+pwd" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">cd</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;</pre></div></div></div></div>
+<h3>Files and folders</h3>
+<p>These cards use a <code>practice</code> folder, so nothing of the real runs is touched.</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">mkdir -p</code><span class="cc-does">make a folder; <code>-p</code> also makes the folders above it and does not complain if it exists. <code>ls -R</code> lists a folder and everything inside.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="mkdir -p practice/run1/inputs
+ls -R practice" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">mkdir -p practice/run1/inputs</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -R practice</span></div><pre class="out">practice:
+run1
+
+practice/run1:
+inputs
+
+practice/run1/inputs:</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cp</code><span class="cc-does">copy a file: <code>cp source destination</code>.</span></div><p class="cc-warn">&#9888; If the destination exists, it is replaced without a question.</p><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cp calc/D1_si/03_eos_e400/V_1.000/INCAR practice/INCAR
+ls practice" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cp calc/D1_si/03_eos_e400/V_1.000/INCAR practice/INCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls practice</span></div><pre class="out">INCAR
+run1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cp -r</code><span class="cc-does">copy a folder and everything in it (<b>r</b>ecursive).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cp -r calc/D1_si/03_eos_e400/V_1.000 practice/V_test
+ls practice/V_test" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cp -r calc/D1_si/03_eos_e400/V_1.000 practice/V_test</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls practice/V_test</span></div><pre class="out">CONTCAR
+INCAR
+KPOINTS
+OSZICAR
+OUTCAR
+POSCAR
+POTCAR.spec
+STEP.json
+deps.env
+run.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">cp -i</code><span class="cc-does">copy, but ask first if it would replace a file. Answer <code>y</code> or <code>n</code> and press Enter (here: n).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cp -i calc/D1_si/03_eos_e400/V_1.000/INCAR practice/INCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cp -i calc/D1_si/03_eos_e400/V_1.000/INCAR practice/INCAR</span></div><pre class="out">cp: overwrite &#x27;practice/INCAR&#x27;? n</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">mv</code><span class="cc-does">rename a file or folder, or move it into another folder (<b>m</b>o<b>v</b>e).</span></div><p class="cc-warn">&#9888; Like <code>cp</code>, it replaces an existing file silently; <code>mv -i</code> asks.</p><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="mv practice/INCAR practice/INCAR.old
+ls practice" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">mv practice/INCAR practice/INCAR.old</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls practice</span></div><pre class="out">INCAR.old
+V_test
+run1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">rm</code><span class="cc-does">delete a file (<b>r</b>e<b>m</b>ove).</span></div><p class="cc-warn">&#9888; There is no recycle bin. Run <code>ls</code> on the same name first, so you see what will go.</p><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="rm practice/INCAR.old
+ls practice" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">rm practice/INCAR.old</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls practice</span></div><pre class="out">V_test
+run1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">rm -r</code><span class="cc-does">delete a folder and everything in it.</span></div><p class="cc-warn">&#9888; The most dangerous command you will type. Never run it on a name with <code>*</code> without listing it first.</p><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="rm -r practice/V_test
+ls practice" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">rm -r practice/V_test</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls practice</span></div><pre class="out">run1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">touch</code><span class="cc-does">make an empty file (or update the date of an existing one).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="touch practice/notes.txt
+ls -l practice" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">touch practice/notes.txt</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -l practice</span></div><pre class="out">total 0
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;     0 &lt;date&gt; notes.txt
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; run1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ln -s</code><span class="cc-does">make a shortcut (a <b>s</b>ymbolic link): <code>ln -s target name</code>. <code>ls -l</code> shows where it points.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ln -s ../calc/D1_si/03_eos_e400 practice/eos
+ls -l practice
+ls practice/eos" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ln -s ../calc/D1_si/03_eos_e400 practice/eos</span></div><pre class="out">ln: failed to create symbolic link &#x27;practice/eos&#x27;: Operation not permitted</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -l practice</span></div><pre class="out">total 0
+-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;     0 &lt;date&gt; notes.txt
+drwxr-xr-x 2 &lt;user&gt; &lt;user&gt;  4096 &lt;date&gt; run1</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls practice/eos</span></div><pre class="out">ls: cannot access &#x27;practice/eos&#x27;: No such file or directory</pre></div></div></div></div>
+<h3>Reading files</h3>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">cat</code><span class="cc-does">print a whole file to the screen. Good for short files such as INCAR, KPOINTS, POSCAR.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cat INCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">cat INCAR</span></div><pre class="out">SYSTEM = D1 Si diamond primitive
+# template: curriculum/inputs/ch01/si_bulk_first_run/INCAR (KPAR removed: placement adds parallel tags)
+IBRION = -1
+NSW = 0
+ISIF = 2
+ENCUT = 400
+PREC = Accurate
+LREAL = .FALSE.
+GGA = PE
+ALGO = Normal
+EDIFF = 1E-6
+NELM = 100
+ISMEAR = 0
+SIGMA = 0.05
+ISPIN = 1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">less</code><span class="cc-does">read a long file one screen at a time. <b>Space</b> down, <b>b</b> up, <b>/text</b> search, <b>n</b> next match, <b>G</b> end, <b>q</b> quit. The top of the screen looks like this:</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">less OUTCAR — the first screen (shortened)</span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="less OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">less OUTCAR</span></div><pre class="out"> vasp.6.5.1 10Mar25 (build Nov 23 2026 05:42:30) complex
+ executed on              LinuxNV date 2026.12.05  00:27:11
+ running    8 mpi-ranks, with    1 threads/rank, on    1 nodes
+ distrk:  each k-point on    8 cores,    1 groups
+ distr:  one band on NCORE=   1 cores,    8 groups
+
+
+------------------------------------------------------------------------------------------
+
+
+ INCAR:
+   SYSTEM = D1 Si diamond primitive
+   IBRION = -1
+   NSW = 0
+:</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">head</code><span class="cc-does">print the first lines of a file (10 if you give no number).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="head -5 POSCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">head -5 POSCAR</span></div><pre class="out">Si EOS point V/V(5.431) = 1.000, a = 5.431000 A
+1.0
+  0.0000000000  2.7155000000  2.7155000000
+  2.7155000000  0.0000000000  2.7155000000
+  2.7155000000  2.7155000000  0.0000000000</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">tail</code><span class="cc-does">print the last lines. In OSZICAR the last line is the final energy of the run.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="tail -3 OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">tail -3 OSZICAR</span></div><pre class="out">DAV:  10    -0.108408401379E+02   -0.26968E-04   -0.32812E-05   504   0.427E-02    0.106E-02
+DAV:  11    -0.108408397789E+02    0.35893E-06   -0.56864E-07   704   0.534E-03
+   1 F= -.10840840E+02 E0= -.10840840E+02  d E =-.167761E-11</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">tail -f</code><span class="cc-does">keep printing new lines as a file grows: the way to watch a running job. <b>Ctrl-C</b> stops the watching, not the job.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="tail -f slurm-123456.out" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">tail -f slurm-123456.out</span></div><pre class="out">MPI:  &lt;path&gt;/mpirun
+VASP: &lt;path&gt;/vasp_std
+folder: &lt;...&gt;/V_1.000   CPUs: 8   node: node001   start: &lt;time&gt;
+(new lines appear here while VASP runs; press Ctrl-C to stop watching)</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">wc -l</code><span class="cc-does">count the lines of one or more files (<b>w</b>ord <b>c</b>ount, <code>-l</code> lines only).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="wc -l POSCAR OSZICAR OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">wc -l POSCAR OSZICAR OUTCAR</span></div><pre class="out">   10 POSCAR
+   13 OSZICAR
+ 1632 OUTCAR
+ 1655 total</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">diff</code><span class="cc-does">show the lines that differ between two files: the fastest way to compare two calculations. <code>&lt;</code> lines are from the first file, <code>&gt;</code> from the second.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="diff 03_eos_e400/V_1.000/INCAR 04_eos_e250/V_1.000/INCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">diff 03_eos_e400/V_1.000/INCAR 04_eos_e250/V_1.000/INCAR</span></div><pre class="out">6c6
+&lt; ENCUT = 400
+---
+&gt; ENCUT = 250</pre></div></div></div></div>
+<h3>Searching, pipes and redirection</h3>
+<p>Most DFT analysis on a cluster is <code>grep</code> plus a pipe. <code>|</code> sends the output of one command into the next;
+<code>&gt;</code> writes output to a file (replacing it), <code>&gt;&gt;</code> appends, <code>2&gt;&amp;1</code> also captures error
+messages. Wildcards: <code>*</code> any text, <code>?</code> one character, so <code>V_*/OUTCAR</code> means the OUTCAR of every
+<code>V_</code> folder.</p>
+<figure class="diagram pipe"><div class="pp-row"><div class="pp-box"><code>grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR</code><span>12 lines: the energy after each electronic step</span></div><div class="pp-arrow" aria-hidden="true">&#10140;<span>|</span></div><div class="pp-box"><code>tail -1</code><span>1 line: the last (converged) one</span></div><div class="pp-arrow" aria-hidden="true">&#10140;<span>|</span></div><div class="pp-box"><code>awk &#x27;{print $NF}&#x27;</code><span>the last word: <b>-10.84083978</b></span></div></div><figcaption>Each <code>|</code> hands the text printed by the command on its left to the command on its right. Nothing is written to disk; only the last command prints to the screen.</figcaption></figure>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">grep</code><span class="cc-does">print the lines of a file that contain a text. The quotes keep the brackets and arrow together. OUTCAR repeats this line at every electronic step; the last one is the converged energy.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR</span></div><pre class="out">  energy without entropy =        3.90135326  energy(sigma-&gt;0) =        3.90037272
+  energy without entropy =      -10.82674346  energy(sigma-&gt;0) =      -10.82674346
+  energy without entropy =      -11.02082954  energy(sigma-&gt;0) =      -11.02082954
+  energy without entropy =      -11.02157665  energy(sigma-&gt;0) =      -11.02157665
+  energy without entropy =      -11.02157710  energy(sigma-&gt;0) =      -11.02157710
+  energy without entropy =      -10.89651401  energy(sigma-&gt;0) =      -10.89651401
+  energy without entropy =      -10.83954339  energy(sigma-&gt;0) =      -10.83954339
+  energy without entropy =      -10.84062243  energy(sigma-&gt;0) =      -10.84062243
+  energy without entropy =      -10.84081317  energy(sigma-&gt;0) =      -10.84081317
+  energy without entropy =      -10.84084014  energy(sigma-&gt;0) =      -10.84084014
+  energy without entropy =      -10.84083978  energy(sigma-&gt;0) =      -10.84083978
+  energy  without entropy=      -10.84083978  energy(sigma-&gt;0) =      -10.84083978</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">grep -c</code><span class="cc-does">count matching lines instead of printing them. In OSZICAR each <code>F=</code> line is one ionic step (1 here: a single-point run).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep -c &quot;F=&quot; V_1.000/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep -c &quot;F=&quot; V_1.000/OSZICAR</span></div><pre class="out">1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">grep in many files</code><span class="cc-does">give several files (here with the wildcard <code>V_*</code>) and grep puts the file name in front of each line. The <code>F=</code> line of each OSZICAR holds the final energy of that volume.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep &quot;F=&quot; V_*/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;F=&quot; V_*/OSZICAR</span></div><pre class="out">V_0.940/OSZICAR:   1 F= -.10762994E+02 E0= -.10762994E+02  d E =-.713911E-13
+V_0.960/OSZICAR:   1 F= -.10800527E+02 E0= -.10800527E+02  d E =-.145273E-10
+V_0.980/OSZICAR:   1 F= -.10826072E+02 E0= -.10826072E+02  d E =-.338081E-14
+V_1.000/OSZICAR:   1 F= -.10840840E+02 E0= -.10840840E+02  d E =-.167761E-11
+V_1.020/OSZICAR:   1 F= -.10845862E+02 E0= -.10845862E+02  d E =-.227493E-15
+V_1.040/OSZICAR:   1 F= -.10842113E+02 E0= -.10842113E+02  d E =-.159520E-12
+V_1.060/OSZICAR:   1 F= -.10830454E+02 E0= -.10830454E+02  d E =-.216696E-16</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">grep -l</code><span class="cc-does">print only the names of files that contain the text. <code>General timing</code> is written at the very end of a finished VASP run.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep -l &quot;General timing&quot; */OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep -l &quot;General timing&quot; */OUTCAR</span></div><pre class="out">V_0.940/OUTCAR
+V_0.960/OUTCAR
+V_0.980/OUTCAR
+V_1.000/OUTCAR
+V_1.020/OUTCAR
+V_1.040/OUTCAR
+V_1.060/OUTCAR</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">| (pipe)</code><span class="cc-does">send the output of one command into the next. <code>tail -1</code> keeps only the last (converged) energy line; <code>wc -l</code> counts the finished runs that <code>grep -l</code> found.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1
+grep -l &quot;General timing&quot; */OUTCAR | wc -l" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1</span></div><pre class="out">  energy  without entropy=      -10.84083978  energy(sigma-&gt;0) =      -10.84083978</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep -l &quot;General timing&quot; */OUTCAR | wc -l</span></div><pre class="out">7</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">awk &#x27;{print $NF}&#x27;</code><span class="cc-does">print one column of each line; <code>$NF</code> is the last column, <code>$1</code> the first. Piped after grep it leaves just the number.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1 | awk &#x27;{print $NF}&#x27;" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1 | awk &#x27;{print $NF}&#x27;</span></div><pre class="out">-10.84083978</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">&gt; (write to a file)</code><span class="cc-does">send output into a file instead of the screen. The file is <b>replaced</b> if it exists.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep &quot;F=&quot; V_*/OSZICAR &gt; energies.txt
+wc -l energies.txt
+head -2 energies.txt" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;F=&quot; V_*/OSZICAR &gt; energies.txt</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">wc -l energies.txt</span></div><pre class="out">7 energies.txt</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">head -2 energies.txt</span></div><pre class="out">V_0.940/OSZICAR:   1 F= -.10762994E+02 E0= -.10762994E+02  d E =-.713911E-13
+V_0.960/OSZICAR:   1 F= -.10800527E+02 E0= -.10800527E+02  d E =-.145273E-10</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">&gt;&gt; (add to a file)</code><span class="cc-does">append to the end of a file, keeping what is there.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="echo &quot;Si EOS, ENCUT 400&quot; &gt; notes.txt
+echo &quot;all 7 volumes finished&quot; &gt;&gt; notes.txt
+cat notes.txt" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">echo &quot;Si EOS, ENCUT 400&quot; &gt; notes.txt</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">echo &quot;all 7 volumes finished&quot; &gt;&gt; notes.txt</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">cat notes.txt</span></div><pre class="out">Si EOS, ENCUT 400
+all 7 volumes finished</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">2&gt;&amp;1</code><span class="cc-does">error messages go to a second channel and would still reach the screen; <code>2&gt;&amp;1</code> sends them into the same file as the output.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ls V_1.000/WAVECAR &gt; check.txt 2&gt;&amp;1
+cat check.txt" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">ls V_1.000/WAVECAR &gt; check.txt 2&gt;&amp;1</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">cat check.txt</span></div><pre class="out">ls: cannot access &#x27;V_1.000/WAVECAR&#x27;: No such file or directory</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">* and ?</code><span class="cc-does">wildcards: <code>*</code> stands for any text, <code>?</code> for exactly one character. <code>ls -d</code> lists the folder names, not their contents.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="ls -d V_*
+ls -d V_1.0?0" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">ls -d V_*</span></div><pre class="out">V_0.940
+V_0.960
+V_0.980
+V_1.000
+V_1.020
+V_1.040
+V_1.060</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">ls -d V_1.0?0</span></div><pre class="out">V_1.000
+V_1.020
+V_1.040
+V_1.060</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">find</code><span class="cc-does">search a folder tree for files by name. <code>.</code> means start here.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="find . -name CONTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">find . -name CONTCAR</span></div><pre class="out">./V_0.940/CONTCAR
+./V_0.960/CONTCAR
+./V_0.980/CONTCAR
+./V_1.000/CONTCAR
+./V_1.020/CONTCAR
+./V_1.040/CONTCAR
+./V_1.060/CONTCAR</pre></div></div></div></div>
+<h3>Permissions</h3>
+<p><code>ls -l</code> starts each line with ten characters such as <code>-rwxr-xr--</code>: the type (<code>-</code> file,
+<code>d</code> folder, <code>l</code> link), then read/write/execute for the owner, the group, and everyone else. A script you want
+to run as <code>./run.sh</code> needs <code>x</code>: <code>chmod +x run.sh</code> (or run it as <code>bash run.sh</code>, which
+needs only <code>r</code>). Keep your home private: <code>chmod 700 ~</code>.</p>
+<figure class="diagram perm"><div class="pd-row"><div class="pd-cell pt"><code>-</code><b>type</b><span><b>-</b> file, <b>d</b> folder, <b>l</b> link</span></div><div class="pd-cell po"><code>rwx</code><b>owner (you)</b><span>read, write, execute</span></div><div class="pd-cell pg"><code>r-x</code><b>group</b><span>read and execute, no write</span></div><div class="pd-cell pe"><code>r-x</code><b>others</b><span>everyone else</span></div></div><figcaption><code>-rwxr-xr-x 1 &lt;user&gt; &lt;user&gt; 1649 &lt;date&gt; run.sh</code>: <b>r</b> = read, <b>w</b> = write, <b>x</b> = execute (for a folder: may enter it), <b>-</b> = not allowed. In numbers r = 4, w = 2, x = 1, added per group: <code>rwxr-xr-x</code> = 755, <code>rwx------</code> = 700.</figcaption></figure>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">chmod +x</code><span class="cc-does">give a file e<b>x</b>ecute permission, so it runs as <code>./name</code>. Without it you get <i>Permission denied</i>.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="ls -l example.sh
+./example.sh
+chmod +x example.sh
+ls -l example.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -l example.sh</span></div><pre class="out">-rw-r--r-- 1 &lt;user&gt; &lt;user&gt; 702 &lt;date&gt; example.sh</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">./example.sh</span></div><pre class="out">-bash: ./example.sh: Permission denied</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">chmod +x example.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -l example.sh</span></div><pre class="out">-rwxr-xr-x 1 &lt;user&gt; &lt;user&gt; 702 &lt;date&gt; example.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">chmod 700</code><span class="cc-does">set all permissions at once: 7 = rwx for you, 0 = nothing for the group and others. <code>ls -ld</code> shows the folder itself.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="chmod 700 ~
+ls -ld ~" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">chmod 700 ~</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls -ld ~</span></div><pre class="out">drwx------ 14 &lt;user&gt; &lt;user&gt; 4096 &lt;date&gt; /home/&lt;user&gt;</pre></div></div></div></div>
+<h3>Space, processes, packing and transfer</h3>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">du -sh</code><span class="cc-does">how much disk each item uses (<b>d</b>isk <b>u</b>sage; <code>-s</code> one total per item, <code>-h</code> readable).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="du -sh *" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">du -sh *</span></div><pre class="out">87K	V_0.940
+87K	V_0.960
+87K	V_0.980
+87K	V_1.000
+87K	V_1.020
+87K	V_1.040
+87K	V_1.060
+1.0K	check.txt
+1.0K	energies.txt
+1.0K	notes.txt
+4.0K	run.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">df -h</code><span class="cc-does">how full the disk holding a folder is (<b>d</b>isk <b>f</b>ree).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="df -h ~" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">df -h ~</span></div><pre class="out">Filesystem       Size  Used Avail Use% Mounted on
+&lt;server&gt;:/home    50T   31T   19T  63% /home</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">quota</code><span class="cc-does">your own limit and use, on clusters that set one (many show nothing).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="quota -s" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">quota -s</span></div><pre class="out">Disk quotas for user &lt;user&gt; (uid &lt;n&gt;):
+     Filesystem   space   quota   limit   grace   files   quota   limit   grace
+ &lt;server&gt;:/home   2150M  20000M  25000M           12043       0       0</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">top</code><span class="cc-does">what is running on this machine right now, busiest first; <b>q</b> quits. <code>htop</code> is a friendlier version where installed.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="top" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">top</span></div><pre class="out">top - 10:42:07 up 61 days,  3 users,  load average: 0.31, 0.22, 0.18
+Tasks: 412 total,   1 running, 411 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.9 us,  0.4 sy,  0.0 ni, 98.6 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st
+  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+12377 &lt;user&gt;    20   0  263540  15212   8044 S   0.7   0.0   0:00.42 python3
+12345 &lt;user&gt;    20   0   24476   5704   3512 S   0.0   0.0   0:00.05 bash</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ps -u $USER</code><span class="cc-does">list your own processes on this machine, with their process ids (PID).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="ps -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">ps -u $USER</span></div><pre class="out">PID TTY          TIME CMD
+12345 pts/3    00:00:00 bash
+12377 pts/3    00:00:00 python3
+12399 pts/3    00:00:00 ps</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">kill</code><span class="cc-does">stop one of your processes by its PID, on the login node only. Jobs are stopped with <code>scancel</code>.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="kill 12377
+ps -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">kill 12377</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">ps -u $USER</span></div><pre class="out">PID TTY          TIME CMD
+12345 pts/3    00:00:00 bash
+12402 pts/3    00:00:00 ps</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">tar czf</code><span class="cc-does">pack a folder into one compressed file (<b>c</b>reate, g<b>z</b>ip, <b>f</b>ile name follows). Handy before copying results home.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="tar czf V_1.000.tgz V_1.000
+ls -lh V_1.000.tgz" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">tar czf V_1.000.tgz V_1.000</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">ls -lh V_1.000.tgz</span></div><pre class="out">-rw-r--r-- 1 &lt;user&gt; &lt;user&gt;   16K &lt;date&gt; V_1.000.tgz</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">tar tzf</code><span class="cc-does">list what is inside a packed file without unpacking it (<b>t</b> = table of contents).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="tar tzf V_1.000.tgz" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">tar tzf V_1.000.tgz</span></div><pre class="out">V_1.000/
+V_1.000/CONTCAR
+V_1.000/deps.env
+V_1.000/INCAR
+V_1.000/KPOINTS
+V_1.000/OSZICAR
+V_1.000/OUTCAR
+V_1.000/POSCAR
+V_1.000/POTCAR.spec
+V_1.000/run.sh
+V_1.000/STEP.json</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">tar xzf</code><span class="cc-does">unpack (e<b>x</b>tract); <code>-C folder</code> chooses where.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="mkdir -p ~/unpacked
+tar xzf V_1.000.tgz -C ~/unpacked
+ls ~/unpacked/V_1.000" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">mkdir -p ~/unpacked</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">tar xzf V_1.000.tgz -C ~/unpacked</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">ls ~/unpacked/V_1.000</span></div><pre class="out">CONTCAR
+INCAR
+KPOINTS
+OSZICAR
+OUTCAR
+POSCAR
+POTCAR.spec
+STEP.json
+deps.env
+run.sh</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">unzip</code><span class="cc-does">unpack a .zip file, such as the workshop package. It lists each file as it goes (only the first lines shown here).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="unzip day1_hpc.zip" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login &lt;workshop_dir&gt;]$ </span><span class="c">unzip day1_hpc.zip</span></div><pre class="out">Archive:  day1_hpc.zip
+  inflating: day1/analysis/analyse_all.py
+  inflating: day1/analysis/bands.py
+  inflating: day1/analysis/common.py
+  inflating: day1/analysis/convergence.py
+  inflating: day1/analysis/dos.py
+  inflating: day1/analysis/eos.py</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">scp</code><span class="cc-does">copy a file between your laptop and the cluster. Run it <b>on the laptop</b>; <code>.</code> means here.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="scp &lt;user&gt;@login:~/V_1.000.tgz ." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">scp &lt;user&gt;@login:~/V_1.000.tgz .</span></div><pre class="out">V_1.000.tgz                                   100%  &lt;size&gt;   &lt;speed&gt;   00:01</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">rsync -av</code><span class="cc-does">copy only what changed, keeping dates and permissions; safe to repeat after an interruption. Also run on the laptop.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="rsync -av &lt;user&gt;@login:~/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000/ V_1.000/" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">laptop$ </span><span class="c">rsync -av &lt;user&gt;@login:~/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000/ V_1.000/</span></div><pre class="out">receiving incremental file list
+./
+CONTCAR
+INCAR
+KPOINTS
+OSZICAR
+OUTCAR
+POSCAR
+POTCAR.spec
+
+sent &lt;n&gt; bytes  received &lt;n&gt; bytes  &lt;speed&gt; bytes/sec
+total size is &lt;n&gt;  speedup is &lt;n&gt;</pre></div></div></div></div>
+<h3>Editing a file on the cluster</h3>
+<p class="warn">Files edited in Windows Notepad and copied over carry Windows line endings, which make bash scripts fail with
+<code>$'\r': command not found</code>. The last two cards show the problem and both fixes.</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">nano</code><span class="cc-does">the easiest editor. Type to change the text; <b>Ctrl-O</b> then Enter saves, <b>Ctrl-X</b> quits, <b>Ctrl-W</b> searches. The bottom two lines always list the keys (<code>^</code> means Ctrl).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">nano INCAR — what the screen looks like</span><span class="badge real" title="The text is the real file; the editor around it is drawn.">real file</span><button class="copy" data-copy="nano INCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">nano INCAR</span></div><div class="edscreen"><div class="ed-top"><span>GNU nano</span><span>INCAR</span><span></span></div><pre>SYSTEM = D1 Si diamond primitive
+# template: curriculum/inputs/ch01/si_bulk_first_run/INCAR (KPAR removed: placement adds parallel tags)
+IBRION = -1
+NSW = 0
+ISIF = 2
+ENCUT = 400
+PREC = Accurate
+LREAL = .FALSE.
+GGA = PE
+ALGO = Normal
+EDIFF = 1E-6
+NELM = 100
+ISMEAR = 0
+SIGMA = 0.05
+ISPIN = 1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11</pre><pre class="ed-keys">^G Help       ^O Write Out  ^W Where Is   ^K Cut        ^T Execute    ^C Location
+^X Exit       ^R Read File  ^\ Replace    ^U Paste      ^J Justify    ^/ Go To Line</pre></div></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">vi</code><span class="cc-does">the editor found on every machine. It starts in command mode: press <b>i</b> to type, <b>Esc</b> to stop typing, then <code>:wq</code> Enter to save and quit, or <code>:q!</code> Enter to quit without saving.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">vi INCAR — after pressing i</span><span class="badge real" title="The text is the real file; the editor around it is drawn.">real file</span><button class="copy" data-copy="vi INCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">vi INCAR</span></div><div class="edscreen"><pre>SYSTEM = D1 Si diamond primitive
+# template: curriculum/inputs/ch01/si_bulk_first_run/INCAR (KPAR removed: placement adds parallel tags)
+IBRION = -1
+NSW = 0
+ISIF = 2
+ENCUT = 400
+PREC = Accurate
+LREAL = .FALSE.
+GGA = PE
+ALGO = Normal
+EDIFF = 1E-6
+NELM = 100
+ISMEAR = 0
+SIGMA = 0.05
+ISPIN = 1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+LORBIT = 11
+~
+~
+~
+~
+</pre><div class="ed-mode">-- INSERT --</div></div></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">dos2unix</code><span class="cc-does">fix a script saved on Windows. <code>cat -A</code> makes the hidden line ends visible: <code>^M$</code> is a Windows line end, <code>$</code> a Linux one.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="bash win.sh
+cat -A win.sh
+dos2unix win.sh
+cat -A win.sh
+bash win.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">bash win.sh</span></div><pre class="out">hello</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat -A win.sh</span></div><pre class="out">#!/bin/bash^M$
+echo hello^M$</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">dos2unix win.sh</span></div><pre class="out">dos2unix: converting file win.sh to Unix format...</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat -A win.sh</span></div><pre class="out">#!/bin/bash$
+echo hello$</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">bash win.sh</span></div><pre class="out">hello</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">sed -i &#x27;s/\r$//&#x27;</code><span class="cc-does">the same fix where <code>dos2unix</code> is not installed: <code>sed</code> deletes the <code>\r</code> at the end of each line, <code>-i</code> edits the file in place.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="sed -i &#x27;s/\r$//&#x27; win2.sh
+cat -A win2.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">sed -i &#x27;s/\r$//&#x27; win2.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat -A win2.sh</span></div><pre class="out">#!/bin/bash$
+echo hello$</pre></div></div></div></div>
+
+<div class="tryq"><p><b>Try it:</b> You are in day1/calc/D1_si. Which command takes you back to day1?</p><details class="tryans"><summary><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Show the answer</span></summary><div class="term"><div class="bar"><span class="ttl">solution</span><span class="badge real" title="These commands were run on the workshop files; this is what they printed.">real output</span><button class="copy" data-copy="pwd
+cd ../..
+pwd" type="button">Copy</button></div><div class="body"><pre class="note"># cd ../.. (two levels up: D1_si -&gt; calc -&gt; day1). The full path, cd ~/&lt;workshop_dir&gt;/Day1/day1, works from anywhere.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login D1_si]$ </span><span class="c">cd ../..</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">pwd</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1</pre></div></div></details></div><div class="tryq"><p><b>Try it:</b> Write one command that prints the last energy(sigma-&gt;0) line of the OUTCAR in V_1.000.</p><details class="tryans"><summary><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Show the answer</span></summary><div class="term"><div class="bar"><span class="ttl">solution</span><span class="badge real" title="These commands were run on the workshop files; this is what they printed.">real output</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1" type="button">Copy</button></div><div class="body"><pre class="note"># grep finds the energy line written after every electronic step; tail -1 keeps only the last one, the converged energy.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_1.000/OUTCAR | tail -1</span></div><pre class="out">  energy  without entropy=      -10.84083978  energy(sigma-&gt;0) =      -10.84083978</pre></div></div></details></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I can use pwd, ls, cd and Tab completion without looking them up.</label></li><li><label><input type="checkbox" class="ready"> I can copy, move and delete files, and I check with ls before rm.</label></li><li><label><input type="checkbox" class="ready"> I can open OUTCAR with less, search in it and quit.</label></li><li><label><input type="checkbox" class="ready"> I can use grep with a pipe, e.g. grep ... | tail -1.</label></li><li><label><input type="checkbox" class="ready"> I can edit and save a file with nano (or vi).</label></li></ul></div>
+<p class="lvl-next">Tick every box above to open <a href="#level-4">Level 4</a>.</p>
+</div>
+</section>
+<section class="level" id="level-4" data-level="4">
+<h2><span class="lvl-n">Level 4</span> Software and scripts</h2>
+<div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 3.</p>
+<button type="button" class="lvl-skip">Show it anyway</button></div>
+<div class="lvl-body">
+<div class="callout have"><b>By the end of this level you can</b> understand how software is loaded (PATH, modules, env.sh) and read a bash script line by line.</div>
+<div class="callout why"><b>Beginner tip:</b> You do not have to write scripts from scratch. Reading one and changing a folder name or a number in it is the skill you need this week.</div>
+<h3 id="env">The environment: variables, PATH and modules</h3><p>When you type <code>mpirun</code>, the shell looks for it in the folders listed in the <b>PATH</b> variable. Clusters keep
+many versions of compilers, MPI and libraries side by side; a <b>module</b> (or <code>spack load</code>) adds one version to PATH and
+<code>LD_LIBRARY_PATH</code>. A program built with one MPI and run with another fails, often with unhelpful messages: load exactly
+what the program was built with.</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">echo $USER $HOME</code><span class="cc-does">variables hold text the shell remembers. A few are set for you at login.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="echo $USER $HOME" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $USER $HOME</span></div><pre class="out">&lt;user&gt; /home/&lt;user&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">export</code><span class="cc-does">set a variable for this session and for the programs you start from it. No spaces around <code>=</code>.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="export MYDIR=$PWD/calc
+echo $MYDIR
+ls $MYDIR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">export MYDIR=$PWD/calc</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $MYDIR</span></div><pre class="out">/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ls $MYDIR</span></div><pre class="out">D1_si
+D2_cu_pd_bulk
+D3_cu111_slab
+D7_licoo2_voltage
+cu_eos_pbe
+run.sh
+si_lattice_diamond
+si_lattice_fcc</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">echo $PATH</code><span class="cc-does">the folders the shell searches, in order, when you type a command name. Loading a module puts its folder in front.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="echo $PATH" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $PATH</span></div><pre class="out">/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/home/&lt;user&gt;/.local/bin:/home/&lt;user&gt;/bin</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">module avail</code><span class="cc-does">list the software you can load (by name/version). The list is long; <code>module avail mkl</code> shows only matching names.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="module avail" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module avail</span></div><pre class="out">---------------------------- /etc/modulefiles ----------------------------
+mpi/openmpi-cuda    mpi/openmpi-x86_64    oneapi/mkl/2022.2.0    ...</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">module load</code><span class="cc-does">add one piece of software to your environment. <code>module list</code> shows what is loaded.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="module load mpi/openmpi-cuda
+module list" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module load mpi/openmpi-cuda</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module list</span></div><pre class="out">Currently Loaded Modulefiles:
+ 1) mpi/openmpi-cuda</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">which</code><span class="cc-does">show the full path of the program the shell will run for a name: the quickest check that the right module is loaded.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="which mpirun" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">which mpirun</span></div><pre class="out">&lt;path&gt;/bin/mpirun</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">module purge</code><span class="cc-does">unload everything: a clean start when modules clash.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="module purge
+module list
+which mpirun" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module purge</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">module list</span></div><pre class="out">No Modulefiles Currently Loaded.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">which mpirun</span></div><pre class="out">/usr/bin/which: no mpirun in (/usr/local/bin:/usr/bin:...)</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">source env.sh</code><span class="cc-does">run a file of settings inside your current shell, so the modules and variables it sets stay. The workshop's env.sh ends by printing what it found.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="source env.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">source env.sh</span></div><pre class="out">MPI:  &lt;path&gt;/mpirun
+VASP: &lt;path&gt;/vasp_std</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">ldd</code><span class="cc-does">list the libraries a program needs and where they were found. <code>not found</code> means a module is missing; no output from this grep is good news.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="ldd $VASP | grep &quot;not found&quot;" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">ldd $VASP | grep &quot;not found&quot;</span></div></div></div></div></div>
+<div class="file "><div class="fname">env.sh</div><pre># env.sh - module and library setup, taken from your working testing2.sh.
+# Sourced by run_day1.sh. Edit paths here only.
+
+source /home/apps/spack/share/spack/setup-env.sh
+spack load gcc@12.2.0/zkcsjla
+spack load nvhpc/75eg7nk
+module load mpi/openmpi-cuda          # OpenMPI used by your VASP executable
+module load oneapi/mkl/2022.2.0       # Intel MKL runtime libraries
+
+# one thread per CPU the job was given; more threads than CPUs makes VASP crawl
+export OMP_NUM_THREADS=&quot;${SLURM_CPUS_PER_TASK:-1}&quot;
+
+export VASP_DIR=&quot;${VASP_DIR:-/home/<user>/VASP/vasp.6.5.1}&quot;
+export HDF5_DIR=&quot;${HDF5_DIR:-/home/<user>/VASP/HDF5_nvc/hdf5-1.14.6/build}&quot;
+VASP=&quot;$VASP_DIR/bin/vasp_std&quot;
+MPI=&quot;$(which mpirun)&quot;
+export PATH=&quot;$VASP_DIR/bin:$HDF5_DIR/bin:$PATH&quot;
+export LD_LIBRARY_PATH=&quot;$HDF5_DIR/lib:$LD_LIBRARY_PATH&quot;
+
+NVFORTRAN=$(readlink -f &quot;$(which nvfortran)&quot;)
+if [ -z &quot;$NVFORTRAN&quot; ] || [ ! -f &quot;$NVFORTRAN&quot; ]; then echo &quot;ERROR: NVHPC compiler not found.&quot;; exit 1; fi
+QD_LIB=&quot;$(dirname &quot;$(dirname &quot;$NVFORTRAN&quot;)&quot;)/extras/qd/lib&quot;
+if [ ! -d &quot;$QD_LIB&quot; ]; then echo &quot;ERROR: QD library directory not found: $QD_LIB&quot;; exit 1; fi
+export LD_LIBRARY_PATH=&quot;$QD_LIB:$LD_LIBRARY_PATH&quot;
+
+echo &quot;MPI:  $MPI&quot;
+echo &quot;VASP: $VASP&quot;
+if ldd &quot;$VASP&quot; 2&gt;&amp;1 | grep &quot;not found&quot;; then echo &quot;ERROR: missing VASP runtime libraries.&quot;; exit 1; fi</pre></div><p>The workshop collects all of this in one file, <code>env.sh</code>. Every job script runs <code>source env.sh</code>
+(<b>source</b>, not <code>bash env.sh</code>: sourcing changes the environment of the script that reads it; running it would change
+only a throw-away copy). Here it is as shipped (paths sanitised):</p>
+<p>Read it top to bottom: load the compiler and libraries VASP was built with; set <code>OMP_NUM_THREADS</code>; record where
+<code>vasp_std</code> and <code>mpirun</code> are; check that every library VASP needs is found (<code>ldd</code>) and stop with a
+clear message if not. A job that fails within seconds almost always fails here: read the top of <code>slurm-&lt;jobid&gt;.out</code>.</p>
+<h3 id="bash">Bash scripts: what you need to read and change them</h3><p>A bash script is a text file of the commands you would otherwise type, run from top to bottom. You will mostly read and
+edit scripts, not write them from scratch. The pieces that appear in every workshop script:</p>
+<div class="file"><div class="fname">example.sh — a teaching script</div><pre>#!/bin/bash
+# 1. the first line (the "shebang") says: run this file with bash. Nothing else may follow on that line.
+set -u                            #    stop if a variable is used before it is set
+
+folder="calc/D1_si/03_eos_e400"   # 2. a variable: no spaces around =
+echo "Collecting energies in $folder"      # use it with $; keep "double quotes" around it
+
+for d in "$folder"/V_*/ ; do      # 3. a loop over every V_ folder
+    if grep -q "General timing" "$d/OUTCAR" 2&gt;/dev/null ; then     # 4. a test: did VASP finish?
+        e=$(grep "energy(sigma-&gt;0)" "$d/OUTCAR" | tail -1 | awk '{print $NF}')   # 5. $( ) captures output
+        echo "$(basename "$d")  $e"
+    else
+        echo "$(basename "$d")  NOT FINISHED"
+    fi
+done
+exit 0                            # 6. exit code: 0 = success, anything else = failure</pre></div>
+<p>Lines starting with <code>#</code> are comments, except <code>#SBATCH</code> lines at the top of a job script, which Slurm
+reads. Each card below runs on the real Day 1 folder:</p>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">bash example.sh</code><span class="cc-does">run a script with bash: it needs only read permission. This is the teaching script above, run on the workshop's finished Si runs.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="bash example.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">bash example.sh</span></div><pre class="out">Collecting energies in calc/D1_si/03_eos_e400
+V_0.940  -10.76299423
+V_0.960  -10.80052694
+V_0.980  -10.82607201
+V_1.000  -10.84083978
+V_1.020  -10.84586216
+V_1.040  -10.84211283
+V_1.060  -10.83045367</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">./example.sh</code><span class="cc-does">run a script directly: needs <code>chmod +x</code> once, and the <code>#!/bin/bash</code> first line.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="chmod +x example.sh
+./example.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">chmod +x example.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">./example.sh</span></div><pre class="out">Collecting energies in calc/D1_si/03_eos_e400
+V_0.940  -10.76299423
+V_0.960  -10.80052694
+V_0.980  -10.82607201
+V_1.000  -10.84083978
+V_1.020  -10.84586216
+V_1.040  -10.84211283
+V_1.060  -10.83045367</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">$1, $2, $@</code><span class="cc-does">the words you type after a script's name arrive inside it as <code>$1</code>, <code>$2</code>, ...; <code>$@</code> is all of them.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="cat args.sh
+bash args.sh Si 400" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat args.sh</span></div><pre class="out">#!/bin/bash
+echo &quot;first: $1   second: $2   all: $@&quot;</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">bash args.sh Si 400</span></div><pre class="out">first: Si   second: 400   all: Si 400</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">$?</code><span class="cc-does">the exit code of the last command: 0 means it worked, anything else means it did not. <code>grep -q</code> prints nothing and only sets the code.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep -q &quot;General timing&quot; calc/D1_si/03_eos_e400/V_1.000/OUTCAR
+echo $?
+grep -q &quot;General timing&quot; calc/D1_si/03_eos_e400/V_1.000/INCAR
+echo $?" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep -q &quot;General timing&quot; calc/D1_si/03_eos_e400/V_1.000/OUTCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $?</span></div><pre class="out">0</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep -q &quot;General timing&quot; calc/D1_si/03_eos_e400/V_1.000/INCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo $?</span></div><pre class="out">1</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">&amp;&amp; and ||</code><span class="cc-does"><code>a &amp;&amp; b</code> runs b only if a worked; <code>a || b</code> only if it failed.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="[ -s calc/D1_si/03_eos_e400/V_1.000/OUTCAR ] &amp;&amp; echo &quot;OUTCAR is there and not empty&quot;
+[ -s calc/D1_si/03_eos_e400/V_1.000/WAVECAR ] || echo &quot;no WAVECAR (LWAVE = .FALSE.)&quot;" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">[ -s calc/D1_si/03_eos_e400/V_1.000/OUTCAR ] &amp;&amp; echo &quot;OUTCAR is there and not empty&quot;</span></div><pre class="out">OUTCAR is there and not empty</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">[ -s calc/D1_si/03_eos_e400/V_1.000/WAVECAR ] || echo &quot;no WAVECAR (LWAVE = .FALSE.)&quot;</span></div><pre class="out">no WAVECAR (LWAVE = .FALSE.)</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">[ -s f ] and [ -d d ]</code><span class="cc-does">tests used in <code>if</code>: <code>-s</code> file exists and is not empty, <code>-d</code> folder exists, <code>-f</code> file exists.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="if [ -d calc/D1_si ]; then echo &quot;folder found&quot;; fi
+if [ -f calc/D1_si/03_eos_e400/V_1.000/CONTCAR ]; then echo &quot;relaxed structure found&quot;; else echo &quot;no CONTCAR&quot;; fi" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">if [ -d calc/D1_si ]; then echo &quot;folder found&quot;; fi</span></div><pre class="out">folder found</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">if [ -f calc/D1_si/03_eos_e400/V_1.000/CONTCAR ]; then echo &quot;relaxed structure found&quot;; else echo &quot;no CONTCAR&quot;; fi</span></div><pre class="out">relaxed structure found</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">${VAR:-default}</code><span class="cc-does">the value of VAR, or the default when VAR is not set. The workshop scripts use it for paths and core counts.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="echo &quot;${NCPU:-8} cores&quot;
+NCPU=4
+echo &quot;${NCPU:-8} cores&quot;" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo &quot;${NCPU:-8} cores&quot;</span></div><pre class="out">8 cores</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">NCPU=4</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">echo &quot;${NCPU:-8} cores&quot;</span></div><pre class="out">4 cores</pre></div></div></div></div>
+
+<div class="tryq"><p><b>Try it:</b> Write a loop that prints the last energy line of every V_ folder.</p><details class="tryans"><summary><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Show the answer</span></summary><div class="term"><div class="bar"><span class="ttl">solution</span><span class="badge real" title="These commands were run on the workshop files; this is what they printed.">real output</span><button class="copy" data-copy="for d in V_*/; do grep &quot;energy(sigma-&gt;0)&quot; $d/OUTCAR | tail -1; done
+grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR | wc -l" type="button">Copy</button></div><div class="body"><pre class="note"># Loop over the folders and keep only the last line of each OUTCAR. A plain grep over V_*/OUTCAR prints the line for every electronic step of every folder (the second command counts them), not only the converged one.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">for d in V_*/; do grep &quot;energy(sigma-&gt;0)&quot; $d/OUTCAR | tail -1; done</span></div><pre class="out">  energy  without entropy=      -10.76299423  energy(sigma-&gt;0) =      -10.76299423
+  energy  without entropy=      -10.80052694  energy(sigma-&gt;0) =      -10.80052694
+  energy  without entropy=      -10.82607201  energy(sigma-&gt;0) =      -10.82607201
+  energy  without entropy=      -10.84083978  energy(sigma-&gt;0) =      -10.84083978
+  energy  without entropy=      -10.84586216  energy(sigma-&gt;0) =      -10.84586216
+  energy  without entropy=      -10.84211283  energy(sigma-&gt;0) =      -10.84211283
+  energy  without entropy=      -10.83045367  energy(sigma-&gt;0) =      -10.83045367</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login 03_eos_e400]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR | wc -l</span></div><pre class="out">84</pre></div></div></details></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I know why we source env.sh, and that it loads the software VASP was built with.</label></li><li><label><input type="checkbox" class="ready"> I can read a for-loop and an if-test in a bash script.</label></li><li><label><input type="checkbox" class="ready"> I can run a script with bash script.sh.</label></li></ul></div>
+<p class="lvl-next">That is the last level on this page. Tick every box, then press <i>I have finished this page</i> below.</p>
+</div>
+</section></div>
+<div class="ws-done callout need" data-page="linux"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote">Tick every checklist box on this page first.</span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

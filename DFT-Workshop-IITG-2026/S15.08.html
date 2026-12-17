@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="S15.08"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase stability: the convex hull — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html">HPC fundamentals</a><a href="linux.html">Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Phase stability: the convex hull</h1>
+
+<p class="meta">Session S15: Project Discussions: Case Studies - 2 · Day 3 · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D3/S15/S15.08/</code></p>
+<p class="lead">From one average to voltage steps: the convex hull</p>
+<p>Plan the formation-energy convex hull of LixCoO2 at four compositions, and learn how the hull turns one average voltage into voltage steps.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> The DFT+U tutorial gave one average voltage between LiCoO<sub>2</sub> and CoO<sub>2</sub>. A real cell shows steps. The convex hull
+of the formation energy against x shows which intermediate compositions are stable; each segment of the hull is a two-phase region
+with a flat voltage plateau, and the plateau voltages follow from the slopes.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>Prepared inputs for x = 0, 1/3, 2/3 and 1: relax (ISIF = 3), relax again from CONTCAR, then a static run, all PBE.</li>
+<li>One ordering per composition; a full study would enumerate many.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>E<sub>f</sub>(x) = E(Li<sub>x</sub>CoO<sub>2</sub>) − x E(LiCoO<sub>2</sub>) − (1 − x) E(CoO<sub>2</sub>) per formula unit.</li>
+<li>Which intermediate points lie below the line joining the end members, and the plateau voltages.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[5.632, 0.0, 0.0], [-2.816, 4.8774550742, 0.0], [0.0, 0.0, 14.05]]"><script type="text/plain" class="xyz">40
+from POSCAR
+Li 0.00000 0.00000 7.02500
+Co 0.00000 0.00000 0.00000
+Co 1.40800 0.81291 4.68333
+Co -0.00000 1.62582 9.36667
+O 0.00000 0.00000 3.65862
+O 0.00000 0.00000 10.39138
+O 1.40800 0.81291 8.34195
+O 1.40800 0.81291 1.02471
+O -0.00000 1.62582 13.02529
+O -0.00000 1.62582 5.70805
+Li -1.40800 2.43873 7.02500
+Co -1.40800 2.43873 0.00000
+Co 0.00000 3.25164 4.68333
+Co -1.40800 4.06455 9.36667
+O -1.40800 2.43873 3.65862
+O -1.40800 2.43873 10.39138
+O 0.00000 3.25164 8.34195
+O 0.00000 3.25164 1.02471
+O -1.40800 4.06455 13.02529
+O -1.40800 4.06455 5.70805
+Li 2.81600 0.00000 7.02500
+Co 2.81600 0.00000 0.00000
+Co 4.22400 0.81291 4.68333
+Co 2.81600 1.62582 9.36667
+O 2.81600 0.00000 3.65862
+O 2.81600 0.00000 10.39138
+O 4.22400 0.81291 8.34195
+O 4.22400 0.81291 1.02471
+O 2.81600 1.62582 13.02529
+O 2.81600 1.62582 5.70805
+Li 1.40800 2.43873 7.02500
+Co 1.40800 2.43873 0.00000
+Co 2.81600 3.25164 4.68333
+Co 1.40800 4.06455 9.36667
+O 1.40800 2.43873 3.65862
+O 1.40800 2.43873 10.39138
+O 2.81600 3.25164 8.34195
+O 2.81600 3.25164 1.02471
+O 1.40800 4.06455 13.02529
+O 1.40800 4.06455 5.70805
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Li1/3CoO2: one of the prepared start cells</b>: Li Co<sub>3</sub> O<sub>6</sub>, 10 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/D7_licoo2_voltage/08_optional_hull_PBE_r1/x0.333_01_relax</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D7 LiCoO2 voltage
+# workshop protocol D7: PBE / PBE+U (Dudarev, U on Co d only), ENCUT 520 matched, one PAW family (potpaw_PBE.64)
+PREC = Accurate
+ENCUT = 520
+GGA = PE
+EDIFF = 1E-6
+# NELM 200 (spin-polarised oxides with +U can need many steps); ALGO Normal (Davidson, robust); LREAL .FALSE. (cells of 1-12 atoms)
+NELM = 200
+ALGO = Normal
+LREAL = .FALSE.
+# LASPH: non-spherical gradient corrections inside the PAW spheres (recommended for d elements and +U); identical in every D7 cell
+LASPH = .TRUE.
+# Gaussian smearing for every cell: safe for the insulator LiCoO2 and, with the dense mesh, adequate for metallic Li and CoO2
+ISMEAR = 0
+SIGMA = 0.05
+ISPIN = 2
+MAGMOM = 0 3*1 6*0
+LMAXMIX = 4
+IBRION = 2
+ISIF = 3
+NSW = 100
+EDIFFG = 1E-5
+LORBIT = 11
+LWAVE = .FALSE.
+LCHARG = .FALSE.</pre></div><p class="fnote">The first step at x = 1/3. ISIF = 3: the layer spacing changes strongly with x.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma 18x18x3: N_i = ceil(|b_i| / 0.15 1/A) on the start cell</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>18 18 3</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Li1Co3O6 (x = 0.333) hexagonal 3-f.u. cell, PBE, corrected O3 cell</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.8160000000  0.0000000000  0.0000000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  -1.4080000000  2.4387275371  0.0000000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.0000000000  0.0000000000  14.0500000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Li Co O</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  1 3 6</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.5000000000</code></td><td>atom 1 position</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 2 position</td></tr><tr><td><code>  0.6666666667  0.3333333333  0.3333333333</code></td><td>atom 3 position</td></tr><tr><td><code>  0.3333333333  0.6666666667  0.6666666667</code></td><td>atom 4 position</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.2604000000</code></td><td>atom 5 position</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.7396000000</code></td><td>atom 6 position</td></tr><tr><td><code>  0.6666666667  0.3333333333  0.5937333333</code></td><td>atom 7 position</td></tr><tr><td><code>  0.6666666667  0.3333333333  0.0729333333</code></td><td>atom 8 position</td></tr><tr><td><code>  0.3333333333  0.6666666667  0.9270666667</code></td><td>atom 9 position</td></tr><tr><td><code>  0.3333333333  0.6666666667  0.4062666667</code></td><td>atom 10 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+# tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
+# and checks each TITEL; a sha256 that differs only means your library copy is a different release.
+#
+# Li_sv  TITEL &#x27;PAW_PBE Li_sv 10Sep2004&#x27;, ENMAX 499.034 eV. Why: Li with 1s semicore (3 e); one Li dataset for LiCoO2, the hull cells and bcc Li (matched references)
+# Co     TITEL &#x27;PAW_PBE Co 02Aug2007&#x27;, ENMAX 267.968 eV. Why: standard Co set (9 e); +U acts on its d shell
+# O      TITEL &#x27;PAW_PBE O 08Apr2002&#x27;, ENMAX 400.0 eV. Why: standard O set (ENMAX 400 eV; ENCUT 520 = 1.3 x 400 for cell relaxations)
+library: potpaw_PBE.64
+datasets: Li_sv Co O
+titel: PAW_PBE Li_sv 10Sep2004 | PAW_PBE Co 02Aug2007 | PAW_PBE O 08Apr2002
+sha256: 201875120238865c2f235e24081bce20639c4ae21bc4e97e31f9e3b7cc8fb95b 3ae14252e5e27e2e5a5730c8d8131c6a7ea573dcc9d4d3d392959f07a3f519ee 8a74b9a1f5fdb3d0c3e0183c7873177abdbef07d407b310b7edcd9ed0a3eea64</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D7 LiCoO2 voltage</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 520</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>EDIFF = 1E-6</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-EDIFF">first explained in S04.03</a></td></tr><tr><td><code>NELM = 200</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NELM">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 0</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>SIGMA = 0.05</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SIGMA">first explained in S04.03</a></td></tr><tr><td><code>ISPIN = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISPIN">first explained in S04.03</a></td></tr><tr><td><code>MAGMOM = 0 3*1 6*0</code></td><td><span class="pill chg">changed</span>  <a href="magnetism.html#tag-MAGMOM">first explained in magnetism</a></td></tr><tr><td><code>IBRION = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>ISIF = 3</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISIF">first explained in S04.03</a></td></tr><tr><td><code>NSW = 100</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>EDIFFG = 1E-5</code></td><td><span class="pill chg">changed</span>  <a href="S04.08.html#tag-EDIFFG">first explained in S04.08</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S15.04.html#tag-LASPH"><code>LASPH = .TRUE.</code></a>, <a href="S15.04.html#tag-LMAXMIX"><code>LMAXMIX = 4</code></a>, <a href="S04.03.html#tag-LORBIT"><code>LORBIT = 11</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+
+<h2>Run it on the cluster</h2><h4>How the set would be run (not launched)</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — S15.08</span><button class="copy" data-copy="cd ~/WS_in/tutorials/D3/S15/S15.08
+export POTDIR=/path/to/potpaw_PBE.64
+sbatch ../../../../tools/slurm_template.sbatch" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login S15.08]$ </span><span class="c">cd ~/WS_in/tutorials/D3/S15/S15.08</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S15.08]$ </span><span class="c">export POTDIR=/path/to/potpaw_PBE.64</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login S15.08]$ </span><span class="c">sbatch ../../../../tools/slurm_template.sbatch</span></div><pre class="out">(not run: 12 steps, 4 compositions × relax, re-relax, static)</pre></div></div>
+<h2>The result</h2><div class="callout need"><b>Not yet run, so no results here:</b> The four PBE hull calculations (x = 0, 1/3, 2/3, 1 in Li<sub>x</sub>CoO<sub>2</sub>) are prepared but were not launched. This page shows the inputs and the method; no hull energy or plateau voltage is given.</div>
+<h2>Discussion</h2><p><b>The method.</b> Plot E<sub>f</sub>(x) for every computed structure. The lower convex envelope is the hull. Points on it are
+stable; points above it decompose into the two hull neighbours, and their height above the hull is the decomposition energy.</p>
+<p><b>From hull to voltage.</b> Between two hull points x<sub>1</sub> &lt; x<sub>2</sub> the voltage is constant:
+V = −[E(Li<sub>x2</sub>CoO<sub>2</sub>) − E(Li<sub>x1</sub>CoO<sub>2</sub>) − (x<sub>2</sub> − x<sub>1</sub>) E(Li metal)] / [(x<sub>2</sub> − x<sub>1</sub>) e].
+With only the end members on the hull this reduces to the single average voltage of the DFT+U tutorial.</p>
+<p><b>Limits.</b> Four compositions and one ordering each make a coarse hull; free-energy corrections are of order
+0.03 V; and PBE versus PBE+U can change which phases are stable. These are the reasons the full
+study is optional and was not run.</p>
+
+<div class="callout have"><b>Check:</b> Not yet run, so there is no hull to check. Work through the formula with the average-voltage numbers of the DFT+U tutorial first.</div>
+<h3>If your number is off</h3><ul><li>An intermediate point far below the hull line → the end members were computed with different settings (U, ENCUT, POTCAR).</li>
+<li>Positive formation energies everywhere → possible if the orderings are poor; try more orderings before concluding.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>No result yet: the hull runs were not launched.</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Aydinol, M. K. et al. (1997). <i>Ab initio study of lithium intercalation in metal oxides and metal dichalcogenides</i>. Physical Review B, 56, 1354–1365. <a href="https://doi.org/10.1103/physrevb.56.1354">doi:10.1103/physrevb.56.1354</a></li><li>Ceder, G. et al. (1998). <i>Identification of cathode materials for lithium batteries guided by first-principles calculations</i>. Nature, 392, 694–696. <a href="https://doi.org/10.1038/33647">doi:10.1038/33647</a></li><li>Urban, Alexander et al. (2016). <i>Computational understanding of Li-ion batteries</i>. npj Computational Materials, 2, 16002. <a href="https://doi.org/10.1038/npjcompumats.2016.2">doi:10.1038/npjcompumats.2016.2</a></li></ul>
+
+<div class="ws-done callout need" data-page="S15.08"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

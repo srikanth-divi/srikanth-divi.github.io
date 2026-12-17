@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="slurm"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running jobs: MPI and Slurm — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html">HPC fundamentals</a><a href="linux.html">Linux fundamentals</a><a href="slurm.html" class=on>Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Running jobs: MPI and Slurm</h1><p class="sub">Job scripts, sbatch, squeue and friends, ranks and threads, good habits on a shared machine, and what to do when a job fails.</p>
+<div class="prep"><p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
+typing a few commands, making small mistakes and reading what the screen says back. You cannot break the cluster from your
+account; the only thing to be careful with is deleting your own files.</p>
+<p>The preparation is a ladder of six short levels on three pages: <a href="hpc.html">HPC fundamentals</a> (levels 1–2),
+<a href="linux.html">Linux fundamentals</a> (3–4) and <a href="slurm.html">Running jobs</a> (5–6). Each level starts with what you
+will be able to do, gives you something to try, and ends with a short checklist. <b>Tick the boxes when you can honestly say yes</b>
+and the next level opens. When every box on the page is ticked, press <b>I have finished this page</b> at the bottom: that opens
+the next session for you.</p>
+<p><b>About the terminal panels.</b> They show what you would type (after the prompt) and what comes back. Your user name,
+folders, job numbers and node names will differ: outputs marked <i>example</i> show the shape of the answer, not a real record.
+Text in angle brackets, such as <code>&lt;user&gt;</code>, is a placeholder you replace. The Copy button copies the commands only.</p>
+<h2>Your path</h2><ol class="road"><li><a href="#level-5">Level 5: Run jobs</a></li><li><a href="#level-6">Level 6: Be a good neighbour, and fix problems</a></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
+<section class="level" id="level-5" data-level="5">
+<h2><span class="lvl-n">Level 5</span> Run jobs</h2>
+<div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 4.</p>
+<button type="button" class="lvl-skip">Show it anyway</button></div>
+<div class="lvl-body">
+<div class="callout have"><b>By the end of this level you can</b> read a job script, submit it, follow it in the queue, read its output, and choose ranks and threads that fit the cores you asked for.</div>
+<div class="callout why"><b>Beginner tip:</b> Waiting in the queue (PD) is normal and not your fault. Submit, then do something else; squeue tells you when it starts.</div>
+<h3 id="mpi">Parallel runs: MPI, mpirun and threads</h3><p><b>MPI</b> (Message Passing Interface) runs several copies of a program, the <b>ranks</b>, that split the work and exchange data
+by messages; ranks can sit on different nodes. <b>OpenMP threads</b> split work inside one rank and share its memory; they stay on
+one node. VASP can use both. <code>mpirun</code> (or Slurm's <code>srun</code>) starts the ranks:</p>
+<figure class="diagram cores"><div class="cg-row"><div class="cg-node"><i class="r0" title="rank 0, thread 0">0</i><i class="r0" title="rank 0, thread 1">0</i><i class="r0" title="rank 0, thread 2">0</i><i class="r0" title="rank 0, thread 3">0</i><i class="r0" title="rank 0, thread 4">0</i><i class="r0" title="rank 0, thread 5">0</i><i class="r0" title="rank 0, thread 6">0</i><i class="r0" title="rank 0, thread 7">0</i></div><div class="cg-lab"><b>1 rank &times; 8 threads</b> = 8 cores, the workshop's <code>vasp_job.sh</code></div></div><div class="cg-row"><div class="cg-node"><i class="r0" title="rank 0, thread 0">0</i><i class="r1" title="rank 1, thread 0">1</i><i class="r2" title="rank 2, thread 0">2</i><i class="r3" title="rank 3, thread 0">3</i><i class="r4" title="rank 4, thread 0">4</i><i class="r5" title="rank 5, thread 0">5</i><i class="r6" title="rank 6, thread 0">6</i><i class="r7" title="rank 7, thread 0">7</i></div><div class="cg-lab"><b>8 ranks &times; 1 thread</b> = 8 cores, pure MPI</div></div><div class="cg-row"><div class="cg-node"><i class="r0" title="rank 0, thread 0">0</i><i class="r0" title="rank 0, thread 1">0</i><i class="r1" title="rank 1, thread 0">1</i><i class="r1" title="rank 1, thread 1">1</i><i class="r2" title="rank 2, thread 0">2</i><i class="r2" title="rank 2, thread 1">2</i><i class="r3" title="rank 3, thread 0">3</i><i class="r3" title="rank 3, thread 1">3</i></div><div class="cg-lab"><b>4 ranks &times; 2 threads</b> = 8 cores, hybrid</div></div><div class="cg-row bad"><div class="cg-node"><i class="dbl" title="two threads must take turns on this core"><u class="r0">0</u><u class="r0">0</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r1">1</u><u class="r1">1</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r2">2</u><u class="r2">2</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r3">3</u><u class="r3">3</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r4">4</u><u class="r4">4</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r5">5</u><u class="r5">5</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r6">6</u><u class="r6">6</u></i><i class="dbl" title="two threads must take turns on this core"><u class="r7">7</u><u class="r7">7</u></i></div><div class="cg-lab"><b>8 ranks &times; 2 threads</b> = 16 on 8 cores: two processes share each core, the run is much slower and nothing warns you</div></div><figcaption>One node with 8 cores. Each square is a core; the number and colour show which MPI rank uses it. Threads of one rank share its memory.</figcaption></figure>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">grep mpi-ranks OUTCAR</code><span class="cc-does">every OUTCAR records how it was run. This reference run used 8 MPI ranks with 1 thread each.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge real" title="This command was run on the workshop files; this is what it printed.">real output</span><button class="copy" data-copy="grep &quot;mpi-ranks&quot; OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">grep &quot;mpi-ranks&quot; OUTCAR</span></div><pre class="out"> running    8 mpi-ranks, with    1 threads/rank, on    1 nodes</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">mpirun -np</code><span class="cc-does">start N copies (ranks) of a program. Inside a job only; the ranks share the cores Slurm gave the job.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="export OMP_NUM_THREADS=1
+mpirun -np 8 vasp_std" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">export OMP_NUM_THREADS=1</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">mpirun -np 8 vasp_std</span></div><pre class="out"> running    8 mpi-ranks, with    1 threads/rank, on    1 nodes
+ (VASP then prints one line per SCF step)</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">srun</code><span class="cc-does">Slurm's own launcher: starts as many ranks as the job's <code>--ntasks</code>, with no <code>-np</code> needed.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="srun vasp_std" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">srun vasp_std</span></div><pre class="out"> running    8 mpi-ranks, with    1 threads/rank, on    1 nodes</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">echo $OMP_NUM_THREADS</code><span class="cc-does">the number of threads per rank. The workshop's env.sh sets it from the job's <code>--cpus-per-task</code>.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="echo $OMP_NUM_THREADS" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">echo $OMP_NUM_THREADS</span></div><pre class="out">8</pre></div></div></div></div>
+<p><b>The one rule:</b> ranks × threads ≤ the cores Slurm gave you. More than that and processes fight over cores and the job
+runs many times slower, without any error. The workshop scripts therefore set
+<code>OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK</code>.</p>
+<p><b>How many cores?</b> More is not always faster: a 2-atom cell gains little beyond a few cores, while a 37-atom slab scales to
+many. VASP's own parallel settings (NCORE, KPAR, NPAR) decide how the work is split across ranks; they change speed, not results.
+Time a short test (one or two ionic steps) before launching a large set.</p>
+<p class="warn"><b>Never run <code>mpirun vasp_std</code> on the login node.</b> Always inside a job, through <code>sbatch</code>
+or an interactive allocation (<code>srun --pty bash</code>, if the cluster allows it).</p>
+<h3 id="slurm">Slurm: job scripts, sbatch, squeue and friends</h3><p>A <b>job script</b> is a bash script whose first lines, starting with <code>#SBATCH</code>, ask for resources. Slurm reads them,
+waits until those resources are free, then runs the rest of the script on a compute node, starting in the folder you submitted from.
+This is the workshop's one-folder job script, as shipped:</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: one job from submission to the end</span><button class="copy" data-copy="sbatch /home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh
+squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch /home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">squeue -u $USER</span></div><pre class="out">Submitted batch job 123456
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+            123456   &lt;part&gt;      vasp   &lt;user&gt; PD       0:00      1 (Resources)</pre></div></div><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: a little later</span><button class="copy" data-copy="squeue -u $USER
+tail -f slurm-123456.out" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">squeue -u $USER</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">tail -f slurm-123456.out</span></div><pre class="out">             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+            123456   &lt;part&gt;      vasp   &lt;user&gt;  R       1:12      1 node001
+MPI:  &lt;path&gt;/mpirun
+VASP: &lt;path&gt;/vasp_std
+folder: &lt;...&gt;/V_1.000   CPUs: 8   node: node001   start: &lt;time&gt;</pre></div></div><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">example: after it ends</span><button class="copy" data-copy="sacct -j 123456 --format=JobID,JobName,State,Elapsed,MaxRSS
+scancel 123457" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sacct -j 123456 --format=JobID,JobName,State,Elapsed,MaxRSS</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">scancel 123457</span></div><pre class="out">JobID           JobName      State    Elapsed     MaxRSS
+------------ ---------- ---------- ---------- ----------
+123456             vasp  COMPLETED   00:00:31
+123456.batch      batch  COMPLETED   00:00:31    &lt;memory&gt;</pre></div></div><div class="file "><div class="fname">vasp_job.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=vasp
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --reservation=<reservation>
+#SBATCH --output=slurm-%j.out
+# One common script for one calculation. Go into the folder, then submit it by its full path:
+#     cd calc/si_lattice_fcc/a_3.600
+#     sbatch /home/<user>/<workshop_dir>/Day1/day1/vasp_job.sh
+ROOT=&quot;${DAY1:-/home/<user>/<workshop_dir>/Day1/day1}&quot;
+cd &quot;${1:-${SLURM_SUBMIT_DIR:-$PWD}}&quot; || exit 1
+for f in INCAR POSCAR KPOINTS POTCAR; do
+    [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f missing in $PWD&quot;; exit 1; }
+done
+export OMP_NUM_THREADS=&quot;${SLURM_CPUS_PER_TASK:-1}&quot;      # never more threads than CPUs we were given
+source &quot;$ROOT/env.sh&quot;
+echo &quot;folder: $PWD   CPUs: $OMP_NUM_THREADS   node: $(hostname)   start: $(date &#x27;+%H:%M:%S&#x27;)&quot;
+&quot;$MPI&quot; -np 1 --bind-to none &quot;$VASP&quot; &gt; vasp_output.log 2&gt;&amp;1
+status=$?
+if [ $status -eq 0 ] &amp;&amp; grep -q &quot;General timing&quot; OUTCAR; then
+    echo &quot;SUCCESS $(date &#x27;+%H:%M:%S&#x27;)  $(tail -1 OSZICAR)&quot;
+else
+    echo &quot;FAILED (exit $status): see $PWD/vasp_output.log&quot;; exit 1
+fi</pre></div><table class="simple">
+<tr><th>Line</th><th>Meaning</th></tr>
+<tr><td><code>#SBATCH --job-name=vasp</code></td><td>the name <code>squeue</code> shows</td></tr>
+<tr><td><code>#SBATCH --nodes=1</code></td><td>one node</td></tr>
+<tr><td><code>#SBATCH --ntasks=1</code></td><td>one task (one MPI rank)</td></tr>
+<tr><td><code>#SBATCH --cpus-per-task=8</code></td><td>8 cores for that task, used as 8 OpenMP threads</td></tr>
+<tr><td><code>#SBATCH --reservation=&lt;reservation&gt;</code></td><td>run on the workshop's reserved nodes</td></tr>
+<tr><td><code>#SBATCH --output=slurm-%j.out</code></td><td>where the job's screen output goes; <code>%j</code> becomes the job id</td></tr>
+<tr><td>(not set here) <code>--time=02:00:00</code></td><td>walltime limit; without it the partition's default applies</td></tr>
+<tr><td>(not set here) <code>--mem=16G</code>, <code>--partition=&lt;name&gt;</code>, <code>--gres=gpu:1</code></td><td>memory per node, which partition, GPUs</td></tr>
+<tr><td><code>for f in INCAR POSCAR KPOINTS POTCAR</code></td><td>refuse to start if an input is missing: fails in seconds, not after a wait in the queue</td></tr>
+<tr><td><code>source "$ROOT/env.sh"</code></td><td>load the software (section 7)</td></tr>
+<tr><td><code>"$MPI" -np 1 --bind-to none "$VASP"</code></td><td>start VASP: 1 rank, threads from <code>OMP_NUM_THREADS</code></td></tr>
+<tr><td><code>grep -q "General timing" OUTCAR</code></td><td>the job counts as a success only if VASP reached its last line</td></tr>
+</table>
+<h3>Submit, watch, cancel</h3>
+<h3>The Slurm commands one by one</h3>
+<div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">sbatch</code><span class="cc-does">submit a job script. Slurm answers with the job id; the job starts when the cores are free.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sbatch ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><pre class="out">Submitted batch job 123456</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">sbatch --test-only</code><span class="cc-does">check a job script and get an estimated start, without submitting anything.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sbatch --test-only ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch --test-only ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><pre class="out">sbatch: Job 123457 to start at &lt;date&gt;T&lt;time&gt; using 8 processors on nodes node001 in partition &lt;part&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">squeue -u $USER</code><span class="cc-does">your jobs in the queue. ST is the state: PD waiting, R running. For waiting jobs the last column says why.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">squeue -u $USER</span></div><pre class="out"> JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+123456    &lt;part&gt;     vasp   &lt;user&gt;  R       1:12      1 node001
+123458    &lt;part&gt;     vasp   &lt;user&gt; PD       0:00      1 (Resources)</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">watch -n 30</code><span class="cc-does">repeat a command every 30 seconds and show the latest screen; <b>Ctrl-C</b> stops it.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="watch -n 30 squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">watch -n 30 squeue -u $USER</span></div><pre class="out">Every 30.0s: squeue -u &lt;user&gt;                          login: &lt;date&gt;
+
+ JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+123456    &lt;part&gt;     vasp   &lt;user&gt;  R       1:42      1 node001</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">scancel</code><span class="cc-does">stop a job (waiting or running) by its id. <code>scancel -u $USER</code> stops all of yours: careful.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="scancel 123458
+squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">scancel 123458</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">squeue -u $USER</span></div><pre class="out"> JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+123456    &lt;part&gt;     vasp   &lt;user&gt;  R       1:51      1 node001</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">sacct</code><span class="cc-does">the record of a job after it has left the queue: final state, run time, and peak memory (MaxRSS).</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sacct -j 123456 --format=JobID,JobName,State,Elapsed,MaxRSS" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sacct -j 123456 --format=JobID,JobName,State,Elapsed,MaxRSS</span></div><pre class="out">JobID           JobName      State    Elapsed     MaxRSS
+------------ ---------- ---------- ---------- ----------
+123456             vasp  COMPLETED   00:00:31
+123456.batch      batch  COMPLETED   00:00:31    &lt;memory&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">scontrol show job</code><span class="cc-does">every detail Slurm holds about a job; the first lines say its state and why it waits.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="scontrol show job 123458" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">scontrol show job 123458</span></div><pre class="out">JobId=123458 JobName=vasp
+   UserId=&lt;user&gt;(&lt;uid&gt;) GroupId=&lt;group&gt;(&lt;gid&gt;)
+   JobState=PENDING Reason=Resources Dependency=(null)
+   NumNodes=1 NumCPUs=8 NumTasks=1 CPUs/Task=8
+   WorkDir=/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000
+   StdOut=/home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000/slurm-123458.out
+   (... many more lines)</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">sinfo</code><span class="cc-does">the partitions and how many nodes in each are idle, partly used (mix), fully used (alloc) or down.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sinfo" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">sinfo</span></div><pre class="out">PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+&lt;part&gt;*      up   infinite      2    mix node[001-002]
+&lt;part&gt;*      up   infinite      1   idle node003</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">srun --pty bash</code><span class="cc-does">an interactive shell on a compute node, for testing, where the cluster allows it. The prompt shows the node; <code>exit</code> gives it back.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="srun --ntasks=1 --cpus-per-task=2 --pty bash" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login ~]$ </span><span class="c">srun --ntasks=1 --cpus-per-task=2 --pty bash</span></div><pre class="out">[&lt;user&gt;@node001 ~]$ hostname
+node001
+[&lt;user&gt;@node001 ~]$ exit
+exit</pre></div></div></div></div>
+<h4>Job states (the ST column)</h4>
+<table class="simple">
+<tr><td><code>PD</code> pending</td><td>waiting; the REASON column says why: <code>Resources</code> (nodes busy), <code>Priority</code> (others first), <code>ReqNodeNotAvail</code> / <code>Reservation</code> (asked for nodes that are not available now), <code>QOSMaxJobsPerUserLimit</code> (too many jobs)</td></tr>
+<tr><td><code>R</code> running</td><td>TIME counts up; NODELIST shows where</td></tr>
+<tr><td><code>CG</code> completing</td><td>finishing and cleaning up</td></tr>
+<tr><td><code>CD</code> / <code>F</code> / <code>TO</code> / <code>CA</code> / <code>OOM</code></td><td>completed, failed, timed out, cancelled, out of memory (seen in <code>sacct</code> once the job has left the queue)</td></tr>
+</table>
+<h4>Variables Slurm sets inside a job</h4>
+<p><code>$SLURM_JOB_ID</code>, <code>$SLURM_SUBMIT_DIR</code> (where you ran sbatch), <code>$SLURM_CPUS_PER_TASK</code>,
+<code>$SLURM_NTASKS</code>, <code>$SLURM_JOB_NODELIST</code>. The workshop scripts use the first three.</p>
+<h4>Many similar jobs</h4>
+<p>Either one job that runs folders one after another (the workshop's <code>run_day1.sh</code>, which also skips finished folders),
+or a <b>job array</b>: <code>#SBATCH --array=0-6</code> runs seven copies, each with its own <code>$SLURM_ARRAY_TASK_ID</code>.</p>
+
+<div class="tryq"><p><b>Try it:</b> A job asks for --ntasks=1 --cpus-per-task=8 and runs mpirun -np 8 with OMP_NUM_THREADS=8. What is wrong?</p><details class="tryans"><summary><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Show the answer</span></summary><div class="term"><div class="bar"><span class="ttl">solution</span><span class="badge real" title="These commands were run on the workshop files; this is what they printed.">real output</span><button class="copy" data-copy="grep -nE &quot;ntasks|cpus-per-task|OMP_NUM_THREADS|-np&quot; vasp_job.sh" type="button">Copy</button></div><div class="body"><pre class="note"># 8 ranks × 8 threads = 64 workers on 8 cores. Use -np 1 with 8 threads, or -np 8 with OMP_NUM_THREADS=1 (and --ntasks=8 --cpus-per-task=1). The workshop&#x27;s vasp_job.sh, shown above, does the first: 1 task with 8 CPUs, threads taken from what Slurm gave, and -np 1.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep -nE &quot;ntasks|cpus-per-task|OMP_NUM_THREADS|-np&quot; vasp_job.sh</span></div><pre class="out">4:#SBATCH --ntasks=1
+5:#SBATCH --cpus-per-task=8
+16:export OMP_NUM_THREADS=&quot;${SLURM_CPUS_PER_TASK:-1}&quot;      # never more threads than CPUs we were given
+18:echo &quot;folder: $PWD   CPUs: $OMP_NUM_THREADS   node: $(hostname)   start: $(date &#x27;+%H:%M:%S&#x27;)&quot;
+19:&quot;$MPI&quot; -np 1 --bind-to none &quot;$VASP&quot; &gt; vasp_output.log 2&gt;&amp;1</pre></div></div></details></div><div class="tryq"><p><b>Try it:</b> squeue shows your job as PD with reason (Resources) for ten minutes. Is something broken?</p><details class="tryans"><summary><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Show the answer</span></summary><div class="term"><div class="bar"><span class="ttl">solution</span><span class="badge ex" title="Runs only on the cluster; the output is a typical example.">example</span><button class="copy" data-copy="squeue -u $USER" type="button">Copy</button></div><div class="body"><pre class="note"># No: the nodes you asked for are busy and the job waits its turn. If the reason were ReqNodeNotAvail or Reservation, check the reservation and partition names.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">squeue -u $USER</span></div><pre class="out"> JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+123462    &lt;part&gt;     vasp   &lt;user&gt; PD       0:00      1 (Resources)</pre></div></div></details></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I can explain each #SBATCH line of vasp_job.sh.</label></li><li><label><input type="checkbox" class="ready"> I can submit with sbatch, watch with squeue and tail -f, and cancel with scancel.</label></li><li><label><input type="checkbox" class="ready"> I know the rule: ranks × threads ≤ the cores I asked for.</label></li><li><label><input type="checkbox" class="ready"> I can read a job&#x27;s state and time with sacct.</label></li></ul></div>
+<p class="lvl-next">Tick every box above to open <a href="#level-6">Level 6</a>.</p>
+</div>
+</section>
+<section class="level" id="level-6" data-level="6">
+<h2><span class="lvl-n">Level 6</span> Be a good neighbour, and fix problems</h2>
+<div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 5.</p>
+<button type="button" class="lvl-skip">Show it anyway</button></div>
+<div class="lvl-body">
+<div class="callout have"><b>By the end of this level you can</b> use a shared machine politely and find out, on your own, why a job failed.</div>
+<div class="callout why"><b>Beginner tip:</b> Every experienced user has had hundreds of failed jobs. The skill is not avoiding failure; it is reading the first error message calmly.</div>
+<h3 id="rules">Good habits on a shared machine</h3><ul>
+<li><b>Login node is for light work only.</b> No VASP, no long Python fits, no big <code>tar</code> of a whole tree while others work.</li>
+<li><b>Ask for what you need.</b> Cores you do not use are cores someone else waits for. Set a realistic <code>--time</code>: short jobs often start sooner.</li>
+<li><b>Test small first.</b> One folder, one or two ionic steps (<code>NSW = 2</code>), check the output, then submit the set.</li>
+<li><b>One calculation per folder.</b> Never start two jobs in the same folder: they overwrite each other's OUTCAR and WAVECAR.</li>
+<li><b>Watch your disk.</b> WAVECAR and CHGCAR can be hundreds of MB each; delete the ones you will not restart from (<code>LWAVE = .FALSE.</code> avoids writing them).</li>
+<li><b>Keep inputs and notes together.</b> A short README in each project folder saves you weeks later.</li>
+<li><b>Copy results home.</b> Scratch areas are cleaned; the cluster is not a backup.</li>
+<li><b>Never share your password or private key</b>, and never put licensed POTCAR files in a public place.</li>
+</ul>
+<h3 id="trouble">When something goes wrong</h3><table class="simple">
+<tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td><code>command not found</code></td><td>software not loaded, or a typo</td><td><code>module list</code>; <code>source env.sh</code>; check spelling</td></tr>
+<tr><td><code>Permission denied</code></td><td>script not executable, or a folder you cannot write to</td><td><code>bash script.sh</code> or <code>chmod +x</code>; <code>ls -l</code>; work under your home</td></tr>
+<tr><td><code>No such file or directory</code></td><td>wrong folder or path</td><td><code>pwd</code>, <code>ls</code>; use Tab completion</td></tr>
+<tr><td><code>$'\r': command not found</code></td><td>Windows line endings</td><td><code>dos2unix script.sh</code></td></tr>
+<tr><td>Job ends in seconds</td><td>missing input, environment error</td><td>read <code>slurm-&lt;jobid&gt;.out</code> from the top, then <code>vasp_output.log</code></td></tr>
+<tr><td>Job stays <code>PD</code></td><td>nodes busy, wrong reservation or partition</td><td>REASON column; <code>scontrol show job &lt;jobid&gt;</code></td></tr>
+<tr><td>State <code>TIMEOUT</code></td><td>walltime too short</td><td>restart from CONTCAR in a new folder, or ask for more <code>--time</code></td></tr>
+<tr><td>State <code>OUT_OF_MEMORY</code>, “killed”</td><td>not enough RAM</td><td>more <code>--mem</code> or cores; check <code>MaxRSS</code> in <code>sacct</code></td></tr>
+<tr><td>Job runs but is very slow</td><td>ranks × threads larger than cores</td><td>check <code>OMP_NUM_THREADS</code> against <code>--cpus-per-task</code></td></tr>
+<tr><td>OUTCAR has no <code>General timing</code></td><td>VASP stopped early</td><td>the last lines of OUTCAR and <code>vasp_output.log</code> name the reason</td></tr>
+</table>
+<p>When you ask for help, send: the folder path, the job id, the command you ran, and the last 20 lines of the
+<code>slurm-&lt;jobid&gt;.out</code> file. That answers most questions in one round.</p>
+
+<div class="tryq"><p><b>Try it:</b> Your job finished in 3 seconds. Which file do you read first?</p><details class="tryans"><summary><span class="dots"><i></i><i></i><i></i></span><span class="ttl">Show the answer</span></summary><div class="term"><div class="bar"><span class="ttl">solution</span><span class="badge ex" title="Runs only on the cluster; the output is a typical example.">example</span><button class="copy" data-copy="ls -t | head -3
+cat slurm-123463.out" type="button">Copy</button></div><div class="body"><pre class="note"># slurm-&lt;jobid&gt;.out, from the top (environment and missing-file messages appear there), then vasp_output.log.</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">ls -t | head -3</span></div><pre class="out">slurm-123463.out
+INCAR
+KPOINTS</pre><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">cat slurm-123463.out</span></div><pre class="out">ERROR: POTCAR missing in /home/&lt;user&gt;/&lt;workshop_dir&gt;/Day1/day1/calc/D1_si/03_eos_e400/V_1.000</pre></div></div></details></div>
+<div class="callout need ready-box"><b>Ready for the next level? Tick what you can do now:</b><ul class="ready-list"><li><label><input type="checkbox" class="ready"> I test one small job before submitting a large set.</label></li><li><label><input type="checkbox" class="ready"> When a job fails, I read slurm-&lt;jobid&gt;.out from the top, then OUTCAR.</label></li><li><label><input type="checkbox" class="ready"> I know what to send when I ask for help.</label></li></ul></div>
+<p class="lvl-next">That is the last level on this page. Tick every box, then press <i>I have finished this page</i> below.</p>
+</div>
+</section></div>
+<div class="ws-done callout need" data-page="slurm"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote">Tick every checklist box on this page first.</span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

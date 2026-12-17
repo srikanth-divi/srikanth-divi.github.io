@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="S05.09"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Van der Waals dispersion: design the test — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html">HPC fundamentals</a><a href="linux.html">Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Van der Waals dispersion: design the test</h1>
+
+<p class="meta">Session S05: Accuracy and Validation of Results · Day 1 · Advanced · about 20 min · inputs taken from the finished reference run</p>
+<p class="lead">Does dispersion change the conclusion? Design the test before running it</p>
+<p>Semilocal functionals miss the long-range attraction between fluctuating charges. Plan a paired test that tells you whether adding a dispersion correction changes a conclusion.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> PBE has no van der Waals (dispersion) attraction. For layered solids, molecules on surfaces and weakly bound complexes that can be
+most of the binding. Empirical corrections such as Grimme's D3 add a pairwise C<sub>6</sub>/r<sup>6</sup> term at almost no cost.
+The question is not "is D3 better" but "does my conclusion change": a site ranking or the sign of a reaction energy that flips with
+D3 is fragile and must be reported as such.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>The plain-PBE adsorption energies of H on Cu(111) and Pd<sub>1</sub>/Cu(111) (adsorption tutorial).</li>
+<li>The PBE inputs below; the D3 variant adds one line, <code>IVDW = 12</code> (D3 with Becke–Johnson damping), to every INCAR of the set.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>A paired design: every term of every energy difference (slab, slab+H, H<sub>2</sub>) recomputed with D3 and relaxed again.</li>
+<li>A decision rule written before the runs: which change would make you report D3 numbers.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">148
+from POSCAR
+Cu 0.00000 0.00000 7.50000
+Cu 2.57094 0.00000 7.50000
+Cu 5.14189 0.00000 7.50000
+Cu 1.28547 2.22650 7.50000
+Cu 3.85642 2.22650 7.50000
+Cu 6.42736 2.22650 7.50000
+Cu 2.57094 4.45301 7.50000
+Cu 5.14189 4.45301 7.50000
+Cu 7.71283 4.45301 7.50000
+Cu 1.28547 0.74217 9.59917
+Cu 3.85642 0.74217 9.59917
+Cu 6.42736 0.74217 9.59917
+Cu 2.57094 2.96867 9.59917
+Cu 5.14189 2.96867 9.59917
+Cu 7.71283 2.96867 9.59917
+Cu 3.85642 5.19517 9.59917
+Cu 6.42736 5.19517 9.59917
+Cu 8.99831 5.19517 9.59917
+Cu 7.71283 1.48434 11.69833
+Cu 2.57094 1.48434 11.69833
+Cu 5.14189 1.48434 11.69833
+Cu 8.99831 3.71084 11.69833
+Cu 3.85642 3.71084 11.69833
+Cu 6.42736 3.71084 11.69833
+Cu 10.28378 5.93734 11.69833
+Cu 5.14189 5.93734 11.69833
+Cu 7.71283 5.93734 11.69833
+Cu 0.00000 0.00000 13.79750
+Cu 2.57094 0.00000 13.79750
+Cu 5.14189 0.00000 13.79750
+Cu 1.28547 2.22650 13.79750
+Cu 3.85642 2.22650 13.79750
+Cu 6.42736 2.22650 13.79750
+Cu 2.57094 4.45301 13.79750
+Cu 5.14189 4.45301 13.79750
+Cu 7.71283 4.45301 13.79750
+H 5.14189 2.96867 14.74750
+Cu 3.85642 6.67951 7.50000
+Cu 6.42736 6.67951 7.50000
+Cu 8.99831 6.67951 7.50000
+Cu 5.14189 8.90601 7.50000
+Cu 7.71283 8.90601 7.50000
+Cu 10.28378 8.90601 7.50000
+Cu 6.42736 11.13252 7.50000
+Cu 8.99831 11.13252 7.50000
+Cu 11.56925 11.13252 7.50000
+Cu 5.14189 7.42168 9.59917
+Cu 7.71283 7.42168 9.59917
+Cu 10.28378 7.42168 9.59917
+Cu 6.42736 9.64818 9.59917
+Cu 8.99831 9.64818 9.59917
+Cu 11.56925 9.64818 9.59917
+Cu 7.71283 11.87468 9.59917
+Cu 10.28378 11.87468 9.59917
+Cu 12.85472 11.87468 9.59917
+Cu 11.56925 8.16385 11.69833
+Cu 6.42736 8.16385 11.69833
+Cu 8.99831 8.16385 11.69833
+Cu 12.85472 10.39035 11.69833
+Cu 7.71283 10.39035 11.69833
+Cu 10.28378 10.39035 11.69833
+Cu 14.14019 12.61685 11.69833
+Cu 8.99831 12.61685 11.69833
+Cu 11.56925 12.61685 11.69833
+Cu 3.85642 6.67951 13.79750
+Cu 6.42736 6.67951 13.79750
+Cu 8.99831 6.67951 13.79750
+Cu 5.14189 8.90601 13.79750
+Cu 7.71283 8.90601 13.79750
+Cu 10.28378 8.90601 13.79750
+Cu 6.42736 11.13252 13.79750
+Cu 8.99831 11.13252 13.79750
+Cu 11.56925 11.13252 13.79750
+H 8.99831 9.64818 14.74750
+Cu 7.71283 0.00000 7.50000
+Cu 10.28378 0.00000 7.50000
+Cu 12.85472 0.00000 7.50000
+Cu 8.99831 2.22650 7.50000
+Cu 11.56925 2.22650 7.50000
+Cu 14.14019 2.22650 7.50000
+Cu 10.28378 4.45301 7.50000
+Cu 12.85472 4.45301 7.50000
+Cu 15.42567 4.45301 7.50000
+Cu 8.99831 0.74217 9.59917
+Cu 11.56925 0.74217 9.59917
+Cu 14.14019 0.74217 9.59917
+Cu 10.28378 2.96867 9.59917
+Cu 12.85472 2.96867 9.59917
+Cu 15.42567 2.96867 9.59917
+Cu 11.56925 5.19517 9.59917
+Cu 14.14019 5.19517 9.59917
+Cu 16.71114 5.19517 9.59917
+Cu 15.42567 1.48434 11.69833
+Cu 10.28378 1.48434 11.69833
+Cu 12.85472 1.48434 11.69833
+Cu 16.71114 3.71084 11.69833
+Cu 11.56925 3.71084 11.69833
+Cu 14.14019 3.71084 11.69833
+Cu 17.99661 5.93734 11.69833
+Cu 12.85472 5.93734 11.69833
+Cu 15.42567 5.93734 11.69833
+Cu 7.71283 0.00000 13.79750
+Cu 10.28378 0.00000 13.79750
+Cu 12.85472 0.00000 13.79750
+Cu 8.99831 2.22650 13.79750
+Cu 11.56925 2.22650 13.79750
+Cu 14.14019 2.22650 13.79750
+Cu 10.28378 4.45301 13.79750
+Cu 12.85472 4.45301 13.79750
+Cu 15.42567 4.45301 13.79750
+H 12.85472 2.96867 14.74750
+Cu 11.56925 6.67951 7.50000
+Cu 14.14019 6.67951 7.50000
+Cu 16.71114 6.67951 7.50000
+Cu 12.85472 8.90601 7.50000
+Cu 15.42567 8.90601 7.50000
+Cu 17.99661 8.90601 7.50000
+Cu 14.14019 11.13252 7.50000
+Cu 16.71114 11.13252 7.50000
+Cu 19.28208 11.13252 7.50000
+Cu 12.85472 7.42168 9.59917
+Cu 15.42567 7.42168 9.59917
+Cu 17.99661 7.42168 9.59917
+Cu 14.14019 9.64818 9.59917
+Cu 16.71114 9.64818 9.59917
+Cu 19.28208 9.64818 9.59917
+Cu 15.42567 11.87468 9.59917
+Cu 17.99661 11.87468 9.59917
+Cu 20.56756 11.87468 9.59917
+Cu 19.28208 8.16385 11.69833
+Cu 14.14019 8.16385 11.69833
+Cu 16.71114 8.16385 11.69833
+Cu 20.56756 10.39035 11.69833
+Cu 15.42567 10.39035 11.69833
+Cu 17.99661 10.39035 11.69833
+Cu 21.85303 12.61685 11.69833
+Cu 16.71114 12.61685 11.69833
+Cu 19.28208 12.61685 11.69833
+Cu 11.56925 6.67951 13.79750
+Cu 14.14019 6.67951 13.79750
+Cu 16.71114 6.67951 13.79750
+Cu 12.85472 8.90601 13.79750
+Cu 15.42567 8.90601 13.79750
+Cu 17.99661 8.90601 13.79750
+Cu 14.14019 11.13252 13.79750
+Cu 16.71114 11.13252 13.79750
+Cu 19.28208 11.13252 13.79750
+H 16.71114 9.64818 14.74750
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>H in the fcc hollow of Cu(111): the system the D3 test would repeat</b>: Cu<sub>36</sub> H, 37 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/D4_pd1cu111_H/03_H_sites_clean/H_fcc</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D4 Pd1/Cu(111) + H
+# workshop protocol D4: PBE, ENCUT 450, ISMEAR 1 / 0.10 (as the a0 reference), 15 A vacuum, EDIFFG -0.02
+PREC = Accurate
+ENCUT = 450
+GGA = PE
+EDIFF = 1E-6
+# NELM 300 for slabs (DECISIONS round 4); ALGO Normal (Davidson, robust for spin-polarised slabs); LREAL .FALSE. (matched to the 1-atom bulk references)
+NELM = 300
+ALGO = Normal
+LREAL = .FALSE.
+ISMEAR = 1
+SIGMA = 0.10
+# lab rule ISPIN 2 with a small moment seed on every atom (all moments are expected to vanish)
+ISPIN = 2
+MAGMOM = 37*0.5
+ISYM = 0
+IDIPOL = 3
+LDIPOL = .TRUE.
+# DIPOL z = mean fractional z of ALL atoms (pipeline rule, bin/build_tree.sh), not the slab centre
+DIPOL = 0.5 0.5 0.5052
+IBRION = 2
+ISIF = 2
+NSW = 200
+EDIFFG = -0.02
+LWAVE = .FALSE.
+LCHARG = .FALSE.</pre></div><p class="fnote">Plain PBE, as run. The D3 variant is this file plus IVDW = 12; nothing else may change.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 5x5x1 for p(3x3) (spacing &lt;= 0.188 1/A, from 5x5x1 at p(3x3))</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>5 5 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>H on clean Cu(111) p(3x3), fcc site, start 0.95 A above layer 1</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  7.7128332941  0.0000000000  0.0000000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  3.8564166470  6.6795095678  0.0000000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.0000000000  0.0000000000  21.2975020139</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Cu H</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  36 1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Selective dynamics</code></td><td>Selective dynamics: each atom line ends with T/F flags = may this coordinate move?</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.3521539754   F F F</code></td><td>atom 1 position + move flags</td></tr><tr><td><code>  0.3333333333  0.0000000000  0.3521539754   F F F</code></td><td>atom 2 position + move flags</td></tr><tr><td><code>  0.6666666667  0.0000000000  0.3521539754   F F F</code></td><td>atom 3 position + move flags</td></tr><tr><td><code>  0.0000000000  0.3333333333  0.3521539754   F F F</code></td><td>atom 4 position + move flags</td></tr><tr><td><code>  0.3333333333  0.3333333333  0.3521539754   F F F</code></td><td>atom 5 position + move flags</td></tr><tr><td><code>  0.6666666667  0.3333333333  0.3521539754   F F F</code></td><td>atom 6 position + move flags</td></tr><tr><td><code>  0.0000000000  0.6666666667  0.3521539754   F F F</code></td><td>atom 7 position + move flags</td></tr><tr><td><code>  0.3333333333  0.6666666667  0.3521539754   F F F</code></td><td>atom 8 position + move flags</td></tr><tr><td><code>  0.6666666667  0.6666666667  0.3521539754   F F F</code></td><td>atom 9 position + move flags</td></tr><tr><td><code>  0.1111111111  0.1111111111  0.4507179918   F F F</code></td><td>atom 10 position + move flags</td></tr><tr><td><code>  0.4444444444  0.1111111111  0.4507179918   F F F</code></td><td>atom 11 position + move flags</td></tr><tr><td><code>  0.7777777778  0.1111111111  0.4507179918   F F F</code></td><td>atom 12 position + move flags</td></tr><tr><td><code>  0.1111111111  0.4444444444  0.4507179918   F F F</code></td><td>atom 13 position + move flags</td></tr><tr><td><code>  0.4444444444  0.4444444444  0.4507179918   F F F</code></td><td>atom 14 position + move flags</td></tr><tr><td><code>  0.7777777778  0.4444444444  0.4507179918   F F F</code></td><td>atom 15 position + move flags</td></tr><tr><td><code>  0.1111111111  0.7777777778  0.4507179918   F F F</code></td><td>atom 16 position + move flags</td></tr><tr><td><code>  0.4444444444  0.7777777778  0.4507179918   F F F</code></td><td>atom 17 position + move flags</td></tr><tr><td><code>  0.7777777778  0.7777777778  0.4507179918   F F F</code></td><td>atom 18 position + move flags</td></tr><tr><td><code>  0.8888888889  0.2222222222  0.5492820082   T T T</code></td><td>atom 19 position + move flags</td></tr><tr><td><code>  0.2222222222  0.2222222222  0.5492820082   T T T</code></td><td>atom 20 position + move flags</td></tr><tr><td><code>  0.5555555556  0.2222222222  0.5492820082   T T T</code></td><td>atom 21 position + move flags</td></tr><tr><td><code>  0.8888888889  0.5555555556  0.5492820082   T T T</code></td><td>atom 22 position + move flags</td></tr><tr><td><code>  0.2222222222  0.5555555556  0.5492820082   T T T</code></td><td>atom 23 position + move flags</td></tr><tr><td><code>  0.5555555556  0.5555555556  0.5492820082   T T T</code></td><td>atom 24 position + move flags</td></tr><tr><td><code>  0.8888888889  0.8888888889  0.5492820082   T T T</code></td><td>atom 25 position + move flags</td></tr><tr><td><code>  0.2222222222  0.8888888889  0.5492820082   T T T</code></td><td>atom 26 position + move flags</td></tr><tr><td><code>  0.5555555556  0.8888888889  0.5492820082   T T T</code></td><td>atom 27 position + move flags</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.6478460246   T T T</code></td><td>atom 28 position + move flags</td></tr><tr><td><code>  0.3333333333  0.0000000000  0.6478460246   T T T</code></td><td>atom 29 position + move flags</td></tr><tr><td><code>  0.6666666667  0.0000000000  0.6478460246   T T T</code></td><td>atom 30 position + move flags</td></tr><tr><td><code>  0.0000000000  0.3333333333  0.6478460246   T T T</code></td><td>atom 31 position + move flags</td></tr><tr><td><code>  0.3333333333  0.3333333333  0.6478460246   T T T</code></td><td>atom 32 position + move flags</td></tr><tr><td><code>  0.6666666667  0.3333333333  0.6478460246   T T T</code></td><td>atom 33 position + move flags</td></tr><tr><td><code>  0.0000000000  0.6666666667  0.6478460246   T T T</code></td><td>atom 34 position + move flags</td></tr><tr><td><code>  0.3333333333  0.6666666667  0.6478460246   T T T</code></td><td>atom 35 position + move flags</td></tr><tr><td><code>  0.6666666667  0.6666666667  0.6478460246   T T T</code></td><td>atom 36 position + move flags</td></tr><tr><td><code>  0.4444444444  0.4444444444  0.6924521948   T T T</code></td><td>atom 37 position + move flags</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+# tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
+# and checks each TITEL; a sha256 that differs only means your library copy is a different release.
+#
+# Cu     TITEL &#x27;PAW_PBE Cu 22Jun2005&#x27;, ENMAX 295.446 eV. Why: standard Cu set (3d10 4s1, 11 e), the set used for the completed Cu a0 reference (ch07/ref_Cu_bulk_eos_for_a0)
+# H      TITEL &#x27;PAW_PBE H 15Jun2001&#x27;, ENMAX 250.0 eV. Why: standard H set
+library: potpaw_PBE.64
+datasets: Cu H
+titel: PAW_PBE Cu 22Jun2005 | PAW_PBE H 15Jun2001
+sha256: b64dae53834dc113c0e23e6a6d919c9f23446fffbe5b6a1a7c48410998f6f67d c7c1440066f80b3689496d8a45f8df6af183c40e59b514734edddfaa6840a3be</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D4 Pd1/Cu(111) + H</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>NELM = 300</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NELM">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>SIGMA = 0.10</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SIGMA">first explained in S04.03</a></td></tr><tr><td><code>ISPIN = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISPIN">first explained in S04.03</a></td></tr><tr><td><code>MAGMOM = 37*0.5</code></td><td><span class="pill chg">changed</span>  <a href="magnetism.html#tag-MAGMOM">first explained in magnetism</a></td></tr><tr><td><code>DIPOL = 0.5 0.5 0.5052</code></td><td><span class="pill chg">changed</span>  <a href="S10.02.html#tag-DIPOL">first explained in S10.02</a></td></tr><tr><td><code>IBRION = 2</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-IBRION">first explained in S04.03</a></td></tr><tr><td><code>NSW = 200</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-NSW">first explained in S04.03</a></td></tr><tr><td><code>EDIFFG = -0.02</code></td><td><span class="pill chg">changed</span>  <a href="S04.08.html#tag-EDIFFG">first explained in S04.08</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-GGA"><code>GGA = PE</code></a>, <a href="S04.03.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="S04.03.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="S04.03.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="S10.02.html#tag-ISYM"><code>ISYM = 0</code></a>, <a href="S10.02.html#tag-IDIPOL"><code>IDIPOL = 3</code></a>, <a href="S10.02.html#tag-LDIPOL"><code>LDIPOL = .TRUE.</code></a>, <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="S04.03.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+
+<h2>Run it on the cluster</h2><h4>The planned pair (not run): make the D3 copy of a run folder</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D4_pd1cu111_H/03_H_sites_clean</span><button class="copy" data-copy="cp -r H_fcc H_fcc_D3
+echo &quot;IVDW = 12&quot; &gt;&gt; H_fcc_D3/INCAR
+diff H_fcc/INCAR H_fcc_D3/INCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D4_pd1cu111_H/03_H_sites_clean]$ </span><span class="c">cp -r H_fcc H_fcc_D3</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login D4_pd1cu111_H/03_H_sites_clean]$ </span><span class="c">echo &quot;IVDW = 12&quot; &gt;&gt; H_fcc_D3/INCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login D4_pd1cu111_H/03_H_sites_clean]$ </span><span class="c">diff H_fcc/INCAR H_fcc_D3/INCAR</span></div><pre class="out">&gt; IVDW = 12</pre></div></div>
+<h2>The result</h2><div class="callout need"><b>Not yet run, so no results here:</b> The paired D3 runs (IVDW on and off, same geometry protocol) are planned but have not been run. This page shows the plain-PBE inputs the test would start from and how to judge the outcome; no D3 number is quoted.</div>
+<h2>Discussion</h2><p><b>What D3 will do here.</b> It adds attraction between every pair of atoms, so the slab, the slab with H and the H<sub>2</sub>
+molecule all go down in energy. Most of that cancels in E<sub>ads</sub>. For a single H atom, small and weakly polarisable, the change
+is expected to be small; for H<sub>2</sub> lying flat over the surface, which PBE binds by only -0.12 eV, it may
+not be.</p>
+<p><b>A decision rule, set in advance.</b> Report the D3 values alongside PBE if any of these happens: the preferred site changes; the
+molecular and dissociated states swap order; an energy difference changes by more than its numerical uncertainty (about 0.02 eV here).
+Otherwise state that D3 was tested and did not change the conclusion.</p>
+<p><b>Fairness rules.</b> Relax again with D3 (the geometry changes, mostly the slab spacing); use the D3 lattice constant for the
+slab if you are thorough; and never mix a D3 slab with a PBE H<sub>2</sub>.</p>
+
+<div class="callout have"><b>Check:</b> Not yet run, so there is no number to check. Write down your decision rule before the runs exist.</div>
+<h3>If your number is off</h3><ul><li>D3 changes E_ads by tenths of an eV for atomic H → one term was left without D3 or not re-relaxed.</li>
+<li>The bulk lattice constant shrinks by a few per cent with D3 → re-cut the slab from the D3 bulk if you report D3 slabs.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>No result yet: the D3 pair has not been run.</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Grimme, Stefan et al. (2010). <i>A consistent and accurate ab initio parametrization of density functional dispersion correction (DFT-D) for the 94 elements H-Pu</i>. The Journal of Chemical Physics, 132. <a href="https://doi.org/10.1063/1.3382344">doi:10.1063/1.3382344</a></li><li>Perdew, John P. et al. (1996). <i>Generalized Gradient Approximation Made Simple</i>. Physical Review Letters, 77, 3865–3868. <a href="https://doi.org/10.1103/physrevlett.77.3865">doi:10.1103/physrevlett.77.3865</a></li></ul>
+
+<div class="ws-done callout need" data-page="S05.09"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

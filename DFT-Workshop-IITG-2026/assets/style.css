@@ -99,6 +99,17 @@ ul.ready-list input{transform:scale(1.15);margin-right:.4rem}
 .lvl-next{font-weight:600}
 ol.road li{margin:.2rem 0}
 .tryq{margin:1rem 0}.tryq p{margin:.2rem 0}
+details.tryans{margin:.4rem 0 1rem;border-radius:8px;overflow:hidden;background:var(--term);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+details.tryans>summary{list-style:none;display:flex;align-items:center;gap:.6rem;cursor:pointer;background:#1d2733;color:#9fb0c2;padding:.4rem .7rem;font:600 .88rem ui-monospace,Consolas,monospace}
+details.tryans>summary::-webkit-details-marker{display:none}
+details.tryans>summary .dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#ff5f56}
+details.tryans>summary .dots i:nth-child(2){background:#ffbd2e}details.tryans>summary .dots i:nth-child(3){background:#27c93f}
+details.tryans>summary .ttl::before{content:"\25B6  ";color:#7ee787}
+details.tryans[open]>summary .ttl::before{content:"\25BC  "}
+details.tryans[open]>summary .ttl{color:#d7e0ea}
+details.tryans .term{margin:0;border-radius:0;box-shadow:none;border-top:1px solid #2c3a4a}
+details.tryans .term .bar{background:#16202b}
+details.tryans pre.note{margin:0 0 .5rem;color:#8b949e;font:inherit;font-style:italic;white-space:pre-wrap}
 figure.diagram{margin:1rem 0;text-align:center}
 @media print{section.level.locked .lvl-body{display:block}.lvl-lock{display:none!important}}
 /* login, session locks, timetable (auth.js) */

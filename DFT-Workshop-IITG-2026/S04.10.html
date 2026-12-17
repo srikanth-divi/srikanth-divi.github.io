@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="S04.10"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing the PAW dataset — VASP Workshop 2026</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="brand">VASP Workshop 2026 — hands-on tutorials</div><nav><a href="index.html">Timetable</a><a href="hpc.html">HPC fundamentals</a><a href="linux.html">Linux fundamentals</a><a href="slurm.html">Running jobs</a><a href="start-here.html">Start here</a><a href="glossary.html">INCAR glossary</a></nav></header>
+<main><h1>Choosing the PAW dataset</h1>
+
+<p class="meta">Session S04: Introduction to VASP · Day 1 · Advanced · about 25 min · inputs taken from the finished reference run</p>
+<p class="lead">Is the default PAW dataset good enough? Design a frozen-core test</p>
+<p>Repeat the copper equation of state with the Cu_pv dataset, which also treats the 3p semicore electrons as valence, and decide whether the default Cu dataset is good enough.</p>
+<h2>Why we do this</h2><div class="callout why"><b>Why:</b> Every element has several PAW datasets in the VASP library: standard, with semicore states (_pv, _sv), soft (_s) or hard (_h).
+More valence electrons and a harder dataset cost time and should, in principle, be more accurate. Whether that matters is a
+testable question: repeat a key quantity with both datasets at the same settings and compare the difference with the accuracy you need.
+</div>
+<div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>The reference Cu EOS with the standard Cu dataset (11 electrons: 3d<sup>10</sup>4s<sup>1</sup>).</li>
+<li>The same eleven volumes with Cu_pv (17 electrons: 3p<sup>6</sup>3d<sup>10</sup>4s<sup>1</sup>), same ENCUT and k-mesh.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>a<sub>0</sub> with each dataset and the difference.</li>
+<li>Whether that difference matters for the Cu numbers used in this workshop.</li></ul>
+</div></div>
+<h2>The structures</h2><figure class="mol"><div class="mol3d" data-cell="[[0.0, 5.4537967245, 5.4537967245], [5.4537967245, 0.0, 5.4537967245], [5.4537967245, 5.4537967245, 0.0]]"><script type="text/plain" class="xyz">27
+from POSCAR
+Cu 0.00000 0.00000 0.00000
+Cu 1.81793 1.81793 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 1.81793 0.00000 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 5.45380 3.63586 1.81793
+Cu 3.63586 0.00000 3.63586
+Cu 5.45380 1.81793 3.63586
+Cu 7.27173 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 3.63586 5.45380 1.81793
+Cu 1.81793 1.81793 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 5.45380 5.45380 3.63586
+Cu 3.63586 1.81793 5.45380
+Cu 5.45380 3.63586 5.45380
+Cu 7.27173 5.45380 5.45380
+Cu 0.00000 3.63586 3.63586
+Cu 1.81793 5.45380 3.63586
+Cu 3.63586 7.27173 3.63586
+Cu 1.81793 3.63586 5.45380
+Cu 3.63586 5.45380 5.45380
+Cu 5.45380 7.27173 5.45380
+Cu 3.63586 3.63586 7.27173
+Cu 5.45380 5.45380 7.27173
+Cu 7.27173 7.27173 7.27173
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>fcc Cu (1 atom)</b>: Cu, 1 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<h2>The input files</h2>
+<p class="fnote">Folder <code>calc/D2_cu_pd_bulk/10_cu_eos_alt_Cu_pv/V_1.000</code>.</p>
+<div class="file "><div class="fname">INCAR</div><pre>SYSTEM = D2 Cu/Pd bulk
+# template: curriculum/runs/ch07/ref_Cu_bulk_eos_for_a0/outputs/V_1.000/INCAR (the completed a0 reference)
+PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .FALSE.</pre></div><p class="fnote">Identical to the reference EOS run except for the POTCAR. ENCUT 450 eV is above the ENMAX of both datasets.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 16x16x16 (same mesh as the reference EOS)</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>16 16 16</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Cu fcc EOS (Cu_pv dataset), V/V0(PBE) = 1.000, a = 3.635864 A</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  0.0000000000  1.8179322415  1.8179322415</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.8179322415  0.0000000000  1.8179322415</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  1.8179322415  1.8179322415  0.0000000000</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Cu</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Direct</code></td><td>Direct = fractional coordinates (multiples of a1, a2, a3)</td></tr><tr><td><code>  0.0000000000  0.0000000000  0.0000000000</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+# tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
+# and checks each TITEL; a sha256 that differs only means your library copy is a different release.
+#
+# Cu_pv  TITEL &#x27;PAW_PBE Cu_pv 06Sep2000&#x27;, ENMAX 368.648 eV. Why: Cu with 3p semicore (deliberately different PAW dataset for the second-setting EOS / delta-gauge demo)
+library: potpaw_PBE.64
+datasets: Cu_pv
+titel: PAW_PBE Cu_pv 06Sep2000
+sha256: 5e6725955bb98bfe67701373410d2d9928f9ef4096b10423e32537494246358c</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p>
+<h3>Every INCAR tag, and why it has this value here</h3>
+<h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D2 Cu/Pd bulk</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SYSTEM">first explained in S04.03</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ENCUT">first explained in S04.03</a></td></tr><tr><td><code>EDIFF = 1E-7</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-EDIFF">first explained in S04.03</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-ISMEAR">first explained in S04.03</a></td></tr><tr><td><code>SIGMA = 0.10</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-SIGMA">first explained in S04.03</a></td></tr><tr><td><code>LCHARG = .FALSE.</code></td><td><span class="pill chg">changed</span>  <a href="S04.03.html#tag-LCHARG">first explained in S04.03</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="S04.03.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="S04.03.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="S04.03.html#tag-NSW"><code>NSW = 0</code></a>, <a href="S04.03.html#tag-IBRION"><code>IBRION = -1</code></a>, <a href="S04.03.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a></p>
+
+<h2>Run it on the cluster</h2><h4>1. Electrons per atom with each dataset</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — runs</span><button class="copy" data-copy="grep ZVAL Cu/V_1.000/OUTCAR Cu_pv/V_1.000/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login runs]$ </span><span class="c">grep ZVAL Cu/V_1.000/OUTCAR Cu_pv/V_1.000/OUTCAR</span></div><pre class="out">Cu/V_1.000/OUTCAR:   ZVAL   =  11.00
+Cu_pv/V_1.000/OUTCAR:   ZVAL   =  17.00</pre></div></div><h4>2. Energies across the Cu_pv curve</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D2_cu_pd_bulk/10_cu_eos_alt_Cu_pv</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D2_cu_pd_bulk/10_cu_eos_alt_Cu_pv]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR</span></div><pre class="out">V_0.940/OUTCAR:  energy  without entropy=       -3.73804459  energy(sigma-&gt;0) =       -3.73802347
+V_0.952/OUTCAR:  energy  without entropy=       -3.74577759  energy(sigma-&gt;0) =       -3.74577063
+V_0.964/OUTCAR:  energy  without entropy=       -3.75161244  energy(sigma-&gt;0) =       -3.75162318
+V_0.976/OUTCAR:  energy  without entropy=       -3.75548478  energy(sigma-&gt;0) =       -3.75551695
+V_0.988/OUTCAR:  energy  without entropy=       -3.75767762  energy(sigma-&gt;0) =       -3.75773519
+V_1.000/OUTCAR:  energy  without entropy=       -3.75815577  energy(sigma-&gt;0) =       -3.75824235
+V_1.012/OUTCAR:  energy  without entropy=       -3.75711548  energy(sigma-&gt;0) =       -3.75723387
+V_1.024/OUTCAR:  energy  without entropy=       -3.75470208  energy(sigma-&gt;0) =       -3.75485435
+V_1.036/OUTCAR:  energy  without entropy=       -3.75089282  energy(sigma-&gt;0) =       -3.75107972
+V_1.048/OUTCAR:  energy  without entropy=       -3.74593686  energy(sigma-&gt;0) =       -3.74615822
+V_1.060/OUTCAR:  energy  without entropy=       -3.73982636  energy(sigma-&gt;0) =       -3.74008040</pre></div></div>
+<h2>The result</h2><figure class="plot"><img src="plots/cu_pv_eos.png" alt="The same fcc Cu energy-volume scan with the standard Cu dataset and with Cu_pv, which also treats the 3p shell as valence. Each curve is shifted to its own minimum: absolute energies from different POTCARs are never compared." loading="lazy"><figcaption>The same fcc Cu energy-volume scan with the standard Cu dataset and with Cu_pv, which also treats the 3p shell as valence. Each curve is shifted to its own minimum: absolute energies from different POTCARs are never compared. <a href="plots/cu_pv_eos.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd calc/D2_cu_pd_bulk/10_cu_eos_alt_Cu_pv
+cat V_1.000/POTCAR.spec
+grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR
+python3 ~/day1/analysis/eos.py ." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D2_cu_pd_bulk/10_cu_eos_alt_Cu_pv</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cat V_1.000/POTCAR.spec</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; V_*/OUTCAR</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">python3 ~/day1/analysis/eos.py .</span></div></div></div>
+<h2>Discussion</h2><p><b>The result.</b> Cu: a<sub>0</sub> = 3.6359 Å. Cu_pv: 3.6335 Å. The difference, 0.002 Å or
+0.07 %, is eight times smaller than the PBE error against experiment (0.58 %). The dataset is not the limiting
+approximation here; the functional is.</p>
+<p><b>Absolute energies are not comparable.</b> The two curves are offset in total energy. That offset is meaningless: energies
+computed with different POTCARs must never be subtracted from each other. Compare shapes (a<sub>0</sub>, B<sub>0</sub>), or energy
+differences computed within one dataset.</p>
+<p><b>When semicore states do matter</b>: early transition metals, alkali and alkaline-earth atoms (where the semicore shell is
+shallow), and high pressures or short bonds. The independent benchmarks of PAW and pseudopotential libraries are the place to look
+before choosing.</p>
+
+<div class="callout have"><b>Check:</b> a0(Cu) − a0(Cu_pv) = 3.6359 − 3.6335 = 0.0024 Å (0.07 %).
+</div>
+<h3>If your number is off</h3><ul><li>A large difference in total energy → expected for different POTCARs, and irrelevant: compare a0, not E.</li>
+<li>ZVAL = 11 in both → the Cu_pv run picked up the wrong POTCAR; check POTCAR.spec.</li></ul>
+
+<details class="answer"><summary>Show the reference answer</summary><div>ZVAL 11.00 (Cu) and 17.00 (Cu_pv). (3.6359 − 3.6335)/3.6359 = 0.066 %, against a PBE error of 0.58 %: the standard Cu dataset is
+adequate for this workshop.
+</div></details>
+<h3>Further reading</h3><ul class="refs"><li>Blöchl, P. E. (1994). <i>Projector augmented-wave method</i>. Physical Review B, 50, 17953–17979. <a href="https://doi.org/10.1103/physrevb.50.17953">doi:10.1103/physrevb.50.17953</a></li><li>Kresse, G. and Joubert, D. (1999). <i>From ultrasoft pseudopotentials to the projector augmented-wave method</i>. Physical Review B, 59, 1758–1775. <a href="https://doi.org/10.1103/physrevb.59.1758">doi:10.1103/physrevb.59.1758</a></li><li>Lejaeghere, Kurt et al. (2016). <i>Reproducibility in density functional theory calculations of solids</i>. Science, 351. <a href="https://doi.org/10.1126/science.aad3000">doi:10.1126/science.aad3000</a></li><li>Bosoni, Emanuele et al. (2023). <i>How to verify the precision of density-functional-theory implementations via reproducible and universal workflows</i>. Nature Reviews Physics, 6, 45–58. <a href="https://doi.org/10.1038/s42254-023-00655-3">doi:10.1038/s42254-023-00655-3</a></li></ul>
+
+<div class="ws-done callout need" data-page="S04.10"><button type="button" class="btn">I have finished this page</button> <span class="ws-hint fnote" hidden></span><span class="ws-msg"></span></div>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>
