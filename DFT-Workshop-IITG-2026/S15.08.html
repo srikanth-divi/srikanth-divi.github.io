@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S15.08"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T19 · Phase stability: the convex hull — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
+<link rel="stylesheet" href="assets/style.css?v=6445e2cfbf">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=7103081a3e" defer></script>
-<script src="assets/config.js?v=7103081a3e"></script>
-<script src="assets/auth.js?v=7103081a3e" defer></script>
+<script src="assets/site.js?v=6445e2cfbf" defer></script>
+<script src="assets/config.js?v=6445e2cfbf"></script>
+<script src="assets/auth.js?v=6445e2cfbf" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><a href="au.html">Gold case study</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
 <main><h1>T19 · Phase stability: the convex hull</h1>
 
 <p class="meta">Tutorial T19 · Day 3, hands-on session from 15:15 IST · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D3/S15/S15.08/</code></p>
 <p class="lead">From one average to voltage steps: the convex hull</p>
 <p>Plan the formation-energy convex hull of LixCoO2 at four compositions, and learn how the hull turns one average voltage into voltage steps.</p>
+
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> The DFT+U tutorial gave one average voltage between LiCoO<sub>2</sub> and CoO<sub>2</sub>. A real cell shows steps. The convex hull
 of the formation energy against x shows which intermediate compositions are stable; each segment of the hull is a two-phase region
 with a flat voltage plateau, and the plateau voltages follow from the slopes.

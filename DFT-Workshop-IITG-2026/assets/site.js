@@ -104,3 +104,30 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   window.addEventListener("scroll", spy, { passive: true }); spy();
 });
+
+// Expand all / Collapse all, on every page with more than one click-to-show box.
+document.addEventListener("DOMContentLoaded", function () {
+  var main = document.querySelector("main");
+  if (!main) return;
+  var boxes = main.querySelectorAll("details");
+  if (boxes.length < 2) return;
+  var bar = document.createElement("div");
+  bar.className = "xbar";
+  [["Expand all", true], ["Collapse all", false]].forEach(function (b) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = b[0];
+    btn.addEventListener("click", function () { main.querySelectorAll("details").forEach(function (d) { d.open = b[1]; }); });
+    bar.appendChild(btn);
+  });
+  var h1 = main.querySelector("h1");
+  (h1 && h1.nextSibling) ? main.insertBefore(bar, h1.nextSibling) : main.prepend(bar);
+});
+
+// A link to #id inside a closed box opens that box.
+function wsOpenHash() {
+  var el = location.hash && document.getElementById(location.hash.slice(1));
+  for (var e = el; e; e = e.parentElement) { if (e.tagName === "DETAILS") e.open = true; }
+  if (el) el.scrollIntoView();
+}
+document.addEventListener("DOMContentLoaded", wsOpenHash);
+window.addEventListener("hashchange", wsOpenHash);

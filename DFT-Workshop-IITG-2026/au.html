@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="au"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold (fcc Au): theory, tutorials and case studies — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=6445e2cfbf">
+<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+<script src="assets/site.js?v=6445e2cfbf" defer></script>
+<script src="assets/config.js?v=6445e2cfbf"></script>
+<script src="assets/auth.js?v=6445e2cfbf" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><a href="au.html" class=on>Gold case study</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<main><h1>Gold (fcc Au): theory, tutorials and case studies</h1><p class="sub">Five functionals, three surfaces, one interface, all run on 4 cores with vasp4.sh.</p>
+
+<p class="lead">One element, every kind of calculation: bulk, atom, electronic structure, three surfaces and an interface,
+with five exchange-correlation functionals. Each part runs alongside a copper or silicon tutorial of the workshop, so you can
+do the same exercise twice and see what changes with the element and with the functional.</p>
+<p>Open the theory boxes when a word or symbol is new; each tutorial says which equation it uses. All 156 runs were done
+on 17 Dec 2026 with VASP 6.5.1; on 4 cores one after another they would take about 3 h 49 min.</p>
+<ul class="toc"><li><a href="#au-theory">Theory 1. What a functional is, and the five we use</a></li><li><a href="#au-theory2">Theory 2. Plane waves, k-points and smearing (why we converge)</a></li><li><a href="#au-theory3">Theory 3. Equation of state, bulk modulus and cohesive energy</a></li><li><a href="#au-theory4">Theory 4. Surfaces, interfaces and adhesion</a></li><li><a href="#au-howto">How to run these tutorials (vasp4.sh, collect, analyse)</a></li><li><a href="#au-t1">Tutorial Au-1. Bulk gold with five functionals: equation of state</a></li><li><a href="#au-t2">Tutorial Au-2. Convergence: ENCUT and k-points for a metal</a></li><li><a href="#au-t3">Tutorial Au-3. Cohesive energy: the free atom</a></li><li><a href="#au-t4">Tutorial Au-4. Density of states and band structure</a></li><li><a href="#au-t5">Tutorial Au-5. The Au(111) surface energy (in-session)</a></li><li><a href="#au-c1">Case study C1. Three facets: layers, vacuum, k-points, EDIFF and EDIFFG</a></li><li><a href="#au-c2">Case study C2. How the functional changes everything: a<sub>0</sub>, B, E<sub>coh</sub>, γ(111)</a></li><li><a href="#au-c3">Case study C3. The Au/Cu interface: work of adhesion and interface energy</a></li></ul>
+<details class="au-sec" id="au-theory" open><summary>Theory 1. What a functional is, and the five we use</summary><div class="au-body">
+<p>DFT replaces the many-electron problem with one-electron Kohn–Sham equations. Everything that is hard (the quantum
+mechanics of electrons avoiding each other) is collected in one term, the exchange-correlation energy
+E<sub>xc</sub>[n]. Nobody knows its exact form, so we choose an approximation: the <b>functional</b>. Changing it changes
+every number we compute. That is why this page runs the same gold crystal with five functionals.</p>
+<div class="eq"><span class="eqb">E[n] = T<sub>s</sub>[n] + &int; V<sub>ext</sub> n d<b>r</b> + E<sub>H</sub>[n] + <b>E<sub>xc</sub>[n]</b></span><span class=eqn>(1)</span></div>
+<figure class="plot"><img src="plots/au_th_ladder.png" alt="Jacob&#x27;s ladder: each rung adds an ingredient to E&lt;sub&gt;xc&lt;/sub&gt;. &lt;span class=&quot;cite&quot;&gt;[perdew2001ladder]&lt;/span&gt;" loading="lazy"><figcaption>Jacob's ladder: each rung adds an ingredient to E<sub>xc</sub>. <span class="cite">[perdew2001ladder]</span></figcaption></figure>
+<h4>LDA: treat every point as a uniform electron gas</h4>
+<div class="eq"><span class="eqb">E<sub>xc</sub><sup>LDA</sup> = &int; n(<b>r</b>) &epsilon;<sub>xc</sub><sup>unif</sup>(n(<b>r</b>)) d<b>r</b>,&emsp; &epsilon;<sub>x</sub><sup>unif</sup> = &minus;(3/4)(3n/&pi;)<sup>1/3</sup></span><span class=eqn>(2)</span></div>
+<p>Only the local density enters. LDA over-binds: atoms sit too close, crystals are too stiff, cohesive energies too large.
+VASP: <code>GGA = CA</code> with the LDA PAW datasets. <span class="cite">[ceperley1980, perdew1981]</span></p>
+<h4>GGA: PBE and PBEsol add the density gradient</h4>
+<div class="eq"><span class="eqb">E<sub>x</sub><sup>GGA</sup> = &int; n &epsilon;<sub>x</sub><sup>unif</sup>(n) F<sub>x</sub>(s) d<b>r</b>,&emsp; F<sub>x</sub>(s) = 1 + &kappa; &minus; &kappa; / (1 + &mu;s<sup>2</sup>/&kappa;)</span><span class=eqn>(3)</span></div>
+<figure class="plot"><img src="plots/au_th_fx.png" alt="The enhancement factor F&lt;sub&gt;x&lt;/sub&gt;(s) of PBE and PBEsol. They differ only in &amp;mu;; the larger &amp;mu; of PBE weakens bonds more, so PBE lattice constants come out too long and PBEsol ones close to experiment. &lt;span class=&quot;cite&quot;&gt;[pbe1996, pbesol2008]&lt;/span&gt;" loading="lazy"><figcaption>The enhancement factor F<sub>x</sub>(s) of PBE and PBEsol. They differ only in &mu;; the larger &mu; of PBE weakens bonds more, so PBE lattice constants come out too long and PBEsol ones close to experiment. <span class="cite">[pbe1996, pbesol2008]</span></figcaption></figure>
+<p>VASP: <code>GGA = PE</code> (PBE) or <code>GGA = PS</code> (PBEsol).</p>
+<h4>meta-GGA: r2SCAN also reads the orbitals' kinetic energy</h4>
+<div class="eq"><span class="eqb">&tau;(<b>r</b>) = &frac12; &sum;<sub>i</sub> |&nabla;&psi;<sub>i</sub>|<sup>2</sup>,&emsp; &alpha; = (&tau; &minus; &tau;<sub>W</sub>) / &tau;<sub>unif</sub></span><span class=eqn>(4)</span></div>
+<p>&alpha; tells the functional what kind of bonding it is looking at: &alpha; = 0 for a single orbital (a covalent bond),
+&alpha; &asymp; 1 for a uniform metal-like gas. This lets one functional treat metals, molecules and surfaces more evenly.
+VASP: <code>METAGGA = R2SCAN</code>, <code>LASPH = .TRUE.</code>, <code>LMIXTAU = .TRUE.</code>; it costs more SCF
+iterations (our atom: 190 against 30 for PBE). <span class="cite">[furness2020r2scan, sun2015scan]</span></p>
+<h4>PBE-D3(BJ): add the missing long-range attraction</h4>
+<div class="eq"><span class="eqb">E = E<sub>PBE</sub> &minus; &frac12; &sum;<sub>A&ne;B</sub> &sum;<sub>n=6,8</sub> s<sub>n</sub> C<sub>n</sub><sup>AB</sup> / (r<sub>AB</sub><sup>n</sup> + (a<sub>1</sub>R<sub>0</sub><sup>AB</sup> + a<sub>2</sub>)<sup>n</sup>)</span><span class=eqn>(5)</span></div>
+<figure class="plot"><img src="plots/au_th_d3.png" alt="Semilocal functionals miss dispersion (van der Waals) attraction. D3 adds it as atom pairs with C&lt;sub&gt;6&lt;/sub&gt;/r&lt;sup&gt;6&lt;/sup&gt; tails; Becke–Johnson damping keeps it finite at short range. Schematic units. &lt;span class=&quot;cite&quot;&gt;[grimme2010, grimme2011bj]&lt;/span&gt;" loading="lazy"><figcaption>Semilocal functionals miss dispersion (van der Waals) attraction. D3 adds it as atom pairs with C<sub>6</sub>/r<sup>6</sup> tails; Becke–Johnson damping keeps it finite at short range. Schematic units. <span class="cite">[grimme2010, grimme2011bj]</span></figcaption></figure>
+<p>VASP: <code>GGA = PE</code> with <code>IVDW = 12</code>. In a metal, part of what D3 adds is already in PBE, so D3 can
+over-correct: watch what it does to E<sub>coh</sub> below.</p>
+<div class="callout have"><b>In one line:</b> LDA binds too strongly, PBE too weakly, PBEsol is tuned for solids, r2SCAN climbs a rung, D3 adds dispersion.</div>
+</div></details><details class="au-sec" id="au-theory2"><summary>Theory 2. Plane waves, k-points and smearing (why we converge)</summary><div class="au-body">
+<p>Each Kohn–Sham orbital in a crystal is a Bloch wave, written as a sum of plane waves. Two numbers control the accuracy:</p>
+<div class="eq"><span class="eqb">&psi;<sub>n<b>k</b></sub>(<b>r</b>) = &sum;<sub><b>G</b></sub> c<sub>n<b>k</b>+<b>G</b></sub> e<sup>i(<b>k</b>+<b>G</b>)&middot;<b>r</b></sup>,&emsp; (&#8463;<sup>2</sup>/2m)|<b>k</b>+<b>G</b>|<sup>2</sup> &lt; ENCUT</span><span class=eqn>(6)</span></div>
+<p><b>ENCUT</b> limits how many plane waves (how fine the detail). <b>KPOINTS</b> sets how finely we sample the Brillouin
+zone: the energy is an average over <b>k</b>, done as a sum on a grid. <span class="cite">[monkhorst1976]</span></p>
+<p>In a metal the Fermi surface cuts through the zone: some states are half-filled, and a sharp step makes the k-sum
+converge very slowly. <b>Smearing</b> replaces the step by a smooth function of width &sigma; (<code>SIGMA</code>).
+We report E0, the energy extrapolated to &sigma; &rarr; 0.</p>
+<figure class="plot"><img src="plots/au_th_smearing.png" alt="Occupation functions. Methfessel–Paxton (ISMEAR = 1) is the usual choice for metals: its error in the energy is very small for a given &amp;sigma;. Use Gaussian (ISMEAR = 0) when you do not know if there is a gap, and the tetrahedron method (ISMEAR = −5) for a final DOS. &lt;span class=&quot;cite&quot;&gt;[methfessel1989, blochl1994tetra]&lt;/span&gt;" loading="lazy"><figcaption>Occupation functions. Methfessel–Paxton (ISMEAR = 1) is the usual choice for metals: its error in the energy is very small for a given &sigma;. Use Gaussian (ISMEAR = 0) when you do not know if there is a gap, and the tetrahedron method (ISMEAR = −5) for a final DOS. <span class="cite">[methfessel1989, blochl1994tetra]</span></figcaption></figure>
+</div></details><details class="au-sec" id="au-theory3"><summary>Theory 3. Equation of state, bulk modulus and cohesive energy</summary><div class="au-body">
+<p>Compute E at several volumes and fit the Birch–Murnaghan equation of state. <span class="cite">[birch1947]</span></p>
+<div class="eq"><span class="eqb">E(V) = E<sub>0</sub> + (9V<sub>0</sub>B<sub>0</sub>/16) { [x &minus; 1]<sup>3</sup> B&prime;<sub>0</sub> + [x &minus; 1]<sup>2</sup> [6 &minus; 4x] },&emsp; x = (V<sub>0</sub>/V)<sup>2/3</sup></span><span class=eqn>(7)</span></div>
+<p>V<sub>0</sub> (the minimum) gives the lattice constant, a<sub>0</sub> = (4V<sub>0</sub>)<sup>1/3</sup> for fcc with one atom per
+primitive cell. The curvature gives the bulk modulus, B = V d<sup>2</sup>E/dV<sup>2</sup>: a stiff crystal has a steep, narrow well.</p>
+<p>The <b>cohesive energy</b> is what it costs to pull the crystal apart into free atoms:</p>
+<div class="eq"><span class="eqb">E<sub>coh</sub> = E<sub>atom</sub> &minus; E<sub>bulk</sub>/N</span><span class=eqn>(8)</span></div>
+<p>The free Au atom has one unpaired 6s electron, so it must be computed spin-polarised (<code>ISPIN = 2</code>, moment 1
+&mu;<sub>B</sub>), alone in a large, slightly non-cubic box (so the orbital occupation is not forced by symmetry), with
+Gaussian smearing and small &sigma;. A non-spin-polarised atom would make E<sub>coh</sub> too large.</p>
+<p>Experiments are at finite temperature and include zero-point vibration; a DFT number is for static nuclei. Compare
+a<sub>0</sub> with the zero-point-corrected experimental value, not the room-temperature one. <span class="cite">[csonka2009, hao2012]</span></p>
+</div></details><details class="au-sec" id="au-theory4"><summary>Theory 4. Surfaces, interfaces and adhesion</summary><div class="au-body">
+<figure class="plot"><img src="plots/au_th_slab.png" alt="The slab model: N layers, periodic in the plane, separated from their periodic images by vacuum." loading="lazy"><figcaption>The slab model: N layers, periodic in the plane, separated from their periodic images by vacuum.</figcaption></figure>
+<div class="eq"><span class="eqb">&gamma; = (E<sub>slab</sub>(N) &minus; N e<sub>bulk</sub>) / 2A</span><span class=eqn>(9)</span></div>
+<p>e<sub>bulk</sub> is the energy per atom of bulk gold computed in a cell with the <i>same</i> in-plane shape and k-mesh as
+the slab (an "oriented bulk"), so k-point errors cancel. A second, reference-free route fits a straight line:
+E<sub>slab</sub>(N) = N e<sub>bulk</sub> + 2A&gamma;: the slope is the bulk energy and the intercept gives &gamma;. <span class="cite">[fiorentini1996]</span></p>
+<p>Two layers of convergence: enough <b>layers</b> that the middle is bulk-like, and enough <b>vacuum</b> that the surfaces do
+not feel their images. A close-packed (111) surface cuts the fewest bonds per area, so it has the lowest &gamma;; the
+open (110) surface the highest.</p>
+<figure class="plot"><img src="plots/au_th_adhesion.png" alt="Work of adhesion: the energy gained per area when two free surfaces join into one interface (Dupré relation)." loading="lazy"><figcaption>Work of adhesion: the energy gained per area when two free surfaces join into one interface (Dupré relation).</figcaption></figure>
+<div class="eq"><span class="eqb">W<sub>adh</sub> = (E<sub>Au</sub> + E<sub>Cu</sub> &minus; E<sub>Au/Cu</sub>) / A,&emsp; &gamma;<sub>int</sub> = (E<sub>SL</sub> &minus; n<sub>Au</sub>e<sub>Au</sub> &minus; n<sub>Cu</sub>e<sub>Cu</sub>) / 2A</span><span class=eqn>(10)</span></div>
+<p>SL is a periodic Au/Cu superlattice with two interfaces per cell. Au and Cu differ by 13 % in lattice constant, so a
+small coherent cell must strain one or both metals; that strain energy goes into &gamma;<sub>int</sub>, which is why we use
+strained bulk references.</p>
+<h4>Electronic structure: density of states and the d-band centre</h4>
+<div class="eq"><span class="eqb">&epsilon;<sub>d</sub> = &int; &epsilon; &rho;<sub>d</sub>(&epsilon;) d&epsilon; / &int; &rho;<sub>d</sub>(&epsilon;) d&epsilon;</span><span class=eqn>(11)</span></div>
+<p>The d-band centre relative to E<sub>F</sub> is a simple descriptor of how a metal surface binds adsorbates: the deeper it
+lies, the more noble the metal. Gold's filled 5d band sits well below E<sub>F</sub>. <span class="cite">[hammer1995nature]</span></p>
+</div></details><details class="au-sec" id="au-howto"><summary>How to run these tutorials (vasp4.sh, collect, analyse)</summary><div class="au-body">
+<p>Every run is one folder with <code>INCAR</code>, <code>KPOINTS</code>, <code>POSCAR</code> and <code>POTCAR.spec</code>, plus
+a copy of the job script <code>vasp4.sh</code> (4 MPI ranks on 4 cores). Build the POTCAR from your licensed library as on
+the <a href="start-here.html">Start here</a> page, go into the folder and submit:</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="cd au_eos/PBE/a_4.1600
+sbatch vasp4.sh
+squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cd au_eos/PBE/a_4.1600</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">sbatch vasp4.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">squeue -u $USER</span></div></div></div>
+<p>Many folders: loop and submit each from inside its own folder.</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for d in au_eos/PBE/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for d in au_eos/PBE/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div></div></div>
+<p>When they have finished, collect one line per run and run the analysis script:</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="bash tools/collect.sh &gt; results.tsv
+python tools/au_analysis.py results.tsv analysis/
+python tools/au_analysis_p2.py results.tsv a0.json analysis/ ." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">bash tools/collect.sh &gt; results.tsv</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">python tools/au_analysis.py results.tsv analysis/</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">python tools/au_analysis_p2.py results.tsv a0.json analysis/ .</span></div></div></div>
+<p class="fnote">Downloads: <a href="au/au_inputs_noPOTCAR.zip">all 163 input folders (no POTCAR)</a> ·
+<a href="au/vasp4.sh">vasp4.sh</a> · <a href="au/collect.sh">collect.sh</a> · <a href="au/au_analysis.py">au_analysis.py</a> · <a href="au/au_analysis_p2.py">au_analysis_p2.py</a> · <a href="au/make_au_runs.py">make_au_runs.py</a>. <code>make_au_runs.py</code> regenerates the folders.</p>
+<details class="script"><summary><code>vasp4.sh</code>: the 4-core job script (click to show)</summary><div class="file "><div class="fname">vasp4.sh</div><pre>#!/bin/bash
+#SBATCH --job-name=vasp4
+#SBATCH --nodes=1
+#SBATCH --ntasks=4
+#SBATCH --cpus-per-task=1
+#SBATCH --time=02:00:00
+#SBATCH --output=slurm-%j.out
+##SBATCH --reservation=&lt;workshop reservation&gt;      # remove one &#x27;#&#x27; and fill in if the organisers give you one
+
+# vasp4.sh : run VASP on 4 cores in THIS folder.
+#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
+#   sbatch vasp4.sh
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), otherwise vasp_std.
+
+# ---- environment (as on the workshop cluster; change only if your admin says so) ----
+source /etc/profile.d/modules.sh 2&gt;/dev/null
+spack load gcc@12.2.0 2&gt;/dev/null
+spack load nvhpc 2&gt;/dev/null
+module load mpi/openmpi-cuda 2&gt;/dev/null
+module load oneapi/mkl/2022.2.0 2&gt;/dev/null
+export OMP_NUM_THREADS=1                     # 4 MPI ranks x 1 thread = 4 cores
+VASP_DIR=${VASP_DIR:-/path/to/vasp.6.5.1}    # set by the organisers; ask if &#x27;vasp_std&#x27; is not found
+export PATH=&quot;$VASP_DIR/bin:$PATH&quot;
+
+# ---- checks before spending queue time ----
+cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
+for f in INCAR KPOINTS POSCAR POTCAR; do
+  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
+done
+EXE=vasp_std
+if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
+command -v $EXE &gt;/dev/null || { echo &quot;ERROR: $EXE not found; check VASP_DIR&quot;; exit 1; }
+
+echo &quot;VASP: $(command -v $EXE)   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
+start=$(date +%s)
+mpirun -np 4 $EXE &gt; vasp.out 2&gt;&amp;1
+echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s&quot;
+
+# ---- quick verdict ----
+if grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
+  echo &quot;finished normally&quot;
+  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
+else
+  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out
+fi</pre></div></details>
+<details class="script"><summary><code>collect.sh</code>: one line per finished run (click to show)</summary><div class="file "><div class="fname">collect.sh</div><pre>#!/usr/bin/env bash
+# collect.sh : one line per finished run under calc/ -&gt; path nions E0(sigma-&gt;0) F volume elapsed_s ranks iters host
+cd &quot;$(dirname &quot;$0&quot;)/..&quot;
+find calc -name OUTCAR | sort | while read -r o; do
+  d=${o%/OUTCAR}; grep -q &quot;General timing&quot; &quot;$o&quot; || continue
+  n=$(awk &#x27;/NIONS =/{print $NF; exit}&#x27; &quot;$o&quot;)
+  e0=$(grep &quot;energy  without entropy&quot; &quot;$o&quot; | tail -1 | awk &#x27;{print $NF}&#x27;)
+  f=$(grep &quot;free  energy   TOTEN&quot; &quot;$o&quot; | tail -1 | awk &#x27;{print $(NF-1)}&#x27;)
+  v=$(grep &quot;volume of cell&quot; &quot;$o&quot; | tail -1 | awk &#x27;{print $NF}&#x27;)
+  t=$(awk &#x27;/Elapsed time/{print $NF}&#x27; &quot;$o&quot;)
+  np=$(awk &#x27;/running on/{print $3; exit} /running +[0-9]+ mpi-ranks/{print $2; exit}&#x27; &quot;$o&quot;)
+  it=$(grep -c Iteration &quot;$o&quot;); io=$(grep -c &quot;energy  without entropy&quot; &quot;$o&quot;)
+  echo -e &quot;${d#calc/}\t$n\t$e0\t$f\t$v\t$t\t$np\t$it\t$(hostname)\t$io&quot;
+done</pre></div></details>
+<details class="script"><summary><code>au_analysis.py</code>: EOS fits, convergence, cohesive energy (click to show)</summary><div class="file "><div class="fname">au_analysis.py</div><pre>&quot;&quot;&quot;Analyse the fcc Au workshop runs from results.tsv (made by tools/collect.sh on the run machines).
+
+python -I au_analysis.py RESULTS.tsv OUTDIR
+
+Columns of results.tsv: run path, NIONS, E0 (energy sigma-&gt;0, eV), F (free energy TOTEN, eV), volume (A^3),
+elapsed (s), MPI ranks, SCF iterations, host.  Every energy below uses the E0 column for both bulk and atom.
+Writes OUTDIR/au_summary.json and PNG plots; prints the tables shown on the workshop pages.
+&quot;&quot;&quot;
+import json
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+EV_A3_TO_GPA = 160.21766
+FUNCS = [&quot;LDA&quot;, &quot;PBE&quot;, &quot;PBEsol&quot;, &quot;r2SCAN&quot;, &quot;PBE-D3BJ&quot;]
+COLOURS = dict(zip(FUNCS, [&quot;#1b9e77&quot;, &quot;#d95f02&quot;, &quot;#7570b3&quot;, &quot;#e7298a&quot;, &quot;#66a61e&quot;]))
+
+
+def load(path):
+    rows = {}
+    for line in Path(path).read_text().splitlines():
+        p = line.split(&quot;\t&quot;)
+        if len(p) &lt; 9:
+            continue
+        rows[p[0]] = dict(n=int(p[1]), e0=float(p[2]), f=float(p[3]), vol=float(p[4]), t=float(p[5]),
+                          np=p[6], it=int(p[7]), host=p[8])
+    return rows
+
+
+def bm3(v, e0, v0, b0, bp):
+    eta = (v0 / v) ** (2 / 3)
+    return e0 + 9 * v0 * b0 / 16 * ((eta - 1) ** 3 * bp + (eta - 1) ** 2 * (6 - 4 * eta))
+
+
+def fit_bm3(v, e):
+    &quot;&quot;&quot;Birch-Murnaghan 3rd order fitted as a cubic in V^(-2/3) (linear least squares, no starting guess).&quot;&quot;&quot;
+    x = v ** (-2 / 3)
+    c = np.polyfit(x, e, 3)
+    d1, d2 = np.polyder(c), np.polyder(c, 2)
+    roots = [r.real for r in np.roots(d1) if abs(r.imag) &lt; 1e-12 and np.polyval(d2, r.real) &gt; 0]
+    x0 = min(roots, key=lambda r: abs(r - x.mean()))
+    v0 = x0 ** (-3 / 2)
+    # B = V d2E/dV2 at V0, from the chain rule with x = V^(-2/3)
+    dxdv = -2 / 3 * v0 ** (-5 / 3)
+    d2xdv2 = 10 / 9 * v0 ** (-8 / 3)
+    e2 = np.polyval(d2, x0) * dxdv ** 2 + np.polyval(d1, x0) * d2xdv2
+    b0 = v0 * e2
+    e0 = np.polyval(c, x0)
+    # B&#x27; from a numerical derivative of B(V) = V E&#x27;&#x27;(V)
+    def bulk(vv):
+        xx = vv ** (-2 / 3)
+        dx = -2 / 3 * vv ** (-5 / 3)
+        ddx = 10 / 9 * vv ** (-8 / 3)
+        return vv * (np.polyval(d2, xx) * dx ** 2 + np.polyval(d1, xx) * ddx)
+    h = 1e-3 * v0
+    p = lambda vv: -(np.polyval(d1, vv ** (-2 / 3)) * (-2 / 3) * vv ** (-5 / 3))
+    bp = (bulk(v0 + h) - bulk(v0 - h)) / (p(v0 + h) - p(v0 - h))
+    resid = e - np.polyval(c, x)
+    return dict(e0=float(e0), v0=float(v0), a0=float((4 * v0) ** (1 / 3)), B_GPa=float(b0 * EV_A3_TO_GPA),
+                Bp=float(bp), max_resid_meV=float(1000 * np.abs(resid).max()))
+
+
+def main(res, out):
+    out.mkdir(parents=True, exist_ok=True)
+    R = load(res)
+    S = {&quot;energy_column&quot;: &quot;E0 (energy sigma-&gt;0)&quot;, &quot;eos&quot;: {}, &quot;eos_inner7&quot;: {}, &quot;ecoh_eV&quot;: {}, &quot;timing&quot;: {}}
+
+    # ---- EOS per functional ----
+    fig, ax = plt.subplots(figsize=(6.2, 4.2))
+    for f in FUNCS:
+        pts = sorted((r[&quot;vol&quot;], r[&quot;e0&quot;]) for k, r in R.items() if k.startswith(f&quot;au_eos/{f}/&quot;))
+        if len(pts) &lt; 7:
+            continue
+        v, e = map(np.array, zip(*pts))
+        fit = fit_bm3(v, e)
+        S[&quot;eos&quot;][f] = fit
+        mid = np.argsort(np.abs(v - fit[&quot;v0&quot;]))[:7]
+        S[&quot;eos_inner7&quot;][f] = fit_bm3(v[mid], e[mid])
+        vv = np.linspace(v.min(), v.max(), 200)
+        ax.plot(v, 1000 * (e - fit[&quot;e0&quot;]), &quot;o&quot;, color=COLOURS[f], ms=4)
+        x = vv ** (-2 / 3)
+        c = np.polyfit(v ** (-2 / 3), e, 3)
+        ax.plot(vv, 1000 * (np.polyval(c, x) - fit[&quot;e0&quot;]), &quot;-&quot;, color=COLOURS[f],
+                label=f&quot;{f}: a0 = {fit[&#x27;a0&#x27;]:.3f} Å, B = {fit[&#x27;B_GPa&#x27;]:.0f} GPa&quot;)
+    ax.set_xlabel(&quot;volume per atom (Å$^3$)&quot;)
+    ax.set_ylabel(&quot;E − E$_0$ (meV/atom)&quot;)
+    ax.set_title(&quot;fcc Au: energy–volume curves, five functionals&quot;)
+    ax.legend(fontsize=7.5, frameon=False)
+    fig.tight_layout()
+    fig.savefig(out / &quot;au_eos_functionals.png&quot;, dpi=150)
+    plt.close(fig)
+
+    # ---- convergence (PBE) ----
+    for kind, key, lab, conv in ((&quot;encut&quot;, &quot;E_&quot;, &quot;ENCUT (eV)&quot;, int), (&quot;kpoints&quot;, &quot;k_&quot;, &quot;k-mesh n (n×n×n, Γ-centred)&quot;, int)):
+        pts = sorted((conv(k.rsplit(key, 1)[1]), r[&quot;e0&quot;]) for k, r in R.items() if k.startswith(f&quot;au_conv/{kind}/&quot;))
+        if not pts:
+            continue
+        x, e = map(np.array, zip(*pts))
+        d = 1000 * (e - e[-1])
+        S[f&quot;conv_{kind}&quot;] = {str(int(a)): round(float(b), 2) for a, b in zip(x, d)}
+        fig, ax = plt.subplots(figsize=(4.8, 3.4))
+        ax.plot(x, d, &quot;o-&quot;, color=&quot;#d95f02&quot;)
+        ax.axhspan(-1, 1, color=&quot;#999&quot;, alpha=0.2, label=&quot;±1 meV/atom&quot;)
+        ax.set_xlabel(lab)
+        ax.set_ylabel(f&quot;E − E(last) (meV/atom)&quot;)
+        ax.set_title(f&quot;Au bulk (PBE): {kind} convergence&quot;)
+        lim = max(5, min(50, np.abs(d).max() * 1.1))
+        ax.set_ylim(-lim, lim)
+        ax.legend(frameon=False, fontsize=8)
+        fig.tight_layout()
+        fig.savefig(out / f&quot;au_conv_{kind}.png&quot;, dpi=150)
+        plt.close(fig)
+
+    # ---- cohesive energy: E_coh = E_atom - E_bulk(per atom, at the fitted minimum) ----
+    for f in FUNCS:
+        a = R.get(f&quot;au_atom/{f}&quot;)
+        if a and f in S[&quot;eos&quot;]:
+            S[&quot;ecoh_eV&quot;][f] = round(a[&quot;e0&quot;] - S[&quot;eos&quot;][f][&quot;e0&quot;], 3)
+
+    # ---- timings: one run of each kind, measured on the hardware it ran on ----
+    by = defaultdict(list)
+    for k, r in R.items():
+        grp = &quot;/&quot;.join(k.split(&quot;/&quot;)[:2]) if k.startswith((&quot;au_eos&quot;, &quot;au_conv&quot;)) else k
+        by[grp].append((r[&quot;t&quot;], r[&quot;np&quot;], r[&quot;host&quot;]))
+    S[&quot;timing&quot;] = {g: dict(n=len(v), mean_s=round(sum(t for t, _, _ in v) / len(v), 1),
+                           ranks=v[0][1], host=v[0][2]) for g, v in sorted(by.items())}
+
+    (out / &quot;au_summary.json&quot;).write_text(json.dumps(S, indent=1))
+
+    print(f&quot;{&#x27;functional&#x27;:10} {&#x27;a0 (Å)&#x27;:&gt;8} {&#x27;B (GPa)&#x27;:&gt;8} {&#x27;Bp&#x27;:&gt;6} {&#x27;Ecoh (eV)&#x27;:&gt;10} {&#x27;fit resid&#x27;:&gt;10} | inner-7: a0, B&quot;)
+    for f in FUNCS:
+        if f in S[&quot;eos&quot;]:
+            q, i = S[&quot;eos&quot;][f], S[&quot;eos_inner7&quot;][f]
+            print(f&quot;{f:10} {q[&#x27;a0&#x27;]:8.4f} {q[&#x27;B_GPa&#x27;]:8.1f} {q[&#x27;Bp&#x27;]:6.2f} {S[&#x27;ecoh_eV&#x27;].get(f, float(&#x27;nan&#x27;)):10.3f} &quot;
+                  f&quot;{q[&#x27;max_resid_meV&#x27;]:7.2f} meV | {i[&#x27;a0&#x27;]:.4f}, {i[&#x27;B_GPa&#x27;]:.1f}&quot;)
+    for k in (&quot;conv_encut&quot;, &quot;conv_kpoints&quot;):
+        if k in S:
+            print(k, S[k])
+    print(json.dumps({f: round(S[&#x27;eos&#x27;][f][&#x27;a0&#x27;], 4) for f in S[&#x27;eos&#x27;]}))
+
+
+if __name__ == &quot;__main__&quot;:
+    main(Path(sys.argv[1]), Path(sys.argv[2]))</pre></div></details>
+<details class="script"><summary><code>au_analysis_p2.py</code>: surfaces, interface, DOS and bands (click to show)</summary><div class="file "><div class="fname">au_analysis_p2.py</div><pre>&quot;&quot;&quot;Surface, functional, interface and DOS/band analysis for the fcc Au workshop runs (phase 2).
+
+python -I au_analysis_p2.py RESULTS.tsv A0.json OUTDIR [DOSDIR]
+
+RESULTS.tsv : from tools/collect.sh (path, NIONS, E0, F, volume, elapsed, ranks, SCF iterations, host[, ionic steps])
+A0.json     : fitted lattice constants {&quot;LDA&quot;:..., &quot;PBE&quot;:..., ..., &quot;Cu_PBE&quot;:...} (Å), the ones the slabs were built with
+DOSDIR      : optional folder with au_dos/02_dos/{DOSCAR,OUTCAR} and au_dos/03_bands/{EIGENVAL,OUTCAR}
+
+Surface energy (oriented-bulk reference, same in-plane cell and k-mesh):
+    gamma = (E_slab - N * e_bulk) / (2 A),  e_bulk = E(oriented bulk) / N_bulk
+Cross-check (linear fit): E_slab(N) = N * e_fit + 2 A gamma_fit, fitted over N &gt;= 7.
+Interface (coherent p(1x1) Au(111)/Cu(111), in-plane cell fixed):
+    W_adh  = (E_Au6 + E_Cu6 - E_Au6Cu6) / A            (work of adhesion, two free surfaces -&gt; one interface)
+    g_int  = (E_superlattice - 6 e_Au - 6 e_Cu) / (2 A)  (interface energy, two interfaces per cell)
+All energies use the E0 (sigma -&gt; 0) column. 1 eV/Å^2 = 16.0218 J/m^2.
+&quot;&quot;&quot;
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+J = 16.0218
+FUNCS = [&quot;LDA&quot;, &quot;PBE&quot;, &quot;PBEsol&quot;, &quot;r2SCAN&quot;, &quot;PBE-D3BJ&quot;]
+AREA = {&quot;111&quot;: lambda a: math.sqrt(3) / 4 * a * a, &quot;100&quot;: lambda a: a * a / 2, &quot;110&quot;: lambda a: a * a / math.sqrt(2)}
+COL = {&quot;111&quot;: &quot;#d95f02&quot;, &quot;100&quot;: &quot;#1b9e77&quot;, &quot;110&quot;: &quot;#7570b3&quot;}
+
+
+def load(path):
+    R = {}
+    for line in Path(path).read_text().splitlines():
+        p = line.split(&quot;\t&quot;)
+        if len(p) &gt;= 9:
+            R[p[0]] = dict(n=int(p[1]), e0=float(p[2]), t=float(p[5]), np=p[6], it=int(p[7]), host=p[8],
+                           ionic=int(p[9]) if len(p) &gt; 9 and p[9] else None)
+    return R
+
+
+def gamma(R, slab, bulk, area):
+    s, b = R.get(slab), R.get(bulk)
+    if not s or not b:
+        return None
+    return (s[&quot;e0&quot;] - s[&quot;n&quot;] * b[&quot;e0&quot;] / b[&quot;n&quot;]) / (2 * area) * J
+
+
+def main(res, a0f, out, dosdir=None):
+    out.mkdir(parents=True, exist_ok=True)
+    R = load(res)
+    A0 = json.loads(Path(a0f).read_text())
+    aP = A0[&quot;PBE&quot;]
+    S = {&quot;units&quot;: &quot;surface and interface energies in J/m^2&quot;, &quot;notes&quot;: [
+        &quot;Ideal (1x1) unreconstructed surfaces; real Au(110) is (1x2) missing-row, Au(100) and Au(111) reconstruct.&quot;,
+        &quot;Scalar-relativistic PAW, no spin-orbit coupling, no zero-point energy.&quot;,
+        &quot;Interface: coherent p(1x1) cell with 6-13 % in-plane strain; a model of bonding across the interface, not real Au/Cu.&quot;]}
+
+    # ---- session run: Au(111) 5 layers ----
+    S[&quot;session_au111_N5&quot;] = gamma(R, &quot;au_surf_session/au111_N5&quot;, &quot;au_surf_session/bulk_oriented_111&quot;, AREA[&quot;111&quot;](aP))
+
+    # ---- functional comparison: Au(111) 7 layers at each functional&#x27;s own a0 ----
+    S[&quot;functional_gamma111_N7&quot;] = {f: gamma(R, f&quot;au_func/{f}/au111_N7&quot;, f&quot;au_func/{f}/bulk_oriented_111&quot;, AREA[&quot;111&quot;](A0[f]))
+                                   for f in FUNCS}
+
+    # ---- layer and vacuum convergence, relaxation ----
+    fig, axs = plt.subplots(1, 2, figsize=(9.4, 3.6))
+    for fa in (&quot;111&quot;, &quot;100&quot;, &quot;110&quot;):
+        A = AREA[fa](aP)
+        bulk = f&quot;au_surf_case/{fa}/bulk_oriented&quot;
+        Ns = sorted(int(k[-2:]) for k in R if k.startswith(f&quot;au_surf_case/{fa}/layers/N&quot;))
+        g = {n: gamma(R, f&quot;au_surf_case/{fa}/layers/N{n:02d}&quot;, bulk, A) for n in Ns}
+        S.setdefault(&quot;layers&quot;, {})[fa] = g
+        if g:
+            axs[0].plot(list(g), list(g.values()), &quot;o-&quot;, color=COL[fa], label=f&quot;Au({fa})&quot;)
+        # linear fit over N &gt;= 7
+        pts = [(n, R[f&quot;au_surf_case/{fa}/layers/N{n:02d}&quot;][&quot;e0&quot;]) for n in Ns if n &gt;= 7]
+        if len(pts) &gt;= 3:
+            n, e = map(np.array, zip(*pts))
+            slope, icpt = np.polyfit(n, e, 1)
+            S.setdefault(&quot;linear_fit&quot;, {})[fa] = dict(e_bulk_fit=float(slope), gamma=float(icpt / (2 * A) * J),
+                                                      e_bulk_ref=R[bulk][&quot;e0&quot;] / R[bulk][&quot;n&quot;] if bulk in R else None)
+        Vs = sorted(int(k[-2:]) for k in R if k.startswith(f&quot;au_surf_case/{fa}/vacuum/V&quot;))
+        gv = {v: gamma(R, f&quot;au_surf_case/{fa}/vacuum/V{v:02d}&quot;, bulk, A) for v in Vs}
+        S.setdefault(&quot;vacuum&quot;, {})[fa] = gv
+        if gv:
+            axs[1].plot(list(gv), list(gv.values()), &quot;s-&quot;, color=COL[fa], label=f&quot;Au({fa}), 7 layers&quot;)
+        rel = gamma(R, f&quot;au_surf_case/{fa}/relaxed/N07&quot;, bulk, A)
+        S.setdefault(&quot;relaxed_N07&quot;, {})[fa] = dict(relaxed=rel, unrelaxed=g.get(7),
+                                                    delta=None if rel is None or g.get(7) is None else rel - g[7])
+    axs[0].set_xlabel(&quot;number of layers N&quot;)
+    axs[0].set_ylabel(&quot;γ (J/m$^2$), unrelaxed&quot;)
+    axs[0].set_title(&quot;Layer convergence (15 Å vacuum)&quot;)
+    axs[1].set_xlabel(&quot;vacuum thickness (Å)&quot;)
+    axs[1].set_title(&quot;Vacuum convergence&quot;)
+    for ax in axs:
+        ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out / &quot;au_surface_layers_vacuum.png&quot;, dpi=150)
+    plt.close(fig)
+
+    # ---- k-points for Au(111) 7L with matching bulk mesh ----
+    ks = sorted(int(k[-2:]) for k in R if k.startswith(&quot;au_surf_case/111/kpoints/K&quot;))
+    gk = {k: gamma(R, f&quot;au_surf_case/111/kpoints/K{k:02d}&quot;, f&quot;au_surf_case/111/kpoints/bulk_K{k:02d}&quot;, AREA[&quot;111&quot;](aP))
+          for k in ks}
+    S[&quot;kpoints_111&quot;] = gk
+    # ---- EDIFF (static) and EDIFFG (relaxation) ----
+    ed = {k.split(&quot;_&quot;)[-1]: R[k] for k in R if k.startswith(&quot;au_surf_case/111/ediff/&quot;)}
+    bulk111 = &quot;au_surf_case/111/bulk_oriented&quot;
+    S[&quot;ediff_111&quot;] = {e: dict(gamma=gamma(R, f&quot;au_surf_case/111/ediff/EDIFF_{e}&quot;, bulk111, AREA[&quot;111&quot;](aP)),
+                              scf_iterations=r[&quot;it&quot;], time_s=r[&quot;t&quot;]) for e, r in sorted(ed.items(), key=lambda x: -float(x[0]))}
+    eg = {k.split(&quot;_&quot;)[-1]: R[k] for k in R if k.startswith(&quot;au_surf_case/111/ediffg/&quot;)}
+    S[&quot;ediffg_111&quot;] = {e: dict(gamma=gamma(R, f&quot;au_surf_case/111/ediffg/EDIFFG_{e}&quot;, bulk111, AREA[&quot;111&quot;](aP)),
+                               ionic_steps=r[&quot;ionic&quot;], scf_iterations=r[&quot;it&quot;], time_s=r[&quot;t&quot;])
+                       for e, r in sorted(eg.items(), key=lambda x: -abs(float(x[0])))}
+    fig, axs = plt.subplots(1, 3, figsize=(11, 3.3))
+    if gk:
+        axs[0].plot(list(gk), list(gk.values()), &quot;o-&quot;, color=COL[&quot;111&quot;])
+    axs[0].set_xlabel(&quot;in-plane k mesh n (n×n×1)&quot;)
+    axs[0].set_ylabel(&quot;γ(111) (J/m$^2$)&quot;)
+    axs[0].set_title(&quot;k-points (bulk mesh matched)&quot;)
+    if S[&quot;ediff_111&quot;]:
+        x = [float(e) for e in S[&quot;ediff_111&quot;]]
+        y = [v[&quot;gamma&quot;] for v in S[&quot;ediff_111&quot;].values()]
+        axs[1].semilogx(x, y, &quot;o-&quot;, color=COL[&quot;111&quot;])
+        for xi, v in zip(x, S[&quot;ediff_111&quot;].values()):
+            axs[1].annotate(f&quot;{v[&#x27;scf_iterations&#x27;]} SCF&quot;, (xi, v[&quot;gamma&quot;]), fontsize=7, xytext=(3, 4), textcoords=&quot;offset points&quot;)
+    axs[1].set_xlabel(&quot;EDIFF (eV)&quot;)
+    axs[1].set_title(&quot;EDIFF, static 7 layers&quot;)
+    if S[&quot;ediffg_111&quot;]:
+        x = [abs(float(e)) for e in S[&quot;ediffg_111&quot;]]
+        y = [v[&quot;gamma&quot;] for v in S[&quot;ediffg_111&quot;].values()]
+        axs[2].semilogx(x, y, &quot;s-&quot;, color=COL[&quot;111&quot;])
+        for xi, v in zip(x, S[&quot;ediffg_111&quot;].values()):
+            axs[2].annotate(f&quot;{v[&#x27;ionic_steps&#x27;]} steps&quot;, (xi, v[&quot;gamma&quot;]), fontsize=7, xytext=(3, 4), textcoords=&quot;offset points&quot;)
+        axs[2].invert_xaxis()
+    axs[2].set_xlabel(&quot;|EDIFFG| (eV/Å), force criterion&quot;)
+    axs[2].set_title(&quot;EDIFFG, relaxed 7 layers&quot;)
+    fig.tight_layout()
+    fig.savefig(out / &quot;au111_k_ediff_ediffg.png&quot;, dpi=150)
+    plt.close(fig)
+
+    # ---- functional bar chart ----
+    fg = {f: v for f, v in S[&quot;functional_gamma111_N7&quot;].items() if v is not None}
+    if fg:
+        fig, ax = plt.subplots(figsize=(5.2, 3.4))
+        ax.bar(list(fg), list(fg.values()), color=[&quot;#1b9e77&quot;, &quot;#d95f02&quot;, &quot;#7570b3&quot;, &quot;#e7298a&quot;, &quot;#66a61e&quot;][:len(fg)])
+        for i, v in enumerate(fg.values()):
+            ax.text(i, v, f&quot;{v:.3f}&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8)
+        ax.set_ylabel(&quot;γ Au(111) (J/m$^2$), 7 layers&quot;)
+        ax.set_title(&quot;Surface energy depends on the functional&quot;)
+        fig.tight_layout()
+        fig.savefig(out / &quot;au111_gamma_functionals.png&quot;, dpi=150)
+        plt.close(fig)
+
+    # ---- interface ----
+    aCu = A0[&quot;Cu_PBE&quot;]
+    for tag, a_ip in ((&quot;avg&quot;, (aP + aCu) / 2), (&quot;Cu_matched&quot;, aCu)):
+        b = f&quot;au_cu_iface/{tag}&quot;
+        A = AREA[&quot;111&quot;](a_ip)
+        need = [f&quot;{b}/{x}&quot; for x in (&quot;slab_Au6&quot;, &quot;slab_Cu6&quot;, &quot;slab_Au6Cu6&quot;, &quot;bulk_Au_strained&quot;, &quot;bulk_Cu_strained&quot;)]
+        if not all(k in R for k in need):     # the superlattice is optional: without it gamma_int is left empty
+            S.setdefault(&quot;interface&quot;, {})[tag] = None
+            continue
+        e = {k.split(&quot;/&quot;)[-1]: R[k] for k in need + [f&quot;{b}/superlattice_6Au6Cu&quot;] if k in R}
+        eAu, eCu = e[&quot;bulk_Au_strained&quot;][&quot;e0&quot;] / 3, e[&quot;bulk_Cu_strained&quot;][&quot;e0&quot;] / 3
+        S.setdefault(&quot;interface&quot;, {})[tag] = dict(
+            a_inplane_conv=a_ip, strain_Au_pct=100 * (a_ip / aP - 1), strain_Cu_pct=100 * (a_ip / aCu - 1),
+            W_adh=(e[&quot;slab_Au6&quot;][&quot;e0&quot;] + e[&quot;slab_Cu6&quot;][&quot;e0&quot;] - e[&quot;slab_Au6Cu6&quot;][&quot;e0&quot;]) / A * J,
+            gamma_int=(e[&quot;superlattice_6Au6Cu&quot;][&quot;e0&quot;] - 6 * eAu - 6 * eCu) / (2 * A) * J if &quot;superlattice_6Au6Cu&quot; in e else None,
+            gamma_Au_strained=(e[&quot;slab_Au6&quot;][&quot;e0&quot;] - 6 * eAu) / (2 * A) * J,
+            gamma_Cu_strained=(e[&quot;slab_Cu6&quot;][&quot;e0&quot;] - 6 * eCu) / (2 * A) * J)
+
+    # ---- timings ----
+    S[&quot;timing&quot;] = {k: dict(s=r[&quot;t&quot;], ranks=r[&quot;np&quot;], host=r[&quot;host&quot;]) for k, r in sorted(R.items())
+                   if not k.startswith((&quot;au_eos&quot;, &quot;au_conv&quot;, &quot;au_atom&quot;))}
+
+    if dosdir:
+        dos_bands(Path(dosdir), out, S)
+
+    (out / &quot;au_summary_p2.json&quot;).write_text(json.dumps(S, indent=1))
+    print(json.dumps({k: v for k, v in S.items() if k not in (&quot;timing&quot;, &quot;notes&quot;)}, indent=1))
+
+
+def dos_bands(D, out, S):
+    &quot;&quot;&quot;Total and s/d-projected DOS (LORBIT=11, non-spin) and the band structure along G-X-W-L-G-K.&quot;&quot;&quot;
+    oc = (D / &quot;au_dos/02_dos/OUTCAR&quot;).read_text(errors=&quot;ignore&quot;)
+    ef = float([l for l in oc.splitlines() if &quot;E-fermi&quot; in l][-1].split()[2])
+    L = (D / &quot;au_dos/02_dos/DOSCAR&quot;).read_text().splitlines()
+    nedos = int(L[5].split()[2])
+    tot = np.array([list(map(float, l.split()[:3])) for l in L[6:6 + nedos]])
+    p = np.array([list(map(float, l.split())) for l in L[7 + nedos:7 + 2 * nedos]])
+    e = tot[:, 0] - ef
+    s_, d_ = p[:, 1], p[:, 5:10].sum(1)
+    fig, ax = plt.subplots(figsize=(5.4, 3.6))
+    ax.plot(e, tot[:, 1], color=&quot;k&quot;, lw=1, label=&quot;total&quot;)
+    ax.fill_between(e, d_, color=&quot;#d95f02&quot;, alpha=0.4, label=&quot;Au 5d&quot;)
+    ax.plot(e, s_ * 5, color=&quot;#1b9e77&quot;, lw=1, label=&quot;Au 6s (×5)&quot;)
+    ax.axvline(0, color=&quot;#888&quot;, ls=&quot;--&quot;, lw=0.8)
+    ax.set_xlim(-9, 4)
+    ax.set_ylim(0, None)
+    ax.set_xlabel(&quot;E − E$_F$ (eV)&quot;)
+    ax.set_ylabel(&quot;states/eV/atom&quot;)
+    ax.set_title(&quot;fcc Au density of states (PBE)&quot;)
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out / &quot;au_dos.png&quot;, dpi=150)
+    plt.close(fig)
+    m = (e &gt; -12) &amp; (e &lt; 0)
+    ed = float(np.trapezoid(e[m] * d_[m], e[m]) / np.trapezoid(d_[m], e[m]))
+    S[&quot;dos&quot;] = dict(E_fermi=ef, d_band_centre_eV=ed)
+    # bands
+    ev = (D / &quot;au_dos/03_bands/EIGENVAL&quot;).read_text().split(&quot;\n&quot;)
+    nk, nb = map(int, ev[5].split()[1:3])
+    kpts, bands, i = [], [], 7
+    for _ in range(nk):
+        kpts.append(list(map(float, ev[i].split()[:3])))
+        bands.append([float(ev[i + 1 + j].split()[1]) for j in range(nb)])
+        i += nb + 2
+    kpts, bands = np.array(kpts), np.array(bands)
+    efb = float([l for l in (D / &quot;au_dos/03_bands/OUTCAR&quot;).read_text(errors=&quot;ignore&quot;).splitlines() if &quot;E-fermi&quot; in l][-1].split()[2])
+    a = S.get(&quot;a0_PBE&quot;, 4.1564)
+    B = 2 * math.pi / a * np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]])
+    x = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(kpts @ B, axis=0), axis=1))])
+    fig, ax = plt.subplots(figsize=(5.4, 3.8))
+    for b_ in bands.T:
+        ax.plot(x, b_ - ef, color=&quot;#333&quot;, lw=0.9)
+    labels = [&quot;Γ&quot;, &quot;X&quot;, &quot;W&quot;, &quot;L&quot;, &quot;Γ&quot;, &quot;K&quot;]
+    ticks = [x[0]] + [x[i] for i in range(39, nk, 40)]
+    for t in ticks:
+        ax.axvline(t, color=&quot;#bbb&quot;, lw=0.6)
+    ax.axhline(0, color=&quot;#d95f02&quot;, ls=&quot;--&quot;, lw=0.8)
+    ax.set_xticks(ticks[:len(labels)])
+    ax.set_xticklabels(labels[:len(ticks)])
+    ax.set_xlim(x[0], x[-1])
+    ax.set_ylim(-9, 5)
+    ax.set_ylabel(&quot;E − E$_F$ (eV)&quot;)
+    ax.set_title(&quot;fcc Au band structure (PBE)&quot;)
+    fig.tight_layout()
+    fig.savefig(out / &quot;au_bands.png&quot;, dpi=150)
+    plt.close(fig)
+
+
+if __name__ == &quot;__main__&quot;:
+    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4] if len(sys.argv) &gt; 4 else None)</pre></div></details>
+</div></details><details class="au-sec" id="au-t1"><summary>Tutorial Au-1. Bulk gold with five functionals: equation of state</summary><div class="au-body">
+<p><b>Parallel to</b> <a href="S06.02.html">T: Equation of state</a> (copper). Same method, a heavier element, five functionals.</p>
+<figure class="mol"><div class="mol3d" data-cell="[[0.0, 6.24, 6.24], [6.24, 0.0, 6.24], [6.24, 6.24, 0.0]]"><script type="text/plain" class="xyz">27
+from POSCAR
+Au 0.00000 0.00000 0.00000
+Au 2.08000 2.08000 0.00000
+Au 4.16000 4.16000 0.00000
+Au 2.08000 0.00000 2.08000
+Au 4.16000 2.08000 2.08000
+Au 6.24000 4.16000 2.08000
+Au 4.16000 0.00000 4.16000
+Au 6.24000 2.08000 4.16000
+Au 8.32000 4.16000 4.16000
+Au 0.00000 2.08000 2.08000
+Au 2.08000 4.16000 2.08000
+Au 4.16000 6.24000 2.08000
+Au 2.08000 2.08000 4.16000
+Au 4.16000 4.16000 4.16000
+Au 6.24000 6.24000 4.16000
+Au 4.16000 2.08000 6.24000
+Au 6.24000 4.16000 6.24000
+Au 8.32000 6.24000 6.24000
+Au 0.00000 4.16000 4.16000
+Au 2.08000 6.24000 4.16000
+Au 4.16000 8.32000 4.16000
+Au 2.08000 4.16000 6.24000
+Au 4.16000 6.24000 6.24000
+Au 6.24000 8.32000 6.24000
+Au 4.16000 4.16000 8.32000
+Au 6.24000 6.24000 8.32000
+Au 8.32000 8.32000 8.32000
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>fcc Au, primitive cell</b>: Au, 1 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<details class="script"><summary>Input files in <code>au_eos/PBE/a_4.1600/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au fcc EOS PBE
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = 1
+SIGMA = 0.1
+IBRION = -1
+NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>17 17 17</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>fcc Au</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>4.160000</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>0.0 0.5 0.5</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>0.5 0.0 0.5</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>0.5 0.5 0.0</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>0 0 0</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au</pre></div><p class=fnote>Eleven folders per functional, a = 0.95–1.05 × a guess. LDA uses the LDA PAW datasets (POTCAR.spec says which).</p></details>
+<p>The INCAR lines that change between functionals:</p>
+<table class="tags"><tr><th>functional</th><th>INCAR</th><th>PAW library</th></tr><tr><td>LDA</td><td><code>GGA = CA</code></td><td>potpaw_LDA.64</td></tr><tr><td>PBE</td><td><code>GGA = PE</code></td><td>potpaw_PBE.64</td></tr><tr><td>PBEsol</td><td><code>GGA = PS</code></td><td>potpaw_PBE.64</td></tr><tr><td>r2SCAN</td><td><code>METAGGA = R2SCAN</code>, <code>LMIXTAU = .TRUE.</code></td><td>potpaw_PBE.64</td></tr><tr><td>PBE-D3BJ</td><td><code>GGA = PE</code>, <code>IVDW = 12</code></td><td>potpaw_PBE.64</td></tr></table>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do
+  for d in au_eos/$f/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done
+done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  for d in au_eos/$f/a_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">done</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_eos</code></td><td>55</td><td>6 min 16 s (4 cores)</td><td>6 min 16 s</td></tr></table><p class="fnote">One after another on 4 cores: about 6 min 16 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<h4>Result</h4>
+<figure class="plot"><img src="plots/au_eos_functionals.png" alt="E(V) for the five functionals with Birch–Murnaghan fits (eq. 7). The same crystal, five different minima." loading="lazy"><figcaption>E(V) for the five functionals with Birch–Murnaghan fits (eq. 7). The same crystal, five different minima.</figcaption></figure>
+<table class="tags"><tr><th>functional</th><th>a<sub>0</sub> (Å)</th><th>B (GPa)</th><th>B′</th><th>max fit residual (meV)</th></tr><tr><td>LDA</td><td>4.0503</td><td>191.5</td><td>5.83</td><td>0.31</td></tr><tr><td>PBE</td><td>4.1564</td><td>138.1</td><td>5.86</td><td>0.56</td></tr><tr><td>PBEsol</td><td>4.0800</td><td>174.0</td><td>5.99</td><td>0.53</td></tr><tr><td>r2SCAN</td><td>4.1272</td><td>152.5</td><td>5.86</td><td>0.80</td></tr><tr><td>PBE-D3BJ</td><td>4.1002</td><td>161.4</td><td>5.89</td><td>0.21</td></tr></table>
+<p class="fnote">Fitting only the 7 inner points changes a<sub>0</sub> by less than 0.001 Å: the fit is robust.</p>
+</div></details><details class="au-sec" id="au-t2"><summary>Tutorial Au-2. Convergence: ENCUT and k-points for a metal</summary><div class="au-body">
+<p><b>Parallel to</b> <a href="S05.02.html">T: Convergence, the plane-wave cutoff</a>. Gold is a metal: k-points matter more than for silicon.</p>
+<details class="script"><summary>Input files in <code>au_conv/kpoints/k_15/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au k-point test
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = 1
+SIGMA = 0.1
+IBRION = -1
+NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 15</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>fcc Au</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>4.160000</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>0.0 0.5 0.5</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>0.5 0.0 0.5</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>0.5 0.5 0.0</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>0 0 0</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au</pre></div></details>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for d in au_conv/encut/E_* au_conv/kpoints/k_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for d in au_conv/encut/E_* au_conv/kpoints/k_*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_conv</code></td><td>16</td><td>1 min 07 s (4 cores)</td><td>1 min 07 s</td></tr></table><p class="fnote">One after another on 4 cores: about 1 min 07 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<figure class="plot"><img src="plots/au_conv_encut.png" alt="Energy per atom against ENCUT (relative to 550 eV)." loading="lazy"><figcaption>Energy per atom against ENCUT (relative to 550 eV).</figcaption></figure>
+<figure class="plot"><img src="plots/au_conv_kpoints.png" alt="Energy per atom against the k-mesh n×n×n (relative to 23). A metal needs a dense mesh: 15×15×15 is within about 1 meV/atom." loading="lazy"><figcaption>Energy per atom against the k-mesh n×n×n (relative to 23). A metal needs a dense mesh: 15×15×15 is within about 1 meV/atom.</figcaption></figure>
+</div></details><details class="au-sec" id="au-t3"><summary>Tutorial Au-3. Cohesive energy: the free atom</summary><div class="au-body">
+<p><b>Parallel to</b> <a href="atoms.html">T: First steps, atoms and molecules</a>. Equation (8).</p>
+<figure class="mol"><div class="mol3d" data-cell="[[12.0, 0.0, 0.0], [0.0, 12.5, 0.0], [0.0, 0.0, 13.0]]"><script type="text/plain" class="xyz">1
+from POSCAR
+Au 0.00000 0.00000 0.00000
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>one Au atom in a 12 × 12.5 × 13 Å box</b>: Au, 1 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<details class="script"><summary>Input files in <code>au_atom/PBE/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = isolated Au atom PBE
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISPIN = 2
+MAGMOM = 1
+NUPDOWN = 1
+ISMEAR = 0
+SIGMA = 0.01
+ISYM = 0
+NELM = 200
+IBRION = -1
+NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma point only</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>1 1 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au atom in a box</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code> 12.0 0 0</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code> 0 12.5 0</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code> 0 0 13.0</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>0 0 0</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au</pre></div><p class=fnote>ISPIN = 2, MAGMOM = 1, NUPDOWN = 1: one unpaired 6s electron. ISMEAR = 0, SIGMA = 0.01, ISYM = 0. Gamma point only, so vasp4.sh uses vasp_gam.</p></details>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do (cd au_atom/$f &amp;&amp; sbatch vasp4.sh); done
+grep mag= au_atom/*/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do (cd au_atom/$f &amp;&amp; sbatch vasp4.sh); done</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">grep mag= au_atom/*/OSZICAR</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_atom</code></td><td>5</td><td>4 min 28 s (1 GPU, 4 cores)</td><td>7 min 47 s</td></tr></table><p class="fnote">One after another on 4 cores: about 7 min 47 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<table class="tags"><tr><th>functional</th><th>E<sub>coh</sub> (eV/atom)</th></tr><tr><td>LDA</td><td>4.309</td></tr><tr><td>PBE</td><td>3.034</td></tr><tr><td>PBEsol</td><td>3.720</td></tr><tr><td>r2SCAN</td><td>3.421</td></tr><tr><td>PBE-D3BJ</td><td>3.678</td></tr><tr><td><b>experiment</b></td><td>3.81 thermochemical, 0 K, ±0.01 eV <span class="cite">[brewer1977]</span></td></tr></table>
+</div></details><details class="au-sec" id="au-t4"><summary>Tutorial Au-4. Density of states and band structure</summary><div class="au-body">
+<p><b>Parallel to</b> <a href="S06.03.html">T: Density of states</a> and <a href="S07.02.html">T: Band structure</a>.
+Three steps: a self-consistent run writes CHGCAR; the DOS (dense mesh, tetrahedron method) and the bands (a path through
+the zone) read it with <code>ICHARG = 11</code>.</p>
+<details class="script"><summary>Input files in <code>au_dos/02_dos/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au DOS
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = -5
+ICHARG = 11
+LORBIT = 11
+NEDOS = 3001
+IBRION = -1
+NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>25 25 25</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>fcc Au</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>4.156400</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>0.0 0.5 0.5</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>0.5 0.0 0.5</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>0.5 0.5 0.0</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>1</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>0 0 0</code></td><td>atom 1 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au</pre></div></details>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="cd au_dos/01_scf &amp;&amp; sbatch vasp4.sh &amp;&amp; cd ../..
+# when 01_scf has finished:
+cp au_dos/01_scf/CHGCAR au_dos/02_dos/ &amp;&amp; (cd au_dos/02_dos &amp;&amp; sbatch vasp4.sh)
+cp au_dos/01_scf/CHGCAR au_dos/03_bands/ &amp;&amp; (cd au_dos/03_bands &amp;&amp; sbatch vasp4.sh)" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cd au_dos/01_scf &amp;&amp; sbatch vasp4.sh &amp;&amp; cd ../..</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c"># when 01_scf has finished:</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cp au_dos/01_scf/CHGCAR au_dos/02_dos/ &amp;&amp; (cd au_dos/02_dos &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cp au_dos/01_scf/CHGCAR au_dos/03_bands/ &amp;&amp; (cd au_dos/03_bands &amp;&amp; sbatch vasp4.sh)</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_dos</code></td><td>3</td><td>17 s (4 cores)</td><td>17 s</td></tr></table><p class="fnote">One after another on 4 cores: about 17 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<figure class="plot"><img src="plots/au_dos.png" alt="Total and projected DOS. The filled 5d band spans about −8 to −2 eV; E&lt;sub&gt;F&lt;/sub&gt; lies in the flat sp band. d-band centre (eq. 11): -3.81 eV." loading="lazy"><figcaption>Total and projected DOS. The filled 5d band spans about −8 to −2 eV; E<sub>F</sub> lies in the flat sp band. d-band centre (eq. 11): -3.81 eV.</figcaption></figure>
+<figure class="plot"><img src="plots/au_bands.png" alt="Bands along Γ–X–W–L–Γ–K. The flat d bands and one steep sp band crossing E&lt;sub&gt;F&lt;/sub&gt;: a metal." loading="lazy"><figcaption>Bands along Γ–X–W–L–Γ–K. The flat d bands and one steep sp band crossing E<sub>F</sub>: a metal.</figcaption></figure>
+<p class="fnote">Scalar-relativistic PAW, no spin–orbit coupling. In gold, relativity contracts the 6s and expands the 5d
+shell; spin–orbit coupling splits the d bands further and is needed for quantitative band positions.</p>
+</div></details><details class="au-sec" id="au-t5"><summary>Tutorial Au-5. The Au(111) surface energy (in-session)</summary><div class="au-body">
+<p><b>Parallel to</b> <a href="S08.02.html">T: Surfaces and surface energy</a> (Cu(111)). Two runs: a 5-layer slab and the
+oriented bulk with the same in-plane cell and k-mesh. Eq. (9).</p>
+<figure class="mol"><div class="mol3d" data-cell="[[8.81705589, 0.0, 0.0], [4.40852793, 7.63579437, 0.0], [0.0, 0.0, 24.59879464]]" data-view="side"><script type="text/plain" class="xyz">45
+from POSCAR
+Au 0.00000 0.00000 7.50000
+Au 1.46951 0.84842 9.89970
+Au 2.93902 1.69684 12.29940
+Au 0.00000 0.00000 14.69910
+Au 1.46951 0.84842 17.09879
+Au 1.46951 2.54526 7.50000
+Au 2.93902 3.39369 9.89970
+Au 4.40853 4.24211 12.29940
+Au 1.46951 2.54526 14.69910
+Au 2.93902 3.39369 17.09879
+Au 2.93902 5.09053 7.50000
+Au 4.40853 5.93895 9.89970
+Au 5.87804 6.78737 12.29940
+Au 2.93902 5.09053 14.69910
+Au 4.40853 5.93895 17.09879
+Au 2.93902 0.00000 7.50000
+Au 4.40853 0.84842 9.89970
+Au 5.87804 1.69684 12.29940
+Au 2.93902 0.00000 14.69910
+Au 4.40853 0.84842 17.09879
+Au 4.40853 2.54526 7.50000
+Au 5.87804 3.39369 9.89970
+Au 7.34755 4.24211 12.29940
+Au 4.40853 2.54526 14.69910
+Au 5.87804 3.39369 17.09879
+Au 5.87804 5.09053 7.50000
+Au 7.34755 5.93895 9.89970
+Au 8.81706 6.78737 12.29940
+Au 5.87804 5.09053 14.69910
+Au 7.34755 5.93895 17.09879
+Au 5.87804 0.00000 7.50000
+Au 7.34755 0.84842 9.89970
+Au 8.81706 1.69684 12.29940
+Au 5.87804 0.00000 14.69910
+Au 7.34755 0.84842 17.09879
+Au 7.34755 2.54526 7.50000
+Au 8.81706 3.39369 9.89970
+Au 10.28657 4.24211 12.29940
+Au 7.34755 2.54526 14.69910
+Au 8.81706 3.39369 17.09879
+Au 8.81706 5.09053 7.50000
+Au 10.28657 5.93895 9.89970
+Au 11.75607 6.78737 12.29940
+Au 8.81706 5.09053 14.69910
+Au 10.28657 5.93895 17.09879
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Au(111), 5 layers + 15 Å vacuum</b>: Au<sub>5</sub>, 5 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<details class="script"><summary>Input files in <code>au_surf_session/au111_N5/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au(111) 5 layers
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = 1
+SIGMA = 0.1
+IBRION = -1
+NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au(111) 5 layers, 15.0 A vacuum, a=4.1564</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.93901863 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.46950931 2.54526479 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 24.59879464</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  5</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 7.50000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.46950931 0.84842160 9.89969866</code></td><td>atom 2 position</td></tr><tr><td><code>  2.93901863 1.69684319 12.29939732</code></td><td>atom 3 position</td></tr><tr><td><code>  0.00000000 0.00000000 14.69909598</code></td><td>atom 4 position</td></tr><tr><td><code>  1.46950931 0.84842160 17.09879464</code></td><td>atom 5 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au</pre></div></details>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="(cd au_surf_session/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)
+(cd au_surf_session/au111_N5 &amp;&amp; sbatch vasp4.sh)" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">(cd au_surf_session/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">(cd au_surf_session/au111_N5 &amp;&amp; sbatch vasp4.sh)</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_surf_session</code></td><td>2</td><td>38 s (4 cores)</td><td>38 s</td></tr></table><p class="fnote">One after another on 4 cores: about 38 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<p>Result (PBE): &gamma;(111) = <b>0.679 J/m<sup>2</sup></b> with 5 layers.
+
+Case study C1 checks this number against thicker slabs and other facets.</p>
+</div></details><details class="au-sec" id="au-c1"><summary>Case study C1. Three facets: layers, vacuum, k-points, EDIFF and EDIFFG</summary><div class="au-body">
+<div class="callout need"><b>Read first:</b> These are ideal (1×1) surfaces. Real Au(111) reconstructs into the 22×√3 herringbone, Au(100) into a quasi-hexagonal top layer and Au(110) into the (1×2) missing row <span class="cite">[barth1990, binnig1984au100, binnig1983au110]</span>. The numbers here are for the unreconstructed surfaces, as in most DFT surface-energy tables.</div>
+<div class="grid3"><figure class="mol"><div class="mol3d" data-cell="[[8.81705589, 0.0, 0.0], [4.40852793, 7.63579437, 0.0], [0.0, 0.0, 29.39819195]]" data-view="side"><script type="text/plain" class="xyz">63
+from POSCAR
+Au 0.00000 0.00000 7.50000
+Au 1.46951 0.84842 9.89970
+Au 2.93902 1.69684 12.29940
+Au 0.00000 0.00000 14.69910
+Au 1.46951 0.84842 17.09879
+Au 2.93902 1.69684 19.49849
+Au 0.00000 0.00000 21.89819
+Au 1.46951 2.54526 7.50000
+Au 2.93902 3.39369 9.89970
+Au 4.40853 4.24211 12.29940
+Au 1.46951 2.54526 14.69910
+Au 2.93902 3.39369 17.09879
+Au 4.40853 4.24211 19.49849
+Au 1.46951 2.54526 21.89819
+Au 2.93902 5.09053 7.50000
+Au 4.40853 5.93895 9.89970
+Au 5.87804 6.78737 12.29940
+Au 2.93902 5.09053 14.69910
+Au 4.40853 5.93895 17.09879
+Au 5.87804 6.78737 19.49849
+Au 2.93902 5.09053 21.89819
+Au 2.93902 0.00000 7.50000
+Au 4.40853 0.84842 9.89970
+Au 5.87804 1.69684 12.29940
+Au 2.93902 0.00000 14.69910
+Au 4.40853 0.84842 17.09879
+Au 5.87804 1.69684 19.49849
+Au 2.93902 0.00000 21.89819
+Au 4.40853 2.54526 7.50000
+Au 5.87804 3.39369 9.89970
+Au 7.34755 4.24211 12.29940
+Au 4.40853 2.54526 14.69910
+Au 5.87804 3.39369 17.09879
+Au 7.34755 4.24211 19.49849
+Au 4.40853 2.54526 21.89819
+Au 5.87804 5.09053 7.50000
+Au 7.34755 5.93895 9.89970
+Au 8.81706 6.78737 12.29940
+Au 5.87804 5.09053 14.69910
+Au 7.34755 5.93895 17.09879
+Au 8.81706 6.78737 19.49849
+Au 5.87804 5.09053 21.89819
+Au 5.87804 0.00000 7.50000
+Au 7.34755 0.84842 9.89970
+Au 8.81706 1.69684 12.29940
+Au 5.87804 0.00000 14.69910
+Au 7.34755 0.84842 17.09879
+Au 8.81706 1.69684 19.49849
+Au 5.87804 0.00000 21.89819
+Au 7.34755 2.54526 7.50000
+Au 8.81706 3.39369 9.89970
+Au 10.28657 4.24211 12.29940
+Au 7.34755 2.54526 14.69910
+Au 8.81706 3.39369 17.09879
+Au 10.28657 4.24211 19.49849
+Au 7.34755 2.54526 21.89819
+Au 8.81706 5.09053 7.50000
+Au 10.28657 5.93895 9.89970
+Au 11.75607 6.78737 12.29940
+Au 8.81706 5.09053 14.69910
+Au 10.28657 5.93895 17.09879
+Au 11.75607 6.78737 19.49849
+Au 8.81706 5.09053 21.89819
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Au(111), 7 layers</b>: Au<sub>7</sub>, 7 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<figure class="mol"><div class="mol3d" data-cell="[[8.81705589, 0.0, 0.0], [0.0, 8.81705589, 0.0], [0.0, 0.0, 27.4692]]" data-view="side"><script type="text/plain" class="xyz">63
+from POSCAR
+Au 0.00000 0.00000 7.50000
+Au 1.46951 1.46951 9.57820
+Au 0.00000 0.00000 11.65640
+Au 1.46951 1.46951 13.73460
+Au 0.00000 0.00000 15.81280
+Au 1.46951 1.46951 17.89100
+Au 0.00000 0.00000 19.96920
+Au 0.00000 2.93902 7.50000
+Au 1.46951 4.40853 9.57820
+Au 0.00000 2.93902 11.65640
+Au 1.46951 4.40853 13.73460
+Au 0.00000 2.93902 15.81280
+Au 1.46951 4.40853 17.89100
+Au 0.00000 2.93902 19.96920
+Au 0.00000 5.87804 7.50000
+Au 1.46951 7.34755 9.57820
+Au 0.00000 5.87804 11.65640
+Au 1.46951 7.34755 13.73460
+Au 0.00000 5.87804 15.81280
+Au 1.46951 7.34755 17.89100
+Au 0.00000 5.87804 19.96920
+Au 2.93902 0.00000 7.50000
+Au 4.40853 1.46951 9.57820
+Au 2.93902 0.00000 11.65640
+Au 4.40853 1.46951 13.73460
+Au 2.93902 0.00000 15.81280
+Au 4.40853 1.46951 17.89100
+Au 2.93902 0.00000 19.96920
+Au 2.93902 2.93902 7.50000
+Au 4.40853 4.40853 9.57820
+Au 2.93902 2.93902 11.65640
+Au 4.40853 4.40853 13.73460
+Au 2.93902 2.93902 15.81280
+Au 4.40853 4.40853 17.89100
+Au 2.93902 2.93902 19.96920
+Au 2.93902 5.87804 7.50000
+Au 4.40853 7.34755 9.57820
+Au 2.93902 5.87804 11.65640
+Au 4.40853 7.34755 13.73460
+Au 2.93902 5.87804 15.81280
+Au 4.40853 7.34755 17.89100
+Au 2.93902 5.87804 19.96920
+Au 5.87804 0.00000 7.50000
+Au 7.34755 1.46951 9.57820
+Au 5.87804 0.00000 11.65640
+Au 7.34755 1.46951 13.73460
+Au 5.87804 0.00000 15.81280
+Au 7.34755 1.46951 17.89100
+Au 5.87804 0.00000 19.96920
+Au 5.87804 2.93902 7.50000
+Au 7.34755 4.40853 9.57820
+Au 5.87804 2.93902 11.65640
+Au 7.34755 4.40853 13.73460
+Au 5.87804 2.93902 15.81280
+Au 7.34755 4.40853 17.89100
+Au 5.87804 2.93902 19.96920
+Au 5.87804 5.87804 7.50000
+Au 7.34755 7.34755 9.57820
+Au 5.87804 5.87804 11.65640
+Au 7.34755 7.34755 13.73460
+Au 5.87804 5.87804 15.81280
+Au 7.34755 7.34755 17.89100
+Au 5.87804 5.87804 19.96920
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Au(100), 7 layers</b>: Au<sub>7</sub>, 7 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<figure class="mol"><div class="mol3d" data-cell="[[8.81705589, 0.0, 0.0], [0.0, 8.3128, 0.0], [0.0, 0.0, 23.81705588]]" data-view="side"><script type="text/plain" class="xyz">42
+from POSCAR
+Au 0.00000 0.00000 7.50000
+Au 1.46951 2.07820 8.96951
+Au 0.00000 0.00000 10.43902
+Au 1.46951 2.07820 11.90853
+Au 0.00000 0.00000 13.37804
+Au 1.46951 2.07820 14.84755
+Au 0.00000 0.00000 16.31706
+Au 0.00000 4.15640 7.50000
+Au 1.46951 6.23460 8.96951
+Au 0.00000 4.15640 10.43902
+Au 1.46951 6.23460 11.90853
+Au 0.00000 4.15640 13.37804
+Au 1.46951 6.23460 14.84755
+Au 0.00000 4.15640 16.31706
+Au 2.93902 0.00000 7.50000
+Au 4.40853 2.07820 8.96951
+Au 2.93902 0.00000 10.43902
+Au 4.40853 2.07820 11.90853
+Au 2.93902 0.00000 13.37804
+Au 4.40853 2.07820 14.84755
+Au 2.93902 0.00000 16.31706
+Au 2.93902 4.15640 7.50000
+Au 4.40853 6.23460 8.96951
+Au 2.93902 4.15640 10.43902
+Au 4.40853 6.23460 11.90853
+Au 2.93902 4.15640 13.37804
+Au 4.40853 6.23460 14.84755
+Au 2.93902 4.15640 16.31706
+Au 5.87804 0.00000 7.50000
+Au 7.34755 2.07820 8.96951
+Au 5.87804 0.00000 10.43902
+Au 7.34755 2.07820 11.90853
+Au 5.87804 0.00000 13.37804
+Au 7.34755 2.07820 14.84755
+Au 5.87804 0.00000 16.31706
+Au 5.87804 4.15640 7.50000
+Au 7.34755 6.23460 8.96951
+Au 5.87804 4.15640 10.43902
+Au 7.34755 6.23460 11.90853
+Au 5.87804 4.15640 13.37804
+Au 7.34755 6.23460 14.84755
+Au 5.87804 4.15640 16.31706
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Au(110), 7 layers</b>: Au<sub>7</sub>, 7 atoms in the cell — shown as 3×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure></div>
+<details class="script"><summary>Input files in <code>au_surf_case/110/layers/N07/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au(110) 7 layers
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = 1
+SIGMA = 0.1
+IBRION = -1
+NSW = 0</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 11 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au(110) 7 layers, 15.0 A vacuum, a=4.1564</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.93901863 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  0.00000000 4.15640000 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 23.81705588</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Au</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  7</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 7.50000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.46950931 2.07820000 8.96950931</code></td><td>atom 2 position</td></tr><tr><td><code>  0.00000000 0.00000000 10.43901863</code></td><td>atom 3 position</td></tr><tr><td><code>  1.46950931 2.07820000 11.90852794</code></td><td>atom 4 position</td></tr><tr><td><code>  0.00000000 0.00000000 13.37803725</code></td><td>atom 5 position</td></tr><tr><td><code>  1.46950931 2.07820000 14.84754656</code></td><td>atom 6 position</td></tr><tr><td><code>  0.00000000 0.00000000 16.31705588</code></td><td>atom 7 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au</pre></div><p class=fnote>k-meshes: 15×15×1 for (111) and (100), 15×11×1 for the rectangular (110) cell.</p></details>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for d in au_surf_case/*/bulk_oriented au_surf_case/*/layers/N* au_surf_case/*/vacuum/V*; do (cd $d &amp;&amp; sbatch vasp4.sh); done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for d in au_surf_case/*/bulk_oriented au_surf_case/*/layers/N* au_surf_case/*/vacuum/V*; do (cd $d &amp;&amp; sbatch vasp4.sh); done</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_surf_case/111</code></td><td>32</td><td>44 min 28 s (1 GPU, 4 cores)</td><td>1 h 27 min</td></tr><tr><td><code>au_surf_case/100</code></td><td>14</td><td>17 min 58 s (1 GPU)</td><td>44 min 38 s</td></tr><tr><td><code>au_surf_case/110</code></td><td>13</td><td>42 min 07 s (4 cores)</td><td>42 min 07 s</td></tr></table><p class="fnote">One after another on 4 cores: about 2 h 54 min. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<figure class="plot"><img src="plots/au_surface_layers_vacuum.png" alt="γ against slab thickness (15 Å vacuum) and against vacuum (7 layers), PBE." loading="lazy"><figcaption>γ against slab thickness (15 Å vacuum) and against vacuum (7 layers), PBE.</figcaption></figure>
+<figure class="plot"><img src="plots/au_surface_excess.png" alt="Linear-fit route: E&lt;sub&gt;slab&lt;/sub&gt; − N e&lt;sub&gt;bulk&lt;/sub&gt; against N; the line is fitted to N ≥ 7." loading="lazy"><figcaption>Linear-fit route: E<sub>slab</sub> − N e<sub>bulk</sub> against N; the line is fitted to N ≥ 7.</figcaption></figure>
+<table class="tags"><tr><th>surface</th><th>N=3</th><th>5</th><th>7</th><th>9</th><th>11</th><th>13</th><th>linear fit</th><th>relaxed N=7</th></tr><tr><td>Au(111)</td><td>0.692</td><td>0.679</td><td>0.695</td><td>0.708</td><td>0.691</td><td>0.674</td><td>0.731</td><td>0.693</td></tr><tr><td>Au(100)</td><td>0.888</td><td>0.864</td><td>0.863</td><td>0.858</td><td>0.867</td><td>0.861</td><td>0.861</td><td>0.859</td></tr><tr><td>Au(110)</td><td>0.967</td><td>0.947</td><td>0.943</td><td>0.953</td><td>0.942</td><td>0.939</td><td>0.955</td><td>–</td></tr></table>
+<p class="fnote">γ in J/m<sup>2</sup>, PBE. Ordering γ(111) &lt; γ(100) &lt; γ(110) follows the number of bonds cut per area.
+Relaxation lowers γ only slightly for a noble metal.</p>
+<p>Published PBE values for comparison <span class="cite">[tran2016]</span>: Au(111) 0.74 J/m<sup>2</sup> (PBE slabs (Materials Project database)); Au(100) 0.86 J/m<sup>2</sup> (PBE, unreconstructed (100)); Au(110) 0.83 J/m<sup>2</sup> (PBE, (1×2) missing-row (110), not the 1×1 surface computed here). Different slab thickness, k-mesh and PAW settings explain differences of a few hundredths of a J/m<sup>2</sup>.</p>
+<figure class="plot"><img src="plots/au111_k_ediff_ediffg.png" alt="Left: k-mesh (bulk reference on the matching mesh). Middle: EDIFF changes γ by less than 0.1 mJ/m&lt;sup&gt;2&lt;/sup&gt; but costs more SCF steps. Right: the force criterion EDIFFG changes the number of ionic steps far more than γ." loading="lazy"><figcaption>Left: k-mesh (bulk reference on the matching mesh). Middle: EDIFF changes γ by less than 0.1 mJ/m<sup>2</sup> but costs more SCF steps. Right: the force criterion EDIFFG changes the number of ionic steps far more than γ.</figcaption></figure>
+</div></details><details class="au-sec" id="au-c2"><summary>Case study C2. How the functional changes everything: a<sub>0</sub>, B, E<sub>coh</sub>, γ(111)</summary><div class="au-body">
+<p><b>Parallel to</b> <a href="S05.09.html">T: Van der Waals dispersion</a> and <a href="S07.07.html">T: Hybrid functionals</a>.
+Each functional's Au(111) slab (7 layers) is built at that functional's own a<sub>0</sub>.</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do
+  (cd au_func/$f/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)
+  (cd au_func/$f/au111_N7 &amp;&amp; sbatch vasp4.sh)
+done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for f in LDA PBE PBEsol r2SCAN PBE-D3BJ; do</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  (cd au_func/$f/bulk_oriented_111 &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">  (cd au_func/$f/au111_N7 &amp;&amp; sbatch vasp4.sh)</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">done</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_func</code></td><td>10</td><td>12 min 14 s (1 GPU)</td><td>12 min 31 s</td></tr></table><p class="fnote">One after another on 4 cores: about 12 min 31 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<figure class="plot"><img src="plots/au111_gamma_functionals.png" alt="γ(111) with five functionals." loading="lazy"><figcaption>γ(111) with five functionals.</figcaption></figure>
+<table class="tags"><tr><th>functional</th><th>a<sub>0</sub> (Å)</th><th>γ(111) (J/m<sup>2</sup>)</th><th>E<sub>coh</sub> (eV)</th></tr><tr><td>LDA</td><td>4.050</td><td>1.121</td><td>4.31</td></tr><tr><td>PBE</td><td>4.156</td><td>0.695</td><td>3.03</td></tr><tr><td>PBEsol</td><td>4.080</td><td>0.972</td><td>3.72</td></tr><tr><td>r2SCAN</td><td>4.127</td><td>0.855</td><td>3.42</td></tr><tr><td>PBE-D3BJ</td><td>4.100</td><td>1.344</td><td>3.68</td></tr></table>
+<p>Why does D3 raise γ so much? D3 adds an attraction between every pair of atoms within a long cutoff. An atom at the
+surface has lost all its partners on the vacuum side, so the slab loses much more D3 energy than its few broken
+nearest-neighbour bonds suggest. In a metal, where PBE already describes much of this binding, D3 counts some of it twice.
+Treat dispersion-corrected surface energies of metals with care.</p>
+<h4>Against experiment</h4>
+<table class="tags"><tr><th>functional</th><th>a<sub>0</sub> (Å)</th><th>B (GPa)</th><th>B′</th><th>E<sub>coh</sub> (eV/atom)</th></tr><tr><td>LDA</td><td>4.050</td><td>192</td><td>5.83</td><td>4.31</td></tr><tr><td>PBE</td><td>4.156</td><td>138</td><td>5.86</td><td>3.03</td></tr><tr><td>PBEsol</td><td>4.080</td><td>174</td><td>5.99</td><td>3.72</td></tr><tr><td>r2SCAN</td><td>4.127</td><td>153</td><td>5.86</td><td>3.42</td></tr><tr><td>PBE-D3BJ</td><td>4.100</td><td>161</td><td>5.89</td><td>3.68</td></tr><tr><td><b>experiment</b></td><td>4.061 (RT 4.079)</td><td>–</td><td>–</td><td>3.81</td></tr></table>
+<p class='fnote'>Experimental values: a<sub>0</sub> experiment with the zero-point expansion removed (phonon model) <span class="cite">[hao2012]</span>, room temperature x-ray powder, 25 °C <span class="cite">[swanson1953]</span>; E<sub>coh</sub> thermochemical, 0 K, ±0.01 eV <span class="cite">[brewer1977]</span>. We have not yet verified an experimental bulk modulus against its source, so that column is left empty.</p>
+<figure class="plot"><img src="plots/au_exp_errors.png" alt="Signed error against experiment. LDA over-binds (short, stiff, too strongly bound), PBE under-binds; PBEsol, r2SCAN and D3 sit between." loading="lazy"><figcaption>Signed error against experiment. LDA over-binds (short, stiff, too strongly bound), PBE under-binds; PBEsol, r2SCAN and D3 sit between.</figcaption></figure>
+<p>What the numbers say: the closest lattice constant comes from LDA (-0.3 %), the closest cohesive energy from PBEsol (-2.4 %). LDA makes gold +13 % too strongly bound, PBE -20 % too weakly. Each functional has its own pattern of errors, so choose for the property you need and always say which functional you used. Remember the calculations have no spin–orbit coupling and static nuclei, which also shift these numbers.</p>
+</div></details><details class="au-sec" id="au-c3"><summary>Case study C3. The Au/Cu interface: work of adhesion and interface energy</summary><div class="au-body">
+<div class="callout need"><b>Read first:</b> A coherent p(1×1) Au(111)/Cu(111) cell strains the metals by 6–13 %. This is a model for learning how W<sub>adh</sub> and γ<sub>int</sub> are computed, not a prediction for a real Au/Cu contact, which would relieve the misfit with dislocations (and Au and Cu also form alloys).</div>
+<div class="grid2"><figure class="mol"><div class="mol3d" data-cell="[[8.264982269999999, 0.0, 0.0], [4.13249112, 7.1576846100000004, 0.0], [0.0, 0.0, 39.74387576]]" data-view="side"><script type="text/plain" class="xyz">108
+from POSCAR
+Au 0.00000 0.00000 7.50000
+Au 1.37750 0.79530 9.89970
+Au 2.75499 1.59060 12.29940
+Au 0.00000 0.00000 14.69910
+Au 1.37750 0.79530 17.09879
+Au 2.75499 1.59060 19.49849
+Cu 0.00000 0.00000 21.74794
+Cu 1.37750 0.79530 23.84712
+Cu 2.75499 1.59060 25.94631
+Cu 0.00000 0.00000 28.04550
+Cu 1.37750 0.79530 30.14469
+Cu 2.75499 1.59060 32.24388
+Au 1.37750 2.38589 7.50000
+Au 2.75499 3.18119 9.89970
+Au 4.13249 3.97649 12.29940
+Au 1.37750 2.38589 14.69910
+Au 2.75499 3.18119 17.09879
+Au 4.13249 3.97649 19.49849
+Cu 1.37750 2.38589 21.74794
+Cu 2.75499 3.18119 23.84712
+Cu 4.13249 3.97649 25.94631
+Cu 1.37750 2.38589 28.04550
+Cu 2.75499 3.18119 30.14469
+Cu 4.13249 3.97649 32.24388
+Au 2.75499 4.77179 7.50000
+Au 4.13249 5.56709 9.89970
+Au 5.50999 6.36239 12.29940
+Au 2.75499 4.77179 14.69910
+Au 4.13249 5.56709 17.09879
+Au 5.50999 6.36239 19.49849
+Cu 2.75499 4.77179 21.74794
+Cu 4.13249 5.56709 23.84712
+Cu 5.50999 6.36239 25.94631
+Cu 2.75499 4.77179 28.04550
+Cu 4.13249 5.56709 30.14469
+Cu 5.50999 6.36239 32.24388
+Au 2.75499 0.00000 7.50000
+Au 4.13249 0.79530 9.89970
+Au 5.50999 1.59060 12.29940
+Au 2.75499 0.00000 14.69910
+Au 4.13249 0.79530 17.09879
+Au 5.50999 1.59060 19.49849
+Cu 2.75499 0.00000 21.74794
+Cu 4.13249 0.79530 23.84712
+Cu 5.50999 1.59060 25.94631
+Cu 2.75499 0.00000 28.04550
+Cu 4.13249 0.79530 30.14469
+Cu 5.50999 1.59060 32.24388
+Au 4.13249 2.38589 7.50000
+Au 5.50999 3.18119 9.89970
+Au 6.88749 3.97649 12.29940
+Au 4.13249 2.38589 14.69910
+Au 5.50999 3.18119 17.09879
+Au 6.88749 3.97649 19.49849
+Cu 4.13249 2.38589 21.74794
+Cu 5.50999 3.18119 23.84712
+Cu 6.88749 3.97649 25.94631
+Cu 4.13249 2.38589 28.04550
+Cu 5.50999 3.18119 30.14469
+Cu 6.88749 3.97649 32.24388
+Au 5.50999 4.77179 7.50000
+Au 6.88749 5.56709 9.89970
+Au 8.26498 6.36239 12.29940
+Au 5.50999 4.77179 14.69910
+Au 6.88749 5.56709 17.09879
+Au 8.26498 6.36239 19.49849
+Cu 5.50999 4.77179 21.74794
+Cu 6.88749 5.56709 23.84712
+Cu 8.26498 6.36239 25.94631
+Cu 5.50999 4.77179 28.04550
+Cu 6.88749 5.56709 30.14469
+Cu 8.26498 6.36239 32.24388
+Au 5.50999 0.00000 7.50000
+Au 6.88749 0.79530 9.89970
+Au 8.26498 1.59060 12.29940
+Au 5.50999 0.00000 14.69910
+Au 6.88749 0.79530 17.09879
+Au 8.26498 1.59060 19.49849
+Cu 5.50999 0.00000 21.74794
+Cu 6.88749 0.79530 23.84712
+Cu 8.26498 1.59060 25.94631
+Cu 5.50999 0.00000 28.04550
+Cu 6.88749 0.79530 30.14469
+Cu 8.26498 1.59060 32.24388
+Au 6.88749 2.38589 7.50000
+Au 8.26498 3.18119 9.89970
+Au 9.64248 3.97649 12.29940
+Au 6.88749 2.38589 14.69910
+Au 8.26498 3.18119 17.09879
+Au 9.64248 3.97649 19.49849
+Cu 6.88749 2.38589 21.74794
+Cu 8.26498 3.18119 23.84712
+Cu 9.64248 3.97649 25.94631
+Cu 6.88749 2.38589 28.04550
+Cu 8.26498 3.18119 30.14469
+Cu 9.64248 3.97649 32.24388
+Au 8.26498 4.77179 7.50000
+Au 9.64248 5.56709 9.89970
+Au 11.01998 6.36239 12.29940
+Au 8.26498 4.77179 14.69910
+Au 9.64248 5.56709 17.09879
+Au 11.01998 6.36239 19.49849
+Cu 8.26498 4.77179 21.74794
+Cu 9.64248 5.56709 23.84712
+Cu 11.01998 6.36239 25.94631
+Cu 8.26498 4.77179 28.04550
+Cu 9.64248 5.56709 30.14469
+Cu 11.01998 6.36239 32.24388
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Au6/Cu6 slab with vacuum (dipole-corrected)</b>: Au<sub>6</sub> Cu<sub>6</sub>, 12 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure>
+<figure class="mol"><div class="mol3d" data-cell="[[8.264982269999999, 0.0, 0.0], [4.13249112, 7.1576846100000004, 0.0], [0.0, 0.0, 26.99331902]]" data-view="side"><script type="text/plain" class="xyz">108
+from POSCAR
+Au 0.00000 0.00000 0.00000
+Au 1.37750 0.79530 2.39970
+Au 2.75499 1.59060 4.79940
+Au 0.00000 0.00000 7.19910
+Au 1.37750 0.79530 9.59879
+Au 2.75499 1.59060 11.99849
+Cu 0.00000 0.00000 14.24794
+Cu 1.37750 0.79530 16.34712
+Cu 2.75499 1.59060 18.44631
+Cu 0.00000 0.00000 20.54550
+Cu 1.37750 0.79530 22.64469
+Cu 2.75499 1.59060 24.74388
+Au 1.37750 2.38589 0.00000
+Au 2.75499 3.18119 2.39970
+Au 4.13249 3.97649 4.79940
+Au 1.37750 2.38589 7.19910
+Au 2.75499 3.18119 9.59879
+Au 4.13249 3.97649 11.99849
+Cu 1.37750 2.38589 14.24794
+Cu 2.75499 3.18119 16.34712
+Cu 4.13249 3.97649 18.44631
+Cu 1.37750 2.38589 20.54550
+Cu 2.75499 3.18119 22.64469
+Cu 4.13249 3.97649 24.74388
+Au 2.75499 4.77179 0.00000
+Au 4.13249 5.56709 2.39970
+Au 5.50999 6.36239 4.79940
+Au 2.75499 4.77179 7.19910
+Au 4.13249 5.56709 9.59879
+Au 5.50999 6.36239 11.99849
+Cu 2.75499 4.77179 14.24794
+Cu 4.13249 5.56709 16.34712
+Cu 5.50999 6.36239 18.44631
+Cu 2.75499 4.77179 20.54550
+Cu 4.13249 5.56709 22.64469
+Cu 5.50999 6.36239 24.74388
+Au 2.75499 0.00000 0.00000
+Au 4.13249 0.79530 2.39970
+Au 5.50999 1.59060 4.79940
+Au 2.75499 0.00000 7.19910
+Au 4.13249 0.79530 9.59879
+Au 5.50999 1.59060 11.99849
+Cu 2.75499 0.00000 14.24794
+Cu 4.13249 0.79530 16.34712
+Cu 5.50999 1.59060 18.44631
+Cu 2.75499 0.00000 20.54550
+Cu 4.13249 0.79530 22.64469
+Cu 5.50999 1.59060 24.74388
+Au 4.13249 2.38589 0.00000
+Au 5.50999 3.18119 2.39970
+Au 6.88749 3.97649 4.79940
+Au 4.13249 2.38589 7.19910
+Au 5.50999 3.18119 9.59879
+Au 6.88749 3.97649 11.99849
+Cu 4.13249 2.38589 14.24794
+Cu 5.50999 3.18119 16.34712
+Cu 6.88749 3.97649 18.44631
+Cu 4.13249 2.38589 20.54550
+Cu 5.50999 3.18119 22.64469
+Cu 6.88749 3.97649 24.74388
+Au 5.50999 4.77179 0.00000
+Au 6.88749 5.56709 2.39970
+Au 8.26498 6.36239 4.79940
+Au 5.50999 4.77179 7.19910
+Au 6.88749 5.56709 9.59879
+Au 8.26498 6.36239 11.99849
+Cu 5.50999 4.77179 14.24794
+Cu 6.88749 5.56709 16.34712
+Cu 8.26498 6.36239 18.44631
+Cu 5.50999 4.77179 20.54550
+Cu 6.88749 5.56709 22.64469
+Cu 8.26498 6.36239 24.74388
+Au 5.50999 0.00000 0.00000
+Au 6.88749 0.79530 2.39970
+Au 8.26498 1.59060 4.79940
+Au 5.50999 0.00000 7.19910
+Au 6.88749 0.79530 9.59879
+Au 8.26498 1.59060 11.99849
+Cu 5.50999 0.00000 14.24794
+Cu 6.88749 0.79530 16.34712
+Cu 8.26498 1.59060 18.44631
+Cu 5.50999 0.00000 20.54550
+Cu 6.88749 0.79530 22.64469
+Cu 8.26498 1.59060 24.74388
+Au 6.88749 2.38589 0.00000
+Au 8.26498 3.18119 2.39970
+Au 9.64248 3.97649 4.79940
+Au 6.88749 2.38589 7.19910
+Au 8.26498 3.18119 9.59879
+Au 9.64248 3.97649 11.99849
+Cu 6.88749 2.38589 14.24794
+Cu 8.26498 3.18119 16.34712
+Cu 9.64248 3.97649 18.44631
+Cu 6.88749 2.38589 20.54550
+Cu 8.26498 3.18119 22.64469
+Cu 9.64248 3.97649 24.74388
+Au 8.26498 4.77179 0.00000
+Au 9.64248 5.56709 2.39970
+Au 11.01998 6.36239 4.79940
+Au 8.26498 4.77179 7.19910
+Au 9.64248 5.56709 9.59879
+Au 11.01998 6.36239 11.99849
+Cu 8.26498 4.77179 14.24794
+Cu 9.64248 5.56709 16.34712
+Cu 11.01998 6.36239 18.44631
+Cu 8.26498 4.77179 20.54550
+Cu 9.64248 5.56709 22.64469
+Cu 11.01998 6.36239 24.74388
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://3Dmol.org/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>6Au/6Cu superlattice (two interfaces)</b>: Au<sub>6</sub> Cu<sub>6</sub>, 12 atoms in the cell — shown as 3×3×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure></div>
+<details class="script"><summary>Input files in <code>au_cu_iface/avg/slab_Au6Cu6/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = Au6/Cu6 bilayer slab
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = 1
+SIGMA = 0.1
+IBRION = 2
+NSW = 80
+EDIFFG = -0.02
+ISIF = 2
+IDIPOL = 3
+LDIPOL = .TRUE.   ! Au and Cu faces differ: correct the dipole across the vacuum
+DIPOL = 0.5 0.5 0.5095</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Au6Cu6 slab</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.75499409 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.37749704 2.38589487 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 39.74387576</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Au Cu</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  6 6</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 7.50000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.37749704 0.79529829 9.89969866</code></td><td>atom 2 position</td></tr><tr><td><code>  2.75499409 1.59059658 12.29939732</code></td><td>atom 3 position</td></tr><tr><td><code>  0.00000000 0.00000000 14.69909598</code></td><td>atom 4 position</td></tr><tr><td><code>  1.37749704 0.79529829 17.09879464</code></td><td>atom 5 position</td></tr><tr><td><code>  2.75499409 1.59059658 19.49849329</code></td><td>atom 6 position</td></tr><tr><td><code>  0.00000000 0.00000000 21.74793655</code></td><td>atom 7 position</td></tr><tr><td><code>  1.37749704 0.79529829 23.84712439</code></td><td>atom 8 position</td></tr><tr><td><code>  2.75499409 1.59059658 25.94631223</code></td><td>atom 9 position</td></tr><tr><td><code>  0.00000000 0.00000000 28.04550008</code></td><td>atom 10 position</td></tr><tr><td><code>  1.37749704 0.79529829 30.14468792</code></td><td>atom 11 position</td></tr><tr><td><code>  2.75499409 1.59059658 32.24387576</code></td><td>atom 12 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Au Cu</pre></div><p class=fnote>IDIPOL = 3, LDIPOL = .TRUE.: the slab is asymmetric (Au on one side, Cu on the other), so a dipole correction removes the artificial field across the vacuum.</p></details>
+<details class="script"><summary>Input files in <code>au_cu_iface/avg/bulk_Cu_strained/</code> (click to show)</summary><div class="file "><div class="fname">INCAR</div><pre>SYSTEM = strained Cu bulk (111)
+GGA = PE
+PREC = Accurate
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Normal
+LREAL = .FALSE.
+LASPH = .TRUE.
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ISMEAR = 1
+SIGMA = 0.1
+IBRION = 2
+NSW = 80
+EDIFFG = -0.02
+ISIF = 3
+LATTICE_CONSTRAINTS = .FALSE. .FALSE. .TRUE.   ! relax c only, in-plane fixed</pre></div><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred mesh</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>15 15 7</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file"><div class="fname">POSCAR — line by line</div><table class="anno"><tr><td><code>Cu strained</code></td><td>comment line (free text, ignored by VASP)</td></tr><tr><td><code>1.0</code></td><td>scaling factor (multiplies every lattice vector; 1.0 = vectors are in Å)</td></tr><tr><td><code>  2.75499409 0.00000000 0.00000000</code></td><td>lattice vector a1 (Å)</td></tr><tr><td><code>  1.37749704 2.38589487 0.00000000</code></td><td>lattice vector a2 (Å)</td></tr><tr><td><code>  0.00000000 0.00000000 6.29756353</code></td><td>lattice vector a3 (Å)</td></tr><tr><td><code>  Cu</code></td><td>species, in the same order as the POTCAR</td></tr><tr><td><code>  3</code></td><td>number of atoms of each species</td></tr><tr><td><code>Cartesian</code></td><td>Cartesian = coordinates in Å</td></tr><tr><td><code>  0.00000000 0.00000000 0.00000000</code></td><td>atom 1 position</td></tr><tr><td><code>  1.37749704 0.79529829 2.09918784</code></td><td>atom 2 position</td></tr><tr><td><code>  2.75499409 1.59059658 4.19837569</code></td><td>atom 3 position</td></tr></table></div><div class="file "><div class="fname">POTCAR.spec</div><pre>library: potpaw_PBE.64
+datasets: Cu</pre></div><p class=fnote>ISIF = 3 with LATTICE_CONSTRAINTS = .FALSE. .FALSE. .TRUE.: the in-plane lattice stays fixed, only c relaxes.</p></details>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for t in avg Cu_matched; do for d in au_cu_iface/$t/*; do (cd $d &amp;&amp; sbatch vasp4.sh); done; done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for t in avg Cu_matched; do for d in au_cu_iface/$t/*; do (cd $d &amp;&amp; sbatch vasp4.sh); done; done</span></div></div></div>
+<details class="script compute"><summary>Compute time (click to show)</summary><table class="tags"><tr><th>folders</th><th>runs</th><th>measured (hardware)</th><th>on 4 cores (estimate)</th></tr><tr><td><code>au_cu_iface</code></td><td>6</td><td>11 min 25 s (1 GPU, 4 cores)</td><td>26 min 13 s</td></tr></table><p class="fnote">One after another on 4 cores: about 26 min 13 s. 4-core times for GPU runs are estimated from our own 4-core runs: the time per SCF iteration of a 4-core run of the same kind (or, failing that, a power law N<sup>1.3</sup> in the atom count N fitted to 28 runs) times the run's SCF iteration count; expect ±50 %.</p></details>
+<p><i>Interface runs still in progress.</i></p>
+<p class="fnote">Check the Dupré relation yourself: W<sub>adh</sub> &asymp; γ<sub>Au</sub> + γ<sub>Cu</sub> − γ<sub>int</sub>, with all three at the same strain.</p>
+</div></details>
+<h3>References</h3><ul class="refs"><li><b>[ceperley1980]</b> Ceperley, D. M. and Alder, B. J. (1980). <i>Ground State of the Electron Gas by a Stochastic Method</i>. Physical Review Letters, 45, 566–569. <a href="https://doi.org/10.1103/physrevlett.45.566">doi:10.1103/physrevlett.45.566</a></li><li><b>[perdew1981]</b> Perdew, J. P. and Zunger, Alex (1981). <i>Self-interaction correction to density-functional approximations for many-electron systems</i>. Physical Review B, 23, 5048–5079. <a href="https://doi.org/10.1103/physrevb.23.5048">doi:10.1103/physrevb.23.5048</a></li><li><b>[pbe1996]</b> Perdew, John P. et al. (1996). <i>Generalized Gradient Approximation Made Simple</i>. Physical Review Letters, 77, 3865–3868. <a href="https://doi.org/10.1103/physrevlett.77.3865">doi:10.1103/physrevlett.77.3865</a></li><li><b>[pbesol2008]</b> Perdew, John P. et al. (2008). <i>Restoring the Density-Gradient Expansion for Exchange in Solids and Surfaces</i>. Physical Review Letters, 100. <a href="https://doi.org/10.1103/physrevlett.100.136406">doi:10.1103/physrevlett.100.136406</a></li><li><b>[sun2015scan]</b> Sun, Jianwei et al. (2015). <i>Strongly Constrained and Appropriately Normed Semilocal Density Functional</i>. Physical Review Letters, 115, 036402. <a href="https://doi.org/10.1103/PhysRevLett.115.036402">doi:10.1103/PhysRevLett.115.036402</a></li><li><b>[furness2020r2scan]</b> Furness, James W. et al. (2020). <i>Accurate and Numerically Efficient r$^2$SCAN Meta-Generalized Gradient Approximation</i>. The Journal of Physical Chemistry Letters, 11, 8208--8215. <a href="https://doi.org/10.1021/acs.jpclett.0c02405">doi:10.1021/acs.jpclett.0c02405</a></li><li><b>[grimme2010]</b> Grimme, Stefan et al. (2010). <i>A consistent and accurate ab initio parametrization of density functional dispersion correction (DFT-D) for the 94 elements H-Pu</i>. The Journal of Chemical Physics, 132. <a href="https://doi.org/10.1063/1.3382344">doi:10.1063/1.3382344</a></li><li><b>[grimme2011bj]</b> Grimme, Stefan et al. (2011). <i>Effect of the damping function in dispersion corrected density functional theory</i>. Journal of Computational Chemistry, 32, 1456--1465. <a href="https://doi.org/10.1002/jcc.21759">doi:10.1002/jcc.21759</a></li><li><b>[perdew2001ladder]</b> Perdew, John P. (2001). <i>Jacob’s ladder of density functional approximations for the exchange-correlation energy</i>. AIP, 577, 1–20. <a href="https://doi.org/10.1063/1.1390175">doi:10.1063/1.1390175</a></li><li><b>[monkhorst1976]</b> Monkhorst, Hendrik J. and Pack, James D. (1976). <i>Special points for Brillouin-zone integrations</i>. Physical Review B, 13, 5188–5192. <a href="https://doi.org/10.1103/physrevb.13.5188">doi:10.1103/physrevb.13.5188</a></li><li><b>[methfessel1989]</b> Methfessel, M. and Paxton, A. T. (1989). <i>High-precision sampling for Brillouin-zone integration in metals</i>. Physical Review B, 40, 3616–3621. <a href="https://doi.org/10.1103/physrevb.40.3616">doi:10.1103/physrevb.40.3616</a></li><li><b>[blochl1994tetra]</b> Bl\&quot;ochl, Peter E. et al. (1994). <i>Improved tetrahedron method for Brillouin-zone integrations</i>. Physical Review B, 49, 16223--16233. <a href="https://doi.org/10.1103/PhysRevB.49.16223">doi:10.1103/PhysRevB.49.16223</a></li><li><b>[birch1947]</b> Birch, Francis (1947). <i>Finite Elastic Strain of Cubic Crystals</i>. Physical Review, 71, 809–824. <a href="https://doi.org/10.1103/physrev.71.809">doi:10.1103/physrev.71.809</a></li><li><b>[fiorentini1996]</b> Fiorentini, Vincenzo and Methfessel, M (1996). <i>Extracting convergent surface energies from slab calculations</i>. Journal of Physics: Condensed Matter, 8, 6525–6529. <a href="https://doi.org/10.1088/0953-8984/8/36/005">doi:10.1088/0953-8984/8/36/005</a></li><li><b>[csonka2009]</b> Csonka, G\&#x27;abor I. et al. (2009). <i>Assessing the performance of recent density functionals for bulk solids</i>. Physical Review B, 79, 155107. <a href="https://doi.org/10.1103/physrevb.79.155107">doi:10.1103/physrevb.79.155107</a></li><li><b>[hao2012]</b> Hao, Pan et al. (2012). <i>Lattice constants from semilocal density functionals with zero-point phonon correction</i>. Physical Review B, 85, 014111. <a href="https://doi.org/10.1103/physrevb.85.014111">doi:10.1103/physrevb.85.014111</a></li><li><b>[hammer1995nature]</b> Hammer, B. and Norskov, J. K. (1995). <i>Why gold is the noblest of all the metals</i>. Nature, 376, 238–240. <a href="https://doi.org/10.1038/376238a0">doi:10.1038/376238a0</a></li><li><b>[barth1990]</b> Barth, J. V. et al. (1990). <i>Scanning tunneling microscopy observations on the reconstructed Au(111) surface: Atomic structure, long-range superstructure, rotational domains, and surface defects</i>. Physical Review B, 42, 9307--9318. <a href="https://doi.org/10.1103/PhysRevB.42.9307">doi:10.1103/PhysRevB.42.9307</a></li><li><b>[binnig1984au100]</b> Binnig, G. et al. (1984). <i>Real-space observation of the reconstruction of Au(100)</i>. Surface Science, 144, 321--335. <a href="https://doi.org/10.1016/0039-6028(84)90104-3">doi:10.1016/0039-6028(84)90104-3</a></li><li><b>[binnig1983au110]</b> Binnig, G. et al. (1983). <i>(111) facets as the origin of reconstructed Au(110) surfaces</i>. Surface Science, 131, L379--L384. <a href="https://doi.org/10.1016/0039-6028(83)90112-7">doi:10.1016/0039-6028(83)90112-7</a></li><li><b>[brewer1977]</b> Brewer, Leo (1977). <i>The Cohesive Energies of the Elements</i>. . <a href="https://escholarship.org/uc/item/08p2578m">https://escholarship.org/uc/item/08p2578m</a></li><li><b>[swanson1953]</b> Swanson, Howard E. and Tatge, Eleanor (1953). <i>Circular of the Bureau of Standards no. 539 volume 1: standard x-ray diffraction powder patterns</i>. . <a href="https://doi.org/10.6028/nbs.circ.539v1">doi:10.6028/nbs.circ.539v1</a></li><li><b>[tran2016]</b> Tran, Richard et al. (2016). <i>Surface energies of elemental crystals</i>. Scientific Data, 3, 160080. <a href="https://doi.org/10.1038/sdata.2016.80">doi:10.1038/sdata.2016.80</a></li></ul>
+
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

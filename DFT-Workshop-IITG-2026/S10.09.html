@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S10.09"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T14 · Molecular vibrations and free energy — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=7103081a3e">
+<link rel="stylesheet" href="assets/style.css?v=6445e2cfbf">
 <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=7103081a3e" defer></script>
-<script src="assets/config.js?v=7103081a3e"></script>
-<script src="assets/auth.js?v=7103081a3e" defer></script>
+<script src="assets/site.js?v=6445e2cfbf" defer></script>
+<script src="assets/config.js?v=6445e2cfbf"></script>
+<script src="assets/auth.js?v=6445e2cfbf" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><a href="tutorials.html">Tutorials</a><div class="dd"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a></div></div><a href="start-here.html">Start here</a><a href="au.html">Gold case study</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a></div></div></nav></header>
 <main><h1>T14 · Molecular vibrations and free energy</h1>
 
 <p class="meta">Tutorial T14 · Day 3, hands-on session from 14:00 IST · Advanced · about 25 min · inputs in <code>WS_in/tutorials/D2/S10/S10.09/</code></p>
 <p class="lead">From Delta E to Delta G: do zero-point and entropy change the story?</p>
 <p>Compute the vibrations of an H2 molecule in a box, keep the one real stretch, and use it with the tabulated entropy of H2 gas to go from ΔE to ΔG.</p>
+
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> A gas molecule has 3N degrees of freedom: for H<sub>2</sub> three translations, two rotations and one stretch. Only the stretch is a
 vibration. Its zero-point energy enters any reaction that consumes the molecule, and the large entropy of the gas, lost on
 adsorption, enters every free energy at finite temperature. Both are needed to turn ΔE into ΔG.
