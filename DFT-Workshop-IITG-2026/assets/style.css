@@ -263,3 +263,23 @@ table.recipes{border-collapse:collapse;width:100%;font-size:.92rem}table.recipes
   .wf{grid-template-columns:minmax(0,1fr)}.wf-arrow{transform:rotate(90deg);justify-self:center}
   .vg{grid-template-columns:minmax(0,1fr)}.vg-rail{position:static;max-height:none}.vg-right,.vg-main{grid-row:auto;grid-column:auto}
   .vg-rail a{display:inline-block}.vg-rail a.sub{display:none}.chiph{min-width:100%}}
+
+/* tag example figures (VASP glossary) */
+figure.tagfig{margin:.6rem 0 .2rem;max-width:560px}
+figure.tagfig img{width:100%;height:auto;border:1px solid var(--line,#d8dde3);border-radius:6px;background:#fff}
+figure.tagfig.small{max-width:380px}
+figure.tagfig figcaption{font-size:.85rem;color:var(--muted,#555);margin-top:.3rem;line-height:1.4}
+/* DFT glossary */
+.vg.two{grid-template-columns:220px minmax(0,1fr)}
+.dg-intro{max-width:70ch}
+dl.terms{margin:.6rem 0}
+dl.terms dt{font-weight:700;margin-top:1rem;scroll-margin-top:calc(var(--hdr,7rem) + .6rem)}
+dl.terms dd{margin:.25rem 0 0 1rem;line-height:1.55}
+.eq{display:flex;align-items:center;gap:1rem;margin:.7rem 0;padding:.55rem .8rem;
+  background:var(--soft,#f5f7fa);border-radius:6px;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;
+  font-size:1.08rem;overflow-x:auto;white-space:nowrap}
+.eq .eqb{margin:0 auto}.eq .eqn{color:var(--muted,#666);font-family:inherit;font-size:.9rem}
+sup.cite{font-size:.72em}
+ol.refs li{margin:.35rem 0;font-size:.92rem}
+ol.refs li:target,dl.terms dt:target{background:#fff6d6}
+@media (max-width:860px){.vg.two{grid-template-columns:minmax(0,1fr)}}
