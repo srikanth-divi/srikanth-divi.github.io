@@ -297,3 +297,27 @@ details.au-sec[open]>summary{border-bottom:1px solid var(--line);margin-bottom:.
 .cite{color:#666;font-size:.85em}
 ul.toc{columns:2;font-size:.92rem}@media(max-width:700px){ul.toc{columns:1}}
 .gcol { list-style: none; padding-left: 0; }
+/* the one-at-a-time view of the tutorials page, and pages shown inside it */
+html.embed header, html.embed footer { display: none; }
+html.embed body { margin: 0; }
+html.embed main { margin-top: 0; padding-top: .4rem; }
+html[data-view="single"] main > .xbar { display: none; }
+.ws-viewbar { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; }
+.ws-viewbar button.on { outline: 2px solid #1d6f42; font-weight: 700; }
+.one-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; margin: .2rem 0 .4rem; }
+.one-head .one-hide { margin-left: auto; }
+.one-pick { display: grid; grid-template-columns: 3fr 1fr; gap: .4rem 1.4rem; padding: .5rem .8rem; border: 1px solid #d8dde3; border-radius: 8px; background: #f8fafc; }
+.one-pick h3 { margin: .1rem 0 .35rem; font-size: 1rem; }
+.ocols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.2rem; }
+.ocol { list-style: none; margin: 0; padding: 0; }
+.ocol li { margin: 0 0 .22rem; line-height: 1.3; font-size: .92rem; }
+.ocol a, .one-g .fnote a { display: block; padding: .12rem .35rem; border-radius: 5px; text-decoration: none; }
+.one-g .fnote a { display: inline; }
+.ocol a:hover { background: #e7eef6; }
+.ocol a.one-on, .one-g a.one-on { background: #1d4f7a; color: #fff; }
+.one-bar { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: .6rem 0 .3rem; padding: .35rem .6rem; border-bottom: 2px solid #1d4f7a; }
+.one-bar .one-full { margin-left: auto; }
+.one-frame { display: block; width: 100%; border: 0; min-height: 400px; }
+.one-frame[hidden] { display: none; }
+@media (max-width: 860px) { .one-pick { grid-template-columns: 1fr; } .ocols { grid-template-columns: 1fr 1fr; } }
+[hidden] { display: none !important; }

@@ -67,7 +67,61 @@
     for (var i = 0; i < S.length; i++) for (var j = 0; j < S[i].pages.length; j++) if (done.indexOf(S[i].pages[j]) < 0) return S[i].pages[j];
     return null;
   }
-  function link(p) { return '<a href="' + esc(C.href[p]) + '">' + esc(C.titles[p]) + "</a>"; }
+  function hrefOf(p) { return VIEW === "single" && TIMED.indexOf(p) >= 0 ? "tutorials.html#" + p : C.href[p]; }
+  function link(p) { return '<a href="' + esc(hrefOf(p)) + '">' + esc(C.titles[p]) + "</a>"; }
+
+  // ------------------------------------------------------------ website view: "classic" or "single" (one tutorial at a time)
+  // The instructor chooses it for everyone (kept by the back end); the instructor can also look at either view without changing it.
+  var VIEW = "classic", LOOK = "ws2026-look";
+  var VNAME = { classic: "the classic list", single: "one tutorial at a time" };
+  function setView(v) {
+    VIEW = v === "single" ? "single" : "classic";
+    if (window.wsSetView) window.wsSetView(VIEW); else root.setAttribute("data-view", VIEW);
+    if (page !== "tutorials") document.querySelectorAll("a[data-ws-page]").forEach(function (lnk) {
+      lnk.setAttribute("href", hrefOf(lnk.getAttribute("data-ws-page")));
+    });
+  }
+  function chosenView(a) {
+    var look = null;
+    try { look = admin ? sessionStorage.getItem(LOOK) : null; } catch (e) {}
+    return look || a.view || "classic";
+  }
+  function viewBar(a) {
+    if (!admin) return;
+    document.querySelectorAll(".ws-viewbar").forEach(function (bar) {
+      bar.hidden = false;
+      var msg = bar.querySelector(".vb-msg");
+      function show() {
+        bar.querySelector(".vb-cur").textContent = VNAME[a.view || "classic"];
+        bar.querySelectorAll("button[data-view]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === (a.view || "classic")); });
+      }
+      show();
+      viewBar.refresh = show;
+      bar.querySelectorAll("button[data-view]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var v = b.getAttribute("data-view");
+          msg.textContent = "Saving…";
+          call("setview", { token: a.token, view: v }).then(function (r) {
+            if (!r.ok) {
+              msg.textContent = r.error === "Unknown action." ? "The back end does not know this yet: paste the new Code.gs into Apps Script and deploy it (Manage deployments → edit → new version)." : (r.error || "Could not save.");
+              return;
+            }
+            a.view = r.view; put(a); show();
+            try { sessionStorage.removeItem(LOOK); } catch (e) {}
+            setView(r.view);
+            msg.textContent = "Saved. Participants get " + VNAME[r.view] + " the next time a page loads.";
+          }, function () { msg.textContent = "Cannot reach the server. Try again."; });
+        });
+      });
+      bar.querySelectorAll("a[data-look]").forEach(function (l) {
+        l.addEventListener("click", function (ev) {
+          var v = l.getAttribute("data-look");
+          try { sessionStorage.setItem(LOOK, v); } catch (e) {}
+          if (page === "tutorials") { ev.preventDefault(); setView(v); }
+        });
+      });
+    });
+  }
 
   // ------------------------------------------------------------ applying progress to the page
   function apply(a) {
@@ -261,7 +315,7 @@
       msg.textContent = "Checking…";
       call("login", { user: f.user.value, password: f.password.value }).then(function (r) {
         if (!r.ok) { msg.textContent = r.error || "Login failed."; return; }
-        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered };
+        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view };
         put(a2);
         if (r.registered === false && r.role !== "admin") return askDetails(a2);    // older back ends send no flag: no form
         goOn(r.role);
@@ -310,13 +364,17 @@
 
   function start() {
     if (page === "login") return loginPage();
-    if (!C.backend) { reveal(); renderNow({ done: [] }); return; }      // open copy: no login, no locks
+    if (!C.backend) { reveal(); renderNow({ done: [] }); return; }      // open copy: no login, no locks, classic view
     var a = get();
     if (!a || !(a.exp > Date.now())) { location.replace(loginUrl()); return; }
     if (a.registered === false && a.role !== "admin") { location.replace(loginUrl()); return; }
     logoutLink(a);
     admin = a.role === "admin";
+    var look = new URLSearchParams(location.search).get("look");
+    if (admin && (look === "classic" || look === "single")) { try { sessionStorage.setItem(LOOK, look); } catch (e) {} }
+    viewBar(a);
     if (page === "instructor") { reveal(); return instructorPage(a); }
+    setView(chosenView(a));
     apply(a); renderNow(a); reveal();
     setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
     call("progress", { token: a.token }).then(function (r) {
@@ -325,7 +383,8 @@
         a.done = r.done;
         if (r.registered === false && a.role !== "admin") { a.registered = false; put(a); location.replace(loginUrl()); return; }
         if (r.registered === true) a.registered = true;
-        put(a); apply(a);
+        if (r.view) a.view = r.view;
+        put(a); setView(chosenView(a)); viewBar.refresh && viewBar.refresh(); apply(a);
       }
     }, function () {});
     document.querySelectorAll(".ws-done button").forEach(function (btn) {

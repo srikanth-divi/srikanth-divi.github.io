@@ -131,3 +131,103 @@ function wsOpenHash() {
 }
 document.addEventListener("DOMContentLoaded", wsOpenHash);
 window.addEventListener("hashchange", wsOpenHash);
+
+// Inside the one-at-a-time view a page is shown in a frame (?embed=1): no header or footer; a gold page shows only the
+// section asked for (&only=au-t3); links to another tutorial switch the frame, other links open in the whole window.
+document.addEventListener("DOMContentLoaded", function () {
+  var root = document.documentElement;
+  if (!root.classList.contains("embed")) return;
+  var main = document.querySelector("main");
+  var only = new URLSearchParams(location.search).get("only");
+  var sec = only && document.getElementById(only);
+  if (sec && main) {
+    for (var e = sec; e && e !== main; e = e.parentElement) {
+      Array.prototype.forEach.call(e.parentElement.children, function (sib) { if (sib !== e) sib.hidden = true; });
+      if (e.tagName === "DETAILS") e.open = true;
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest("a[href]");
+    if (!a) return;
+    var href = a.getAttribute("href");
+    if (href.charAt(0) === "#") return;
+    var m = /^([\w.\-]+)\.html(?:#([\w.\-]+))?$/.exec(href), key = m && (m[1] === "au" || m[1] === "tutorials" ? m[2] : m[1]);
+    var one = window.parent && window.parent.wsOne;
+    if (one && key && one.has(key)) { ev.preventDefault(); one.show(key); return; }
+    a.target = "_top";
+  });
+});
+
+// The tutorials page in the one-at-a-time view: every tutorial listed in three columns plus the gold track;
+// the one picked opens below (in a frame, with all its boxes, 3D viewers and buttons), replacing the one before.
+(function () {
+  var sec, frame, keys = [], cur = null;
+  function src(k) { return /^au-/.test(k) ? "au.html?embed=1&only=" + k : k + ".html?embed=1"; }
+  function full(k) { return /^au-/.test(k) ? "au.html#" + k : k + ".html"; }
+  function fit() {
+    try {
+      var d = frame.contentDocument;
+      if (d && d.body) frame.style.height = Math.max(400, d.documentElement.scrollHeight) + "px";
+    } catch (e) {}
+  }
+  function show(k) {
+    if (keys.indexOf(k) < 0) return;
+    cur = k;
+    sec.querySelectorAll("a[data-one]").forEach(function (a) { a.classList.toggle("one-on", a.getAttribute("data-one") === k); });
+    var a = sec.querySelector('a[data-one="' + k + '"]');
+    sec.querySelector(".one-cur").innerHTML = a ? a.innerHTML : k;
+    sec.querySelector(".one-full").href = full(k);
+    sec.querySelector(".one-bar").hidden = false;
+    sec.querySelector(".one-empty").hidden = true;
+    var i = keys.indexOf(k);
+    sec.querySelector(".one-prev").disabled = i === 0;
+    sec.querySelector(".one-next").disabled = i === keys.length - 1;
+    frame.hidden = false;
+    frame.style.height = "600px";
+    frame.src = src(k);
+    if (history.replaceState) history.replaceState(null, "", "#" + k);
+  }
+  function init() {
+    sec = document.getElementById("ws-one");
+    if (!sec || frame) return;
+    frame = sec.querySelector(".one-frame");
+    sec.querySelectorAll("a[data-one]").forEach(function (a) {
+      keys.push(a.getAttribute("data-one"));
+      a.addEventListener("click", function (ev) { ev.preventDefault(); show(a.getAttribute("data-one")); });
+    });
+    frame.addEventListener("load", function () {
+      fit();
+      try {
+        var d = frame.contentDocument;
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(d.body);
+        d.addEventListener("toggle", fit, true);
+      } catch (e) {}
+    });
+    sec.querySelector(".one-prev").addEventListener("click", function () { var i = keys.indexOf(cur); if (i > 0) show(keys[i - 1]); });
+    sec.querySelector(".one-next").addEventListener("click", function () { var i = keys.indexOf(cur); if (i < keys.length - 1) show(keys[i + 1]); });
+    var hide = sec.querySelector(".one-hide");
+    hide.addEventListener("click", function () {
+      var p = sec.querySelector(".one-pick");
+      p.hidden = !p.hidden;
+      hide.textContent = p.hidden ? "Show the list" : "Hide the list";
+    });
+    window.wsOne = { has: function (k) { return keys.indexOf(k) >= 0; }, show: show };
+  }
+  // view = "classic" or "single"; set by auth.js from the instructor's choice (the open copy of the site stays classic)
+  window.wsSetView = function (v) {
+    document.documentElement.setAttribute("data-view", v);
+    var one = document.getElementById("ws-one"), classic = document.getElementById("ws-classic");
+    if (!one || !classic) return;
+    var single = v === "single";
+    one.hidden = !single; classic.hidden = single;
+    if (single) {
+      init();
+      var h = location.hash.slice(1);
+      if (h && keys.indexOf(h) >= 0 && h !== cur) show(h);
+    }
+  };
+  document.addEventListener("DOMContentLoaded", function () {
+    var v = document.documentElement.getAttribute("data-view");
+    if (v) window.wsSetView(v);
+  });
+})();
