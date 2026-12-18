@@ -105,6 +105,119 @@ fi</pre></div><table class="simple">
 <tr><td><code>"$MPI" -np 1 --bind-to none "$VASP"</code></td><td>start VASP: 1 rank, threads from <code>OMP_NUM_THREADS</code></td></tr>
 <tr><td><code>grep -q "General timing" OUTCAR</code></td><td>the job counts as a success only if VASP reached its last line</td></tr>
 </table>
+<h3 id="run-vasp">run_vasp.sh for your cluster</h3><p>The workshop uses two clusters. Each has its own <code>run_vasp.sh</code>: same checks, same choice of <code>vasp_gam</code> / <code>vasp_std</code> / <code>vasp_ncl</code>, different software modules. Download the one for your cluster, save it as <code>run_vasp.sh</code>, put it in a run folder (INCAR, KPOINTS, POSCAR, POTCAR) and submit it with <code>sbatch run_vasp.sh</code>. Fill in the reservation line if the organisers give you one.</p><ul><li><b>Param Kamrupa</b>: <a href="scripts/kamrupa/run_vasp.sh" download="run_vasp.sh">scripts/kamrupa/run_vasp.sh</a> (1 MPI rank &times; OpenMP threads, VASP 6.5.1 (NVHPC))</li><li><b>Param Utkarsh</b>: <a href="scripts/utkarsh/run_vasp.sh" download="run_vasp.sh">scripts/utkarsh/run_vasp.sh</a> (4 MPI ranks &times; 1 thread, VASP 6.4.3 (oneAPI))</li></ul><p>The POTCAR for every folder that has a <code>POTCAR.spec</code> is built, and checked against the POSCAR, by <a href="scripts/make_potcars.sh" download>make_potcars.sh</a> on both clusters: <code>bash make_potcars.sh /path/to/potpaw_PBE.64</code>.</p><details class="script"><summary><code>run_vasp.sh</code> for Param Kamrupa (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">run_vasp.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks 1</span><span class="ffact">threads/task 4</span><button type="button" class="fcopy" aria-label="Copy run_vasp.sh">Copy</button></div><pre>#!/bin/bash
+#SBATCH --job-name=vasp
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --output=slurm-%j.out
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
+
+# run_vasp.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
+#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
+#   sbatch run_vasp.sh
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
+# More cores for a big cell: raise --cpus-per-task (up to the 48 cores of one node).
+set -o pipefail
+
+# ---- 1. compiler, MPI and libraries (as in the tested Param Kamrupa script) ----
+source /home/apps/spack/share/spack/setup-env.sh
+spack load gcc@12.2.0/zkcsjla
+spack load nvhpc/75eg7nk
+module load mpi/openmpi-cuda              # the OpenMPI your VASP executable was built with
+module load oneapi/mkl/2022.2.0           # Intel MKL runtime libraries
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}   # one thread per CPU the job was given, never more
+
+# ---- 2. VASP and HDF5 (set VASP_DIR / HDF5_DIR if yours are elsewhere) ----
+VASP_DIR=${VASP_DIR:-$HOME/VASP/vasp.6.5.1}
+HDF5_DIR=${HDF5_DIR:-$HOME/VASP/HDF5_nvc/hdf5-1.14.6/build}
+export PATH=&quot;$VASP_DIR/bin:$HDF5_DIR/bin:$PATH&quot;
+export LD_LIBRARY_PATH=&quot;$HDF5_DIR/lib:$LD_LIBRARY_PATH&quot;
+
+# ---- 3. NVHPC QD libraries ----
+NVFORTRAN=$(readlink -f &quot;$(which nvfortran)&quot;)
+if [ -z &quot;$NVFORTRAN&quot; ] || [ ! -f &quot;$NVFORTRAN&quot; ]; then echo &quot;ERROR: NVHPC compiler not found.&quot;; exit 1; fi
+QD_LIB=&quot;$(dirname &quot;$(dirname &quot;$NVFORTRAN&quot;)&quot;)/extras/qd/lib&quot;
+[ -d &quot;$QD_LIB&quot; ] || { echo &quot;ERROR: QD library directory not found: $QD_LIB&quot;; exit 1; }
+export LD_LIBRARY_PATH=&quot;$QD_LIB:$LD_LIBRARY_PATH&quot;
+
+# ---- 4. checks before spending queue time ----
+cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
+for f in INCAR KPOINTS POSCAR POTCAR; do
+  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
+done
+EXE=vasp_std
+if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
+if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
+VASP=&quot;$VASP_DIR/bin/$EXE&quot;
+[ -x &quot;$VASP&quot; ] || { echo &quot;ERROR: $VASP not found; check VASP_DIR&quot;; exit 1; }
+MPI=&quot;$(which mpirun)&quot;
+if ldd &quot;$VASP&quot; 2&gt;&amp;1 | grep &quot;not found&quot;; then echo &quot;ERROR: missing VASP runtime libraries (listed above).&quot;; exit 1; fi
+
+# ---- 5. run ----
+echo &quot;VASP: $VASP   MPI: $MPI   threads: $OMP_NUM_THREADS   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
+start=$(date +%s)
+&quot;$MPI&quot; -np 1 --bind-to none &quot;$VASP&quot; &gt; vasp.out 2&gt;&amp;1
+status=$?
+echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s   exit status: $status&quot;
+
+# ---- 6. quick verdict ----
+if [ $status -eq 0 ] &amp;&amp; grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
+  echo &quot;finished normally&quot;
+  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
+else
+  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out; exit 1
+fi</pre></div></details><details class="script"><summary><code>run_vasp.sh</code> for Param Utkarsh (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">run_vasp.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks/node 4</span><span class="ffact">time limit 3-00:00:00</span><button type="button" class="fcopy" aria-label="Copy run_vasp.sh">Copy</button></div><pre>#!/bin/bash
+#SBATCH -N 1
+#SBATCH --ntasks-per-node=4
+#SBATCH --time=3-00:00:00
+#SBATCH --job-name=vasp
+#SBATCH --partition=cpu
+#SBATCH --output=slurm-%j.out
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
+
+# run_vasp.sh : run VASP on 4 cores in THIS folder on Param Utkarsh (4 MPI ranks x 1 thread).
+#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
+#   sbatch run_vasp.sh
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
+
+# ---- environment (as on the workshop cluster; change only if your admin says so) ----
+ONEAPI_DIR=${ONEAPI_DIR:-$HOME/intel/oneapi}          # your Intel oneAPI install
+SPACK_ROOT=${SPACK_ROOT:-/home/apps/spack}            # the cluster&#x27;s Spack installation
+VASP_DIR=${VASP_DIR:-$HOME/vasp/vasp.6.4.3}           # your VASP build (the folder that holds bin/)
+source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null
+. &quot;$SPACK_ROOT/share/spack/setup-env.sh&quot;
+spack load gcc@11.2.0
+export LD_LIBRARY_PATH=&quot;$(spack location -i gcc@11.2.0)/lib64:$LD_LIBRARY_PATH&quot;
+ml load openmpi/4.1.1
+source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null           # second time on purpose, in the same order as the tested script
+export OMP_NUM_THREADS=1                              # 4 MPI ranks x 1 thread = 4 cores
+export PATH=&quot;$VASP_DIR/bin:$PATH&quot;
+
+# ---- checks before spending queue time ----
+cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
+for f in INCAR KPOINTS POSCAR POTCAR; do
+  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
+done
+EXE=vasp_std
+if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
+if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
+command -v $EXE &gt;/dev/null || { echo &quot;ERROR: $EXE not found in $VASP_DIR/bin; check VASP_DIR&quot;; exit 1; }
+
+echo &quot;VASP: $(command -v $EXE)   mpirun: $(command -v mpirun)   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
+start=$(date +%s)
+mpirun -np 4 $EXE &gt; vasp.out 2&gt;&amp;1
+echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s&quot;
+
+# ---- quick verdict ----
+if grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
+  echo &quot;finished normally&quot;
+  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
+else
+  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out
+fi</pre></div></details>
 <h3>Submit, watch, cancel</h3>
 <h3>The Slurm commands one by one</h3>
 <div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">sbatch</code><span class="cc-does">submit a job script. Slurm answers with the job id; the job starts when the cores are free.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sbatch ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><pre class="out">Submitted batch job 123456</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">sbatch --test-only</code><span class="cc-does">check a job script and get an estimated start, without submitting anything.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sbatch --test-only ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch --test-only ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><pre class="out">sbatch: Job 123457 to start at &lt;date&gt;T&lt;time&gt; using 8 processors on nodes node001 in partition &lt;part&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">squeue -u $USER</code><span class="cc-does">your jobs in the queue. ST is the state: PD waiting, R running. For waiting jobs the last column says why.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">squeue -u $USER</span></div><pre class="out"> JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
