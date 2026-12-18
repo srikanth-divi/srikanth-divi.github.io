@@ -90,8 +90,14 @@ strained bulk references.</p>
 lies, the more noble the metal. Gold's filled 5d band sits well below E<sub>F</sub>. <span class="cite">[hammer1995nature]</span></p>
 </div></details><details class="au-sec" id="au-howto"><summary>How to run these tutorials (vasp4.sh, collect, analyse)</summary><div class="au-body">
 <p>Every run is one folder with <code>INCAR</code>, <code>KPOINTS</code>, <code>POSCAR</code> and <code>POTCAR.spec</code>, plus
-a copy of the job script <code>vasp4.sh</code> (4 MPI ranks on 4 cores). Build the POTCAR from your licensed library as on
-the <a href="roadmap.html#step-first-run">Workshop Roadmap</a> (step 8), go into the folder and submit:</p>
+a copy of the job script <code>vasp4.sh</code>. That copy is <code>vasp4_kamrupa.sh</code>, set up for <b>Param Kamrupa</b>
+(1 MPI rank &times; 4 OpenMP threads). On <b>Param Utkarsh</b>, put <code>vasp4_utkarsh.sh</code> (4 MPI ranks) in its place once,
+from the <code>au_inputs</code> folder:</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="for s in $(find . -name POTCAR.spec); do cp tools/vasp4_utkarsh.sh $(dirname $s)/vasp4.sh; done" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">for s in $(find . -name POTCAR.spec); do cp tools/vasp4_utkarsh.sh $(dirname $s)/vasp4.sh; done</span></div></div></div>
+<p>Build the POTCARs from your licensed <code>potpaw_PBE.64</code> library (the command is the same on both clusters; only the
+path differs). Each POTCAR is checked against its POSCAR species line, and a mismatch is refused:</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="bash tools/make_potcars_au.sh /path/to/potpaw_PBE.64" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">bash tools/make_potcars_au.sh /path/to/potpaw_PBE.64</span></div></div></div>
+<p>Then go into a folder and submit:</p>
 <div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — au_inputs</span><button class="copy" data-copy="cd au_eos/PBE/a_4.1600
 sbatch vasp4.sh
 squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">cd au_eos/PBE/a_4.1600</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">sbatch vasp4.sh</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">squeue -u $USER</span></div></div></div>
@@ -102,30 +108,97 @@ squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="
 python tools/au_analysis.py results.tsv analysis/
 python tools/au_analysis_p2.py results.tsv a0.json analysis/ ." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">bash tools/collect.sh &gt; results.tsv</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">python tools/au_analysis.py results.tsv analysis/</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login au_inputs]$ </span><span class="c">python tools/au_analysis_p2.py results.tsv a0.json analysis/ .</span></div></div></div>
 <p class="fnote">Downloads: <a href="au/au_inputs_noPOTCAR.zip">all 223 input folders (no POTCAR)</a> ·
-<a href="au/vasp4.sh">vasp4.sh</a> · <a href="au/collect.sh">collect.sh</a> · <a href="au/au_analysis.py">au_analysis.py</a> · <a href="au/au_analysis_p2.py">au_analysis_p2.py</a> · <a href="au/make_au_runs.py">make_au_runs.py</a>. <code>make_au_runs.py</code> regenerates the folders.</p>
-<details class="script"><summary><code>vasp4.sh</code>: the 4-core job script (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">vasp4.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks 4</span><span class="ffact">threads/task 1</span><span class="ffact">time limit 02:00:00</span><button type="button" class="fcopy" aria-label="Copy vasp4.sh">Copy</button></div><pre>#!/bin/bash
-#SBATCH --job-name=vasp4
+<a href="au/vasp4_kamrupa.sh">vasp4_kamrupa.sh</a> · <a href="au/vasp4_utkarsh.sh">vasp4_utkarsh.sh</a> · <a href="au/make_potcars_au.sh">make_potcars_au.sh</a> · <a href="au/collect.sh">collect.sh</a> · <a href="au/au_analysis.py">au_analysis.py</a> · <a href="au/au_analysis_p2.py">au_analysis_p2.py</a> · <a href="au/make_au_runs.py">make_au_runs.py</a>. <code>make_au_runs.py</code> regenerates the folders.</p>
+<details class="script"><summary><code>vasp4_kamrupa.sh</code>: 4-core job script for Param Kamrupa (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">vasp4_kamrupa.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks 1</span><span class="ffact">threads/task 4</span><button type="button" class="fcopy" aria-label="Copy vasp4_kamrupa.sh">Copy</button></div><pre>#!/bin/bash
+#SBATCH --job-name=vasp
 #SBATCH --nodes=1
-#SBATCH --ntasks=4
-#SBATCH --cpus-per-task=1
-#SBATCH --time=02:00:00
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
 #SBATCH --output=slurm-%j.out
-##SBATCH --reservation=&lt;workshop reservation&gt;      # remove one &#x27;#&#x27; and fill in if the organisers give you one
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
 
-# vasp4.sh : run VASP on 4 cores in THIS folder.
+# vasp4_kamrupa.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
 #   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
-#   sbatch vasp4.sh
+#   sbatch vasp4.sh          (copied into the folder under that name)
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
+# More cores for a big cell: raise --cpus-per-task (up to the 48 cores of one node).
+set -o pipefail
+
+# ---- 1. compiler, MPI and libraries (as in the tested Param Kamrupa script) ----
+source /home/apps/spack/share/spack/setup-env.sh
+spack load gcc@12.2.0/zkcsjla
+spack load nvhpc/75eg7nk
+module load mpi/openmpi-cuda              # the OpenMPI your VASP executable was built with
+module load oneapi/mkl/2022.2.0           # Intel MKL runtime libraries
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}   # one thread per CPU the job was given, never more
+
+# ---- 2. VASP and HDF5 (set VASP_DIR / HDF5_DIR if yours are elsewhere) ----
+VASP_DIR=${VASP_DIR:-$HOME/VASP/vasp.6.5.1}
+HDF5_DIR=${HDF5_DIR:-$HOME/VASP/HDF5_nvc/hdf5-1.14.6/build}
+export PATH=&quot;$VASP_DIR/bin:$HDF5_DIR/bin:$PATH&quot;
+export LD_LIBRARY_PATH=&quot;$HDF5_DIR/lib:$LD_LIBRARY_PATH&quot;
+
+# ---- 3. NVHPC QD libraries ----
+NVFORTRAN=$(readlink -f &quot;$(which nvfortran)&quot;)
+if [ -z &quot;$NVFORTRAN&quot; ] || [ ! -f &quot;$NVFORTRAN&quot; ]; then echo &quot;ERROR: NVHPC compiler not found.&quot;; exit 1; fi
+QD_LIB=&quot;$(dirname &quot;$(dirname &quot;$NVFORTRAN&quot;)&quot;)/extras/qd/lib&quot;
+[ -d &quot;$QD_LIB&quot; ] || { echo &quot;ERROR: QD library directory not found: $QD_LIB&quot;; exit 1; }
+export LD_LIBRARY_PATH=&quot;$QD_LIB:$LD_LIBRARY_PATH&quot;
+
+# ---- 4. checks before spending queue time ----
+cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
+for f in INCAR KPOINTS POSCAR POTCAR; do
+  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
+done
+EXE=vasp_std
+if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
+if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
+VASP=&quot;$VASP_DIR/bin/$EXE&quot;
+[ -x &quot;$VASP&quot; ] || { echo &quot;ERROR: $VASP not found; check VASP_DIR&quot;; exit 1; }
+MPI=&quot;$(which mpirun)&quot;
+if ldd &quot;$VASP&quot; 2&gt;&amp;1 | grep &quot;not found&quot;; then echo &quot;ERROR: missing VASP runtime libraries (listed above).&quot;; exit 1; fi
+
+# ---- 5. run ----
+echo &quot;VASP: $VASP   MPI: $MPI   threads: $OMP_NUM_THREADS   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
+start=$(date +%s)
+&quot;$MPI&quot; -np 1 --bind-to none &quot;$VASP&quot; &gt; vasp.out 2&gt;&amp;1
+status=$?
+echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s   exit status: $status&quot;
+
+# ---- 6. quick verdict ----
+if [ $status -eq 0 ] &amp;&amp; grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
+  echo &quot;finished normally&quot;
+  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
+else
+  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out; exit 1
+fi</pre></div></details>
+<details class="script"><summary><code>vasp4_utkarsh.sh</code>: 4-core job script for Param Utkarsh (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">vasp4_utkarsh.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks/node 4</span><span class="ffact">time limit 3-00:00:00</span><button type="button" class="fcopy" aria-label="Copy vasp4_utkarsh.sh">Copy</button></div><pre>#!/bin/bash
+#SBATCH -N 1
+#SBATCH --ntasks-per-node=4
+#SBATCH --time=3-00:00:00
+#SBATCH --job-name=vasp
+#SBATCH --partition=cpu
+#SBATCH --output=slurm-%j.out
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
+
+# vasp4_utkarsh.sh : run VASP on 4 cores in THIS folder on Param Utkarsh (4 MPI ranks x 1 thread).
+#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
+#   sbatch vasp4.sh          (copied into the folder under that name)
 # The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
 # LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
 
 # ---- environment (as on the workshop cluster; change only if your admin says so) ----
-source /etc/profile.d/modules.sh 2&gt;/dev/null
-spack load gcc@12.2.0 2&gt;/dev/null
-spack load nvhpc 2&gt;/dev/null
-module load mpi/openmpi-cuda 2&gt;/dev/null
-module load oneapi/mkl/2022.2.0 2&gt;/dev/null
-export OMP_NUM_THREADS=1                     # 4 MPI ranks x 1 thread = 4 cores
-VASP_DIR=${VASP_DIR:-/path/to/vasp.6.5.1}    # set by the organisers; ask if &#x27;vasp_std&#x27; is not found
+ONEAPI_DIR=${ONEAPI_DIR:-$HOME/intel/oneapi}          # your Intel oneAPI install
+SPACK_ROOT=${SPACK_ROOT:-/home/apps/spack}            # the cluster&#x27;s Spack installation
+VASP_DIR=${VASP_DIR:-$HOME/vasp/vasp.6.4.3}           # your VASP build (the folder that holds bin/)
+source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null
+. &quot;$SPACK_ROOT/share/spack/setup-env.sh&quot;
+spack load gcc@11.2.0
+export LD_LIBRARY_PATH=&quot;$(spack location -i gcc@11.2.0)/lib64:$LD_LIBRARY_PATH&quot;
+ml load openmpi/4.1.1
+source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null           # second time on purpose, in the same order as the tested script
+export OMP_NUM_THREADS=1                              # 4 MPI ranks x 1 thread = 4 cores
 export PATH=&quot;$VASP_DIR/bin:$PATH&quot;
 
 # ---- checks before spending queue time ----
@@ -136,9 +209,9 @@ done
 EXE=vasp_std
 if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
 if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
-command -v $EXE &gt;/dev/null || { echo &quot;ERROR: $EXE not found; check VASP_DIR&quot;; exit 1; }
+command -v $EXE &gt;/dev/null || { echo &quot;ERROR: $EXE not found in $VASP_DIR/bin; check VASP_DIR&quot;; exit 1; }
 
-echo &quot;VASP: $(command -v $EXE)   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
+echo &quot;VASP: $(command -v $EXE)   mpirun: $(command -v mpirun)   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
 start=$(date +%s)
 mpirun -np 4 $EXE &gt; vasp.out 2&gt;&amp;1
 echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s&quot;
@@ -150,6 +223,35 @@ if grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
 else
   echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out
 fi</pre></div></details>
+<details class="script"><summary><code>make_potcars_au.sh</code>: builds and checks every POTCAR (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">make_potcars_au.sh</span><span class="fkind">bash</span><button type="button" class="fcopy" aria-label="Copy make_potcars_au.sh">Copy</button></div><pre>#!/bin/bash
+# make_potcars_au.sh POTDIR [top folder] : write a POTCAR into every run folder that has a POTCAR.spec.
+#   POTDIR is your licensed potpaw_PBE.64 directory (it holds Au/POTCAR, Cu/POTCAR, ...).
+#   bash tools/make_potcars_au.sh /path/to/potpaw_PBE.64          (run from the au_inputs folder)
+# The same command works on Param Kamrupa and Param Utkarsh; only the POTDIR path differs.
+# Each POTCAR is built in the order of the &#x27;datasets:&#x27; line and then checked against the POSCAR
+# species line (line 6), so a POTCAR that does not belong to its POSCAR is refused, not written.
+set -uo pipefail
+lib=&quot;${1:-${POTDIR:-}}&quot;; top=&quot;${2:-.}&quot;
+[ -n &quot;$lib&quot; ] &amp;&amp; [ -d &quot;$lib&quot; ] || { echo &quot;usage: bash make_potcars_au.sh /path/to/potpaw_PBE.64&quot;; exit 1; }
+made=0; bad=0
+while IFS= read -r spec; do
+  d=$(dirname &quot;$spec&quot;)
+  read -r -a ds &lt;&lt;&lt; &quot;$(sed -n &#x27;s/^datasets:[[:space:]]*//p&#x27; &quot;$spec&quot;)&quot;
+  ok=1; : &gt; &quot;$d/POTCAR.tmp&quot;
+  for s in &quot;${ds[@]}&quot;; do
+    if [ -f &quot;$lib/$s/POTCAR&quot; ]; then cat &quot;$lib/$s/POTCAR&quot; &gt;&gt; &quot;$d/POTCAR.tmp&quot;; else echo &quot;MISSING $lib/$s/POTCAR  ($d)&quot;; ok=0; fi
+  done
+  want=$(sed -n 6p &quot;$d/POSCAR&quot; | xargs)
+  got=$(grep TITEL &quot;$d/POTCAR.tmp&quot; | awk &#x27;{print $4}&#x27; | sed &#x27;s/_.*//&#x27; | xargs)
+  if [ $ok -eq 1 ] &amp;&amp; [ &quot;$want&quot; = &quot;$got&quot; ]; then
+    mv &quot;$d/POTCAR.tmp&quot; &quot;$d/POTCAR&quot;; made=$((made + 1))
+  else
+    [ $ok -eq 1 ] &amp;&amp; echo &quot;REFUSED $d: POSCAR has &#x27;$want&#x27; but POTCAR would have &#x27;$got&#x27;&quot;
+    rm -f &quot;$d/POTCAR.tmp&quot;; bad=$((bad + 1))
+  fi
+done &lt; &lt;(find &quot;$top&quot; -name POTCAR.spec | sort)
+echo &quot;POTCAR written in $made folders; $bad refused or incomplete.&quot;
+[ $bad -eq 0 ]</pre></div></details>
 <details class="script"><summary><code>collect.sh</code>: one line per finished run (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">collect.sh</span><span class="fkind">bash</span><button type="button" class="fcopy" aria-label="Copy collect.sh">Copy</button></div><pre>#!/usr/bin/env bash
 # collect.sh : one line per finished run under calc/ -&gt; path nions E0(sigma-&gt;0) F volume elapsed_s ranks iters host
 cd &quot;$(dirname &quot;$0&quot;)/..&quot;
