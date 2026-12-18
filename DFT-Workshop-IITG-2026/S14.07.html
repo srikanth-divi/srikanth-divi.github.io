@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S14.07"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T13 · Vibrations and zero-point energy — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=3ccb6be745">
+<link rel="stylesheet" href="assets/style.css?v=6fa20e2bb2">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=3ccb6be745" defer></script>
-<script src="assets/config.js?v=3ccb6be745"></script>
-<script src="assets/auth.js?v=3ccb6be745" defer></script>
+<script src="assets/site.js?v=6fa20e2bb2" defer></script>
+<script src="assets/config.js?v=6fa20e2bb2"></script>
+<script src="assets/auth.js?v=6fa20e2bb2" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (beginners)</a><a href="vasp-flow.html">How a VASP run works (animated)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main id="main" tabindex="-1"><h1>T13 · Vibrations and zero-point energy</h1>
 
 <p class="meta">Tutorial T13 · Day 3, hands-on session from 14:00 IST · Advanced · about 20 min · inputs in <code>WS_in/tutorials/D3/S14/S14.07/</code></p>
@@ -181,23 +181,23 @@ Cu 21.84181 11.13899 13.75684
 Cu 16.71114 11.13280 13.81961
 Cu 19.29331 11.13900 13.75685
 H 16.71114 9.64818 14.73182
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: H in the fcc hollow (relaxed), the only atom displaced</b>: Cu<sub>36</sub> H, 37 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.5895183416439527, 0.0, 0.0], [0.0, 3.5895183416439527, 0.0], [0.0, 0.0, 3.5895183416439527]]"><script type="text/plain" class="xyz">14
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: H in the fcc hollow (relaxed), the only atom displaced</b>: Cu<sub>36</sub> H, 37 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.6358644825525763, 0.0, 0.0], [0.0, 3.6358644825525763, 0.0], [0.0, 0.0, 3.6358644825525763]]"><script type="text/plain" class="xyz">14
 conventional cell
 Cu 0.00000 0.00000 0.00000
-Cu 3.58952 0.00000 0.00000
-Cu 0.00000 3.58952 0.00000
-Cu 3.58952 3.58952 0.00000
-Cu 0.00000 0.00000 3.58952
-Cu 3.58952 0.00000 3.58952
-Cu 0.00000 3.58952 3.58952
-Cu 3.58952 3.58952 3.58952
-Cu 0.00000 1.79476 1.79476
-Cu 3.58952 1.79476 1.79476
-Cu 1.79476 0.00000 1.79476
-Cu 1.79476 3.58952 1.79476
-Cu 1.79476 1.79476 0.00000
-Cu 1.79476 1.79476 3.58952
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.590 Å (from the slab&#x27;s nearest-neighbour distance 2.538 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 14.1 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p>
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.636 Å (from the slab&#x27;s in-plane nearest-neighbour distance of the bottom layer, 2.571 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 14.1 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p>
 <aside class="ws-fb fb-sec" id="fb-S14.07-2" data-page="S14.07~2" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “The structures” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The input files</h2>
 <p class="fnote">Folder <code>calc/D4_pd1cu111_H/09_vib_H/H_fcc_clean</code>.</p>
 <div class="file k-incar "><div class="fname"><span class="fn">INCAR</span><span class="fkind">INCAR · VASP settings</span><span class="ffact">22 tags</span><button type="button" class="fcopy" aria-label="Copy INCAR">Copy</button></div><pre>SYSTEM = D4 Pd1/Cu(111) + H
@@ -310,7 +310,7 @@ to it, equal by the three-fold symmetry of the hollow. ZPE = ½(128.68 + 103.97 
 tutorial). Dissociating one H<sub>2</sub> into two adsorbed H changes the ZPE by 2 × 0.168 − 0.268 = 0.068
 eV per H<sub>2</sub>: it makes dissociation 0.07 eV less favourable. That is small next to the electronic energies, but not
 negligible next to the 0.02 eV differences between sites.</p></div>
-<p><b>Caveat.</b> Moving only H assumes the H modes decouple from the Cu phonons. That is a good approximation for an atom 15 times
+<p><b>Caveat.</b> Moving only H assumes the H modes decouple from the Cu phonons. That is a good approximation for an atom about 63 times
 lighter than its neighbours, and it is what makes the run cheap (6 displaced geometries, not 6 × 37).</p>
 
 <p class="fnote"><b>Which cell?</b> Displacing an atom in a periodic cell displaces all its copies at once. The vibration computed here is that of H in a p(3×3) cell, where the copies are 7.7 Å apart, so the coupling between them is negligible. See <a href="S04.03.html#which-cell">one atom, the unit cell, or a supercell?</a> in Tutorial T2.</p>

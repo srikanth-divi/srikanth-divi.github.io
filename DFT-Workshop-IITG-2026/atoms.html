@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="atoms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T1 · First steps: the C atom, the O atom and the O2 molecule — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=3ccb6be745">
+<link rel="stylesheet" href="assets/style.css?v=6fa20e2bb2">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=3ccb6be745" defer></script>
-<script src="assets/config.js?v=3ccb6be745"></script>
-<script src="assets/auth.js?v=3ccb6be745" defer></script>
+<script src="assets/site.js?v=6fa20e2bb2" defer></script>
+<script src="assets/config.js?v=6fa20e2bb2"></script>
+<script src="assets/auth.js?v=6fa20e2bb2" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (beginners)</a><a href="vasp-flow.html">How a VASP run works (animated)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main id="main" tabindex="-1"><h1>T1 · First steps: the C atom, the O atom and the O2 molecule</h1>
 
 <p class="meta">Tutorial T1 · Day 1, hands-on session from 14:30 IST · inputs taken from the finished reference run</p>
@@ -243,7 +243,7 @@ zero by symmetry at every volume. Only the energy (EDIFF) and the k-mesh/ENCUT m
 and is robust; B is the <i>curvature</i>, a second derivative, so it amplifies energy noise: 0.1 meV of scatter can move B by a few
 GPa. That is why the fit residuals are shown, and why B has looser thresholds than a<sub>0</sub>.</li>
 <li><b>Experiment must be made comparable.</b> DFT gives a static lattice at 0 K. Measured a<sub>0</sub> includes thermal expansion and
-zero-point vibration (≈ 0.2–0.5 % for light metals, less for Au), so compare with the zero-point-corrected value where it exists.
+zero-point vibration (≈ 0.2–0.5 %; for Au the room-temperature and static values on this page differ by 0.4 %), so compare with the zero-point-corrected value where it exists.
 Measured B is usually from ultrasonic elastic constants at room temperature, ≈ 2–5 % softer than the static value.
 Cohesive energies must have the isolated atom in its spin-polarised ground state.</li>
 <li><b>Slabs, adsorption and barriers</b> depend on both: a force-converged relaxation (EDIFFG &lt; 0) and an energy difference

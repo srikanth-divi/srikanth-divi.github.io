@@ -1,34 +1,35 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S14.03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T15 · Reaction barriers: nudged elastic band (plain, preliminary) — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=3ccb6be745">
+<title>T15 · Reaction barriers: nudged elastic band and the climbing image — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=6fa20e2bb2">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=3ccb6be745" defer></script>
-<script src="assets/config.js?v=3ccb6be745"></script>
-<script src="assets/auth.js?v=3ccb6be745" defer></script>
+<script src="assets/site.js?v=6fa20e2bb2" defer></script>
+<script src="assets/config.js?v=6fa20e2bb2"></script>
+<script src="assets/auth.js?v=6fa20e2bb2" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
-<main id="main" tabindex="-1"><h1>T15 · Reaction barriers: nudged elastic band (plain, preliminary)</h1>
+<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (beginners)</a><a href="vasp-flow.html">How a VASP run works (animated)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<main id="main" tabindex="-1"><h1>T15 · Reaction barriers: nudged elastic band and the climbing image</h1>
 
 <p class="meta">Tutorial T15 · Day 3, hands-on session from 14:00 IST · Basic · about 10 min · inputs in <code>WS_in/tutorials/D3/S14/S14.03/</code></p>
 <p class="lead">Barrier versus reaction energy on two surfaces</p>
-<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">A reaction energy says whether a step is downhill; only the barrier says whether it happens at a useful rate.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Connect H2 above Cu(111) to two adsorbed H atoms with a chain of images and read a plain NEB path.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">A first, preliminary barrier estimate on Cu(111) and Pd1/Cu(111), with an honest note of what plain NEB can and cannot give.</span></div></section>
-<p>Connect H2 above Cu(111) to two adsorbed H atoms with a chain of five images and read a first, plain-NEB estimate of the dissociation barrier.</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">A reaction energy says whether a step is downhill; only the barrier says whether it happens at a useful rate.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Connect H2 above Cu(111) to two adsorbed H atoms with a chain of images, let the top image climb to the saddle, and read the barrier.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">Climbing-image barriers on Cu(111) (0.48 eV) and Pd1/Cu(111) (0.24 eV from the same kind of start), and why the initial state must match before you compare.</span></div></section>
+<p>Connect H2 above Cu(111) to two adsorbed H atoms with a chain of five images, let the top image climb to the saddle point, and read the dissociation barrier.</p>
 
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> A reaction energy says whether a step is downhill; the barrier says whether it happens at a useful rate. The nudged elastic band
-(NEB) finds the minimum-energy path between two relaxed end states by relaxing a chain of images held apart by springs. The
-climbing-image variant then pushes the highest image onto the saddle point. Only that gives the barrier; a plain NEB gives an estimate.
+(NEB) finds the minimum-energy path between two relaxed end states by relaxing a chain of images held apart by springs. A plain NEB
+only samples that path; the climbing-image variant pushes the highest image up to the saddle point, and only that gives the barrier.
 </div>
 <div class="grid2"><div class="callout have"><b>What we have:</b> <ul><li>Relaxed initial (H<sub>2</sub> held 3.0 Å above Cu(111)) and final (2H adsorbed) states, images 00 and 06.</li>
-<li>A plain NEB of five images, converged to the loose criterion of 0.5 eV/Å. These runs used VASP 6.4.3 with the VTST tools.</li></ul>
-</div><div class="callout need"><b>What we need:</b> <ul><li>The energy of each image relative to the initial state, and the highest one.</li>
-<li>An honest statement of what this number is and is not.</li></ul>
+<li>A plain NEB of five images (loose, 0.5 eV/Å), then a climbing-image NEB started from it and converged to 0.05 eV/Å.
+These runs used VASP 6.4.3 with the VTST tools.</li></ul>
+</div><div class="callout need"><b>What we need:</b> <ul><li>The energy of each image relative to the initial state, and the climbing image.</li>
+<li>An honest statement of what this number is, what it is measured from, and what is still missing.</li></ul>
 </div></div>
 <section class="bg-eqs" aria-label="Background equations"><p class="bg-h">Background equations</p><div class="bg-eq"><p class="bg-name">Barrier and reaction energy</p><div class="eq"><span class="eqb">E<sub>a</sub> = E<sub>max</sub> &minus; E<sub>IS</sub>,&emsp; &Delta;E = E<sub>FS</sub> &minus; E<sub>IS</sub></span><span class="eqn">(1)</span></div><p class="bg-where">E<sub>max</sub>: highest image; IS, FS: initial and final states. Only a climbing-image NEB puts E<sub>max</sub> on the saddle point.</p></div><div class="bg-eq"><p class="bg-name">NEB force on image i</p><div class="eq"><span class="eqb"><b>F</b><sub>i</sub> = &minus;&nabla;E(<b>R</b><sub>i</sub>)|<sub>&perp;</sub> + k (|<b>R</b><sub>i+1</sub> &minus; <b>R</b><sub>i</sub>| &minus; |<b>R</b><sub>i</sub> &minus; <b>R</b><sub>i&minus;1</sub>|) <b>&tau;&#770;</b><sub>i</sub></span><span class="eqn">(2)</span></div><p class="bg-where">The true force acts across the path, the spring force (constant k) along the tangent <b>&tau;&#770;</b><sub>i</sub>; the images converge on the minimum-energy path.</p></div><div class="bg-eq"><p class="bg-name">From barrier to rate (not done here)</p><div class="eq"><span class="eqb">k<sub>rate</sub> = &nu;* exp(&minus;E<sub>a</sub> / k<sub>B</sub>T)</span><span class="eqn">(3)</span></div><p class="bg-where">Harmonic transition-state theory; &nu;*: attempt frequency from the vibrations at the initial and saddle states.</p></div></section>
 <aside class="ws-fb fb-sec" id="fb-S14.03-1" data-page="S14.03~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Why we do this” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
@@ -185,23 +186,193 @@ Cu 16.70996 11.13599 13.75215
 Cu 19.28298 11.13332 13.75611
 H 17.54428 8.21113 16.79750
 H 17.16866 8.86172 16.79750
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 00: H2 above Cu(111) (initial state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.5873316698220865, 0.0, 0.0], [0.0, 3.5873316698220865, 0.0], [0.0, 0.0, 3.5873316698220865]]"><script type="text/plain" class="xyz">14
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 00: H2 above Cu(111) (initial state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.6358644825525763, 0.0, 0.0], [0.0, 3.6358644825525763, 0.0], [0.0, 0.0, 3.6358644825525763]]"><script type="text/plain" class="xyz">14
 conventional cell
 Cu 0.00000 0.00000 0.00000
-Cu 3.58733 0.00000 0.00000
-Cu 0.00000 3.58733 0.00000
-Cu 3.58733 3.58733 0.00000
-Cu 0.00000 0.00000 3.58733
-Cu 3.58733 0.00000 3.58733
-Cu 0.00000 3.58733 3.58733
-Cu 3.58733 3.58733 3.58733
-Cu 0.00000 1.79367 1.79367
-Cu 3.58733 1.79367 1.79367
-Cu 1.79367 0.00000 1.79367
-Cu 1.79367 3.58733 1.79367
-Cu 1.79367 1.79367 0.00000
-Cu 1.79367 1.79367 3.58733
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.587 Å (from the slab&#x27;s nearest-neighbour distance 2.537 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 12.0 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.636 Å (from the slab&#x27;s in-plane nearest-neighbour distance of the bottom layer, 2.571 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 12.0 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
+from POSCAR
+Cu 0.00000 0.00000 7.50000
+Cu 2.57094 0.00000 7.50000
+Cu 5.14189 0.00000 7.50000
+Cu 1.28547 2.22650 7.50000
+Cu 3.85642 2.22650 7.50000
+Cu 6.42736 2.22650 7.50000
+Cu 2.57094 4.45301 7.50000
+Cu 5.14189 4.45301 7.50000
+Cu 7.71283 4.45301 7.50000
+Cu 1.28547 0.74217 9.59917
+Cu 3.85642 0.74217 9.59917
+Cu 6.42736 0.74217 9.59917
+Cu 2.57094 2.96867 9.59917
+Cu 5.14189 2.96867 9.59917
+Cu 7.71283 2.96867 9.59917
+Cu 3.85642 5.19517 9.59917
+Cu 6.42736 5.19517 9.59917
+Cu 8.99831 5.19517 9.59917
+Cu 7.70051 1.48978 11.70881
+Cu 2.58244 1.48714 11.69840
+Cu 5.13718 1.48162 11.67184
+Cu 9.00027 3.71197 11.68573
+Cu 3.85983 3.70960 11.69712
+Cu 6.42591 3.69744 11.70881
+Cu 10.28441 5.94092 11.69712
+Cu 5.13889 5.93561 11.68803
+Cu 7.72101 5.94590 11.69840
+Cu 3.86751 6.67328 13.77747
+Cu 2.56964 -0.00076 13.75068
+Cu 9.01280 6.63883 13.79432
+Cu 1.29222 2.22893 13.75898
+Cu 3.82843 2.25940 13.79432
+Cu 6.43906 2.23326 13.81382
+Cu 2.56996 4.45244 13.76504
+Cu 5.14204 4.46572 13.77747
+Cu 7.71831 4.45763 13.75898
+H 5.81236 1.23475 14.99053
+H 5.26098 2.18978 14.99053
+Cu 3.85642 6.67951 7.50000
+Cu 6.42736 6.67951 7.50000
+Cu 8.99831 6.67951 7.50000
+Cu 5.14189 8.90601 7.50000
+Cu 7.71283 8.90601 7.50000
+Cu 10.28378 8.90601 7.50000
+Cu 6.42736 11.13252 7.50000
+Cu 8.99831 11.13252 7.50000
+Cu 11.56925 11.13252 7.50000
+Cu 5.14189 7.42168 9.59917
+Cu 7.71283 7.42168 9.59917
+Cu 10.28378 7.42168 9.59917
+Cu 6.42736 9.64818 9.59917
+Cu 8.99831 9.64818 9.59917
+Cu 11.56925 9.64818 9.59917
+Cu 7.71283 11.87468 9.59917
+Cu 10.28378 11.87468 9.59917
+Cu 12.85472 11.87468 9.59917
+Cu 11.55692 8.16929 11.70881
+Cu 6.43886 8.16665 11.69840
+Cu 8.99360 8.16113 11.67184
+Cu 12.85669 10.39148 11.68573
+Cu 7.71625 10.38911 11.69712
+Cu 10.28233 10.37695 11.70881
+Cu 14.14083 12.62043 11.69712
+Cu 8.99530 12.61512 11.68803
+Cu 11.57742 12.62541 11.69840
+Cu 7.72392 13.35279 13.77747
+Cu 6.42605 6.67875 13.75068
+Cu 12.86922 13.31834 13.79432
+Cu 5.14863 8.90844 13.75898
+Cu 7.68485 8.93891 13.79432
+Cu 10.29548 8.91277 13.81382
+Cu 6.42638 11.13195 13.76504
+Cu 8.99846 11.14523 13.77747
+Cu 11.57473 11.13714 13.75898
+H 9.66878 7.91426 14.99053
+H 9.11739 8.86929 14.99053
+Cu 7.71283 0.00000 7.50000
+Cu 10.28378 0.00000 7.50000
+Cu 12.85472 0.00000 7.50000
+Cu 8.99831 2.22650 7.50000
+Cu 11.56925 2.22650 7.50000
+Cu 14.14019 2.22650 7.50000
+Cu 10.28378 4.45301 7.50000
+Cu 12.85472 4.45301 7.50000
+Cu 15.42567 4.45301 7.50000
+Cu 8.99831 0.74217 9.59917
+Cu 11.56925 0.74217 9.59917
+Cu 14.14019 0.74217 9.59917
+Cu 10.28378 2.96867 9.59917
+Cu 12.85472 2.96867 9.59917
+Cu 15.42567 2.96867 9.59917
+Cu 11.56925 5.19517 9.59917
+Cu 14.14019 5.19517 9.59917
+Cu 16.71114 5.19517 9.59917
+Cu 15.41334 1.48978 11.70881
+Cu 10.29527 1.48714 11.69840
+Cu 12.85002 1.48162 11.67184
+Cu 16.71311 3.71197 11.68573
+Cu 11.57267 3.70960 11.69712
+Cu 14.13874 3.69744 11.70881
+Cu 17.99724 5.94092 11.69712
+Cu 12.85172 5.93561 11.68803
+Cu 15.43384 5.94590 11.69840
+Cu 11.58034 6.67328 13.77747
+Cu 10.28247 -0.00076 13.75068
+Cu 16.72564 6.63883 13.79432
+Cu 9.00505 2.22893 13.75898
+Cu 11.54127 2.25940 13.79432
+Cu 14.15190 2.23326 13.81382
+Cu 10.28279 4.45244 13.76504
+Cu 12.85488 4.46572 13.77747
+Cu 15.43114 4.45763 13.75898
+H 13.52520 1.23475 14.99053
+H 12.97381 2.18978 14.99053
+Cu 11.56925 6.67951 7.50000
+Cu 14.14019 6.67951 7.50000
+Cu 16.71114 6.67951 7.50000
+Cu 12.85472 8.90601 7.50000
+Cu 15.42567 8.90601 7.50000
+Cu 17.99661 8.90601 7.50000
+Cu 14.14019 11.13252 7.50000
+Cu 16.71114 11.13252 7.50000
+Cu 19.28208 11.13252 7.50000
+Cu 12.85472 7.42168 9.59917
+Cu 15.42567 7.42168 9.59917
+Cu 17.99661 7.42168 9.59917
+Cu 14.14019 9.64818 9.59917
+Cu 16.71114 9.64818 9.59917
+Cu 19.28208 9.64818 9.59917
+Cu 15.42567 11.87468 9.59917
+Cu 17.99661 11.87468 9.59917
+Cu 20.56756 11.87468 9.59917
+Cu 19.26976 8.16929 11.70881
+Cu 14.15169 8.16665 11.69840
+Cu 16.70643 8.16113 11.67184
+Cu 20.56952 10.39148 11.68573
+Cu 15.42908 10.38911 11.69712
+Cu 17.99516 10.37695 11.70881
+Cu 21.85366 12.62043 11.69712
+Cu 16.70814 12.61512 11.68803
+Cu 19.29026 12.62541 11.69840
+Cu 15.43676 13.35279 13.77747
+Cu 14.13889 6.67875 13.75068
+Cu 20.58205 13.31834 13.79432
+Cu 12.86147 8.90844 13.75898
+Cu 15.39768 8.93891 13.79432
+Cu 18.00831 8.91277 13.81382
+Cu 14.13921 11.13195 13.76504
+Cu 16.71129 11.14523 13.77747
+Cu 19.28756 11.13714 13.75898
+H 17.38161 7.91426 14.99053
+H 16.83023 8.86929 14.99053
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 04: the climbing image (transition state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.635864482552542, 0.0, 0.0], [0.0, 3.635864482552542, 0.0], [0.0, 0.0, 3.635864482552542]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.636 Å (from the slab&#x27;s in-plane nearest-neighbour distance of the bottom layer, 2.571 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 13.8 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">152
 from POSCAR
 Cu 0.00000 0.00000 7.50000
 Cu 2.57094 0.00000 7.50000
@@ -355,26 +526,26 @@ Cu 16.71713 11.14037 13.80604
 Cu 19.29270 11.13611 13.75032
 H 18.02635 7.36168 14.72887
 H 16.67405 9.70393 14.72887
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 06: two H adsorbed (final state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.576041759240707, 0.0, 0.0], [0.0, 3.576041759240707, 0.0], [0.0, 0.0, 3.576041759240707]]"><script type="text/plain" class="xyz">14
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: Image 06: two H adsorbed (final state)</b>: Cu<sub>36</sub> H<sub>2</sub>, 38 atoms in the cell — shown as 2×2×1 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.6358644825525763, 0.0, 0.0], [0.0, 3.6358644825525763, 0.0], [0.0, 0.0, 3.6358644825525763]]"><script type="text/plain" class="xyz">14
 conventional cell
 Cu 0.00000 0.00000 0.00000
-Cu 3.57604 0.00000 0.00000
-Cu 0.00000 3.57604 0.00000
-Cu 3.57604 3.57604 0.00000
-Cu 0.00000 0.00000 3.57604
-Cu 3.57604 0.00000 3.57604
-Cu 0.00000 3.57604 3.57604
-Cu 3.57604 3.57604 3.57604
-Cu 0.00000 1.78802 1.78802
-Cu 3.57604 1.78802 1.78802
-Cu 1.78802 0.00000 1.78802
-Cu 1.78802 3.57604 1.78802
-Cu 1.78802 1.78802 0.00000
-Cu 1.78802 1.78802 3.57604
-</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.576 Å (from the slab&#x27;s nearest-neighbour distance 2.529 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 14.1 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p>
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell of bulk fcc Cu that the slab is cut from: 4 atoms, a = 3.636 Å (from the slab&#x27;s in-plane nearest-neighbour distance of the bottom layer, 2.571 Å)</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Slab, not a bulk lattice:</b> a Cu(111) surface of fcc (face-centred cubic) Cu, 4 atomic layers with 14.1 Å of vacuum; the other atoms (H) sit on or in it. It is a <b>supercell</b>: periodic in the surface plane, with vacuum separating it from its own copies along the surface normal.</p>
 <aside class="ws-fb fb-sec" id="fb-S14.03-2" data-page="S14.03~2" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “The structures” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The input files</h2>
-<p class="fnote">Folder <code>calc/D5_neb_h2_dissociation/cu111/03_neb_plain</code>.</p>
-<div class="file k-incar "><div class="fname"><span class="fn">INCAR</span><span class="fkind">INCAR · VASP settings</span><span class="ffact">28 tags</span><button type="button" class="fcopy" aria-label="Copy INCAR">Copy</button></div><pre>SYSTEM = D5 CI-NEB H2 dissociation
+<p class="fnote">Folder <code>calc/D5_neb_h2_dissociation/cu111/04_neb_climb_r3</code>.</p>
+<div class="file k-incar "><div class="fname"><span class="fn">INCAR</span><span class="fkind">INCAR · VASP settings</span><span class="ffact">30 tags</span><button type="button" class="fcopy" aria-label="Copy INCAR">Copy</button></div><pre>SYSTEM = D5 CI-NEB H2 dissociation
 # D5 protocol = D4 (PBE, ENCUT 450, PREC Accurate, ISMEAR 1 / 0.10, ISYM 0, dipole correction, 5x5x1) except ISPIN 1 and the VTST build
 # D5 energies are never mixed with D4 (ISPIN 2, VASP 6.5.1) energies: endpoints are re-relaxed here
 PREC = Accurate
@@ -392,22 +563,30 @@ IDIPOL = 3
 LDIPOL = .TRUE.
 # DIPOL: ONE value per path = mean fractional z of all atoms of the path&#x27;s FS start (slab + 2H); deliberate exception, see build.py
 DIPOL = 0.5 0.5 0.5101
+# r2: images 01-05 = positions of 25806 ionic step 69 (pre-placed 0X/POSCAR); endpoints = 03_neb_plain 00/06 POSCAR (sha256 8aa88dbc / 546a8c3c)
 # VTST NEB: IBRION 3 + POTIM 0 hand the ionic steps to the VTST optimiser (IOPT); verified in OUTCAR by &#x27;CHAIN: initializing optimizer&#x27;
 IMAGES = 5
 SPRING = -5
 ICHAIN = 0
-LCLIMB = .FALSE.
+LCLIMB = .TRUE.
 IBRION = 3
 POTIM = 0
-# IOPT 7 = FIRE (robust far from the MEP; plain band to 0.5 eV/A) / IOPT 1 = LBFGS (efficient near convergence; climbing image)
-IOPT = 7
+# r2 (organisers 2026-12-10, organisers): IOPT 1 -&gt; 7. In 25806 the global LBFGS (band step cap sqrt(5)*0.2 = 0.45 A)
+# repeatedly compressed/stretched the intact H2 in images 01-03 (H-H 0.47-0.52 A, +1.8 to +3.0 eV, 20-30 eV/A), 24/71 steps &gt; 2 eV/A, no convergence trend.
+# FIRE (fire.F, unit mass): stability along the stiff H-H mode needs dt &lt; 2/sqrt(2*k_HH) ~ 0.24 (k_HH ~ 36 eV/A^2) -&gt; FTIMEMAX 0.2; MAXMOVE 0.1 per image
+# r3 (organisers 2026-12-11, organisers): IOPT 7 -&gt; 3 (VTST quick-min, qm.F: velocity projected on the current force each step,
+# zeroed if F.v &lt; 0; fixed dt = TIMESTEP, no FIRE dt growth). In 25845 FIRE at dt 0.2 carried the CI (04) 0.6 A past its neighbour and into the FS basin
+# (steps 31-45, E_CI +0.55 -&gt; +0.04 eV while climbing). Band = 25845 step 11 (band max 0.07 eV/A, CI 04 +0.485 eV). FTIMEMAX removed (FIRE-only).
+IOPT = 3
+MAXMOVE = 0.1
+TIMESTEP = 0.1
 ISIF = 2
-NSW = 150
-EDIFFG = -0.5
+NSW = 500
+EDIFFG = -0.05
 # cluster CPU: NCORE 4 (band parallelisation inside each 8- or 16-rank group; performance only)
 NCORE = 4
 LWAVE = .FALSE.
-LCHARG = .FALSE.</pre></div><p class="fnote">No POSCAR in the top folder: each image has its own, in 00 … 06.</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 5x5x1 for p(3x3): the D4 mesh, unchanged</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>5 5 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file k-potcar "><div class="fname"><span class="fn">POTCAR.spec</span><span class="fkind">POTCAR choice · no licensed text</span><button type="button" class="fcopy" aria-label="Copy POTCAR.spec">Copy</button></div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
+LCHARG = .FALSE.</pre></div><p class="fnote">No POSCAR in the top folder: each image has its own, in 00 … 06. The images start from the converged plain band (03_neb_plain).</p><div class="file"><div class="fname">KPOINTS — line by line</div><table class="anno"><tr><td><code>Gamma-centred 5x5x1 for p(3x3): the D4 mesh, unchanged</code></td><td>comment line</td></tr><tr><td><code>0</code></td><td>0 = generate the mesh automatically</td></tr><tr><td><code>Gamma</code></td><td>Gamma = mesh centred on Γ (Monkhorst-Pack would shift it off Γ)</td></tr><tr><td><code>5 5 1</code></td><td>subdivisions N1 N2 N3 along b1 b2 b3</td></tr><tr><td><code>0 0 0</code></td><td>optional shift (0 0 0 = none)</td></tr></table></div><div class="file k-potcar "><div class="fname"><span class="fn">POTCAR.spec</span><span class="fkind">POTCAR choice · no licensed text</span><button type="button" class="fcopy" aria-label="Copy POTCAR.spec">Copy</button></div><pre># POTCAR specification. POTCAR files are licensed and are NOT included.
 # tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
 # and checks each TITEL; a sha256 that differs only means your library copy is a different release.
 #
@@ -416,14 +595,14 @@ LCHARG = .FALSE.</pre></div><p class="fnote">No POSCAR in the top folder: each i
 library: potpaw_PBE.64
 datasets: Cu H
 titel: PAW_PBE Cu 22Jun2005 | PAW_PBE H 15Jun2001
-sha256: b64dae53834dc113c0e23e6a6d919c9f23446fffbe5b6a1a7c48410998f6f67d c7c1440066f80b3689496d8a45f8df6af183c40e59b514734edddfaa6840a3be</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p><div class="file k-sh "><div class="fname"><span class="fn">deps.env</span><span class="fkind">bash</span><button type="button" class="fcopy" aria-label="Copy deps.env">Copy</button></div><pre># dependencies of D5/cu111/03_neb_plain (paths relative to this folder)
-DEPENDS=&quot;../01_IS_relax_r1 ../02_FS_relax&quot;
+sha256: b64dae53834dc113c0e23e6a6d919c9f23446fffbe5b6a1a7c48410998f6f67d c7c1440066f80b3689496d8a45f8df6af183c40e59b514734edddfaa6840a3be</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p><div class="file k-sh "><div class="fname"><span class="fn">deps.env</span><span class="fkind">bash</span><button type="button" class="fcopy" aria-label="Copy deps.env">Copy</button></div><pre># dependencies of D5/cu111/04_neb_climb_r3 (paths relative to this folder)
+DEPENDS=&quot;../03_neb_plain&quot;
 CONTCAR_FROM=&quot;&quot;
 CHGCAR_FROM=&quot;&quot;
 IMAGES_FROM=&quot;&quot;
 IMAGES=5</pre></div>
 <h3>Every INCAR tag, and why it has this value here</h3>
-<h4>New tags on this page <span class="pill new">6</span></h4><table class="tags"><tr id="tag-IMAGES"><td><code>IMAGES = 5</code></td><td>Number of intermediate images between the two end points of a nudged elastic band (NEB) run.<div class=why><b>Why this value here:</b> 5 intermediate images between the fixed end points 00 and 06; VASP runs them in parallel, one group of ranks per image.</div><div class="vals"><b>Usual values:</b> 3-8; one folder 01 ... per image, 00 and the last are the fixed end points.</div><div class=pit><b>Watch out:</b> The number of MPI ranks must be a multiple of IMAGES.</div></td></tr><tr id="tag-SPRING"><td><code>SPRING = -5</code></td><td>Spring constant (eV/A^2) between NEB images. A negative value means a nudged elastic band.<div class=why><b>Why this value here:</b> -5 eV/Å²: the negative sign selects the nudged elastic band (springs act only along the path).</div><div class="vals"><b>Usual values:</b> Default -5.</div></td></tr><tr id="tag-ICHAIN"><td><code>ICHAIN = 0</code></td><td>Which VTST method runs: 0 = nudged elastic band.<div class=why><b>Why this value here:</b> 0 = NEB (VTST tools).</div><div class="vals"><b>Usual values:</b> 0 for NEB.</div></td></tr><tr id="tag-LCLIMB"><td><code>LCLIMB = .FALSE.</code></td><td>Climbing image (VTST code): the highest image climbs up the band to the saddle point.<div class=why><b>Why this value here:</b> .FALSE.: a plain NEB. The next step, 04_neb_climb (not yet run), sets .TRUE. so the top image climbs to the saddle.</div><div class="vals"><b>Usual values:</b> .TRUE. (CI-NEB) once a plain NEB has converged roughly; .FALSE. for the first pass.</div><div class=pit><b>Watch out:</b> Climbing from a poor initial band can climb to the wrong saddle.</div></td></tr><tr id="tag-IOPT"><td><code>IOPT = 7</code></td><td>VTST optimiser used when IBRION = 3 and POTIM = 0: 1 = LBFGS, 3 = quick-min, 7 = FIRE.<div class=why><b>Why this value here:</b> 7 = FIRE, a robust optimiser for the whole chain (VTST).</div><div class="vals"><b>Usual values:</b> 3 or 7 far from the minimum (robust); 1 close to it (fast).</div><div class=pit><b>Watch out:</b> LBFGS from a poor start can take large wrong steps.</div></td></tr><tr id="tag-NCORE"><td><code>NCORE = 4</code></td><td>Number of cores working on one band (parallel speed-up only; results unchanged).<div class=why><b>Why this value here:</b> 4 ranks share each band: a speed setting for these large runs; it does not change results.</div><div class="vals"><b>Usual values:</b> A divisor of ranks per node.</div></td></tr></table><h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D5 CI-NEB H2 dissociation</code></td><td><span class="pill chg">changed</span> Before this page: <code>SYSTEM = D1 Si diamond primitive</code>. <span class="vals"><b>Usual values:</b> Any short text, e.g. &#x27;Si diamond EOS&#x27;.</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span> Before this page: <code>ENCUT = 400</code>. <span class="vals"><b>Usual values:</b> At least the largest ENMAX in the POTCAR; about 1.3 x ENMAX when the cell volume or shape changes.</span>  <a href="atoms.html#tag-ENCUT">first explained in T1</a></td></tr><tr><td><code>NELM = 300</code></td><td><span class="pill chg">changed</span> Before this page: <code>NELM = 100</code>. <span class="vals"><b>Usual values:</b> Default 60; 100-300 for metals, slabs, magnetic and +U systems.</span>  <a href="atoms.html#tag-NELM">first explained in T1</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span> Before this page: <code>ISMEAR = -5</code>. <span class="vals"><b>Usual values:</b> 0 = Gaussian (safe everywhere); 1 = Methfessel-Paxton (metals); -5 = tetrahedron with Bloechl corrections (accurate DOS and total energies of bulk, needs a uniform mesh). Default 1.</span>  <a href="atoms.html#tag-ISMEAR">first explained in T1</a></td></tr><tr><td><code>DIPOL = 0.5 0.5 0.5101</code></td><td><span class="pill chg">changed</span> Before this page: <code>DIPOL = 0.5 0.5 0.5052</code>. <span class="vals"><b>Usual values:</b> The centre of mass of the slab, e.g. &#x27;0.5 0.5 0.505&#x27;.</span>  <a href="S10.02.html#tag-DIPOL">first explained in T10</a></td></tr><tr><td><code>IBRION = 3</code></td><td><span class="pill chg">changed</span> 3 with POTIM = 0 hands the ionic steps to the VTST optimiser chosen by IOPT. <a href="atoms.html#tag-IBRION">first explained in T1</a></td></tr><tr><td><code>POTIM = 0</code></td><td><span class="pill chg">changed</span> 0: required with IOPT, so that VASP&#x27;s own optimiser does nothing. <a href="S14.07.html#tag-POTIM">first explained in T13</a></td></tr><tr><td><code>NSW = 150</code></td><td><span class="pill chg">changed</span> Before this page: <code>NSW = 0</code>. <span class="vals"><b>Usual values:</b> 0 for static runs; 50-200 for relaxations. Default 0.</span>  <a href="atoms.html#tag-NSW">first explained in T1</a></td></tr><tr><td><code>EDIFFG = -0.5</code></td><td><span class="pill chg">changed</span> -0.5 eV/Å: a loose criterion, enough for a first path, not for a barrier. <a href="S04.08.html#tag-EDIFFG">first explained in T4</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="atoms.html#tag-SIGMA"><code>SIGMA = 0.10</code></a>, <a href="atoms.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="atoms.html#tag-ISYM"><code>ISYM = 0</code></a>, <a href="S10.02.html#tag-IDIPOL"><code>IDIPOL = 3</code></a>, <a href="S10.02.html#tag-LDIPOL"><code>LDIPOL = .TRUE.</code></a>, <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
+<h4>New tags on this page <span class="pill new">8</span></h4><table class="tags"><tr id="tag-IMAGES"><td><code>IMAGES = 5</code></td><td>Number of intermediate images between the two end points of a nudged elastic band (NEB) run.<div class=why><b>Why this value here:</b> 5 intermediate images between the fixed end points 00 and 06; VASP runs them in parallel, one group of ranks per image.</div><div class="vals"><b>Usual values:</b> 3-8; one folder 01 ... per image, 00 and the last are the fixed end points.</div><div class=pit><b>Watch out:</b> The number of MPI ranks must be a multiple of IMAGES.</div></td></tr><tr id="tag-SPRING"><td><code>SPRING = -5</code></td><td>Spring constant (eV/A^2) between NEB images. A negative value means a nudged elastic band.<div class=why><b>Why this value here:</b> -5 eV/Å²: the negative sign selects the nudged elastic band (springs act only along the path).</div><div class="vals"><b>Usual values:</b> Default -5.</div></td></tr><tr id="tag-ICHAIN"><td><code>ICHAIN = 0</code></td><td>Which VTST method runs: 0 = nudged elastic band.<div class=why><b>Why this value here:</b> 0 = NEB (VTST tools).</div><div class="vals"><b>Usual values:</b> 0 for NEB.</div></td></tr><tr id="tag-LCLIMB"><td><code>LCLIMB = .TRUE.</code></td><td>Climbing image (VTST code): the highest image climbs up the band to the saddle point.<div class=why><b>Why this value here:</b> .TRUE.: the highest image feels no spring and has the force along the path inverted, so it climbs to the saddle point. The plain run before it (03_neb_plain) had .FALSE.</div><div class="vals"><b>Usual values:</b> .TRUE. (CI-NEB) once a plain NEB has converged roughly; .FALSE. for the first pass.</div><div class=pit><b>Watch out:</b> Climbing from a poor initial band can climb to the wrong saddle.</div></td></tr><tr id="tag-IOPT"><td><code>IOPT = 3</code></td><td>VTST optimiser used when IBRION = 3 and POTIM = 0: 1 = LBFGS, 3 = quick-min, 7 = FIRE.<div class=why><b>Why this value here:</b> 3 = quick-min (VTST). The Pd&lt;sub&gt;1&lt;/sub&gt;/Cu(111) band used 7 (FIRE); only the optimiser differs between the two bands.</div><div class="vals"><b>Usual values:</b> 3 or 7 far from the minimum (robust); 1 close to it (fast).</div><div class=pit><b>Watch out:</b> LBFGS from a poor start can take large wrong steps.</div></td></tr><tr id="tag-MAXMOVE"><td><code>MAXMOVE = 0.1</code></td><td>Largest step (A) a VTST optimiser may take.<div class=why><b>Why this value here:</b> 0.1 Å: the largest step the VTST optimiser may take per image.</div><div class="vals"><b>Usual values:</b> Default 0.2; 0.1 for a careful start.</div></td></tr><tr id="tag-TIMESTEP"><td><code>TIMESTEP = 0.1</code></td><td>Time step of the quick-min and FIRE optimisers (VTST).<div class=why><b>Why this value here:</b> 0.1: the quick-min time step (VTST).</div><div class="vals"><b>Usual values:</b> Default 0.1.</div></td></tr><tr id="tag-NCORE"><td><code>NCORE = 4</code></td><td>Number of cores working on one band (parallel speed-up only; results unchanged).<div class=why><b>Why this value here:</b> 4 ranks share each band: a speed setting for these large runs; it does not change results.</div><div class="vals"><b>Usual values:</b> A divisor of ranks per node.</div></td></tr></table><h4>Tags that take a new value here</h4><table class="tags"><tr><td><code>SYSTEM = D5 CI-NEB H2 dissociation</code></td><td><span class="pill chg">changed</span> <span class="vals"><b>Usual values:</b> Any short text, e.g. &#x27;Si diamond EOS&#x27;.</span>  <a href="atoms.html#tag-SYSTEM">first explained in T1</a></td></tr><tr><td><code>ENCUT = 450</code></td><td><span class="pill chg">changed</span> Last set on an earlier page (a different calculation): <code>ENCUT = 400</code>. <span class="vals"><b>Usual values:</b> At least the largest ENMAX in the POTCAR; about 1.3 x ENMAX when the cell volume or shape changes.</span>  <a href="atoms.html#tag-ENCUT">first explained in T1</a></td></tr><tr><td><code>NELM = 300</code></td><td><span class="pill chg">changed</span> Last set on an earlier page (a different calculation): <code>NELM = 100</code>. <span class="vals"><b>Usual values:</b> Default 60; 100-300 for metals, slabs, magnetic and +U systems.</span>  <a href="atoms.html#tag-NELM">first explained in T1</a></td></tr><tr><td><code>ISMEAR = 1</code></td><td><span class="pill chg">changed</span> Last set on an earlier page (a different calculation): <code>ISMEAR = -5</code>. <span class="vals"><b>Usual values:</b> 0 = Gaussian (safe everywhere); 1 = Methfessel-Paxton (metals); -5 = tetrahedron with Bloechl corrections (accurate DOS and total energies of bulk, needs a uniform mesh). Default 1.</span>  <a href="atoms.html#tag-ISMEAR">first explained in T1</a></td></tr><tr><td><code>DIPOL = 0.5 0.5 0.5101</code></td><td><span class="pill chg">changed</span> Last set on an earlier page (a different calculation): <code>DIPOL = 0.5 0.5 0.5052</code>. <span class="vals"><b>Usual values:</b> The centre of mass of the slab, e.g. &#x27;0.5 0.5 0.505&#x27;.</span>  <a href="S10.02.html#tag-DIPOL">first explained in T10</a></td></tr><tr><td><code>IBRION = 3</code></td><td><span class="pill chg">changed</span> 3 with POTIM = 0 hands the ionic steps to the VTST optimiser chosen by IOPT. <a href="atoms.html#tag-IBRION">first explained in T1</a></td></tr><tr><td><code>POTIM = 0</code></td><td><span class="pill chg">changed</span> 0: required with IOPT, so that VASP&#x27;s own optimiser does nothing. <a href="S14.07.html#tag-POTIM">first explained in T13</a></td></tr><tr><td><code>NSW = 500</code></td><td><span class="pill chg">changed</span> 500: enough ionic steps for the band to converge (it needed 22). <a href="atoms.html#tag-NSW">first explained in T1</a></td></tr><tr><td><code>EDIFFG = -0.05</code></td><td><span class="pill chg">changed</span> -0.05 eV/Å: a barrier-quality force criterion, ten times tighter than the plain run&#x27;s -0.5. <a href="S04.08.html#tag-EDIFFG">first explained in T4</a></td></tr></table><p class="seen"><b>Same as before</b> (explained on an earlier page): <a href="atoms.html#tag-PREC"><code>PREC = Accurate</code></a>, <a href="atoms.html#tag-GGA"><code>GGA = PE</code></a>, <a href="atoms.html#tag-EDIFF"><code>EDIFF = 1E-6</code></a>, <a href="atoms.html#tag-ALGO"><code>ALGO = Normal</code></a>, <a href="atoms.html#tag-LREAL"><code>LREAL = .FALSE.</code></a>, <a href="atoms.html#tag-SIGMA"><code>SIGMA = 0.10</code></a>, <a href="atoms.html#tag-ISPIN"><code>ISPIN = 1</code></a>, <a href="atoms.html#tag-ISYM"><code>ISYM = 0</code></a>, <a href="S10.02.html#tag-IDIPOL"><code>IDIPOL = 3</code></a>, <a href="S10.02.html#tag-LDIPOL"><code>LDIPOL = .TRUE.</code></a>, <a href="S04.03.html#tag-ISIF"><code>ISIF = 2</code></a>, <a href="atoms.html#tag-LWAVE"><code>LWAVE = .FALSE.</code></a>, <a href="atoms.html#tag-LCHARG"><code>LCHARG = .FALSE.</code></a></p>
 
 <aside class="ws-fb fb-sec" id="fb-S14.03-3" data-page="S14.03~3" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “The input files” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>Run it on the cluster</h2><details class="script compute"><summary>Job script and compute time (click to show)</summary><p class="fnote">These runs were <b>not</b> repeated with the 17 Dec 2026 standard inputs: together they need more than the 2-hour limit set for the re-runs, and 6 of them have not been run at all. Results on this page come from the earlier runs listed here. Wall time is the <code>Elapsed time</code> line at the end of each OUTCAR; one after another the runs take 3 h 19 min.</p><table class="tags"><tr><th>Run folder</th><th>Hardware</th><th>Wall time</th><th>Inputs</th></tr><tr><td><code>D5_neb_h2_dissociation/cu111/01_IS_relax_r1</code></td><td>16 CPU cores</td><td>58 min 16 s</td><td>earlier inputs, VASP 6.4.3</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/02_FS_relax</code></td><td>16 CPU cores</td><td>59 min 18 s</td><td>earlier inputs, VASP 6.4.3</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/03_neb_plain</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/04_neb_climb_r3</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/05_ts_sp_ispin1</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/06_ts_sp_ispin2_check</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/07_vib_IS</code></td><td>–</td><td>not run</td><td>–</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/08_vib_FS</code></td><td>16 CPU cores</td><td>1 h 22 min</td><td>earlier inputs, VASP 6.4.3</td></tr><tr><td><code>D5_neb_h2_dissociation/cu111/09_vib_TS</code></td><td>–</td><td>not run</td><td>–</td></tr></table><div class="file k-sh "><div class="fname"><span class="fn">job_S14.03.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks 16</span><span class="ffact">time limit 05:00:00</span><button type="button" class="fcopy" aria-label="Copy job_S14.03.sh">Copy</button></div><pre>#!/bin/bash
 #SBATCH --job-name=T15
@@ -469,36 +648,43 @@ mpirun -np 16 vasp_std &gt; vasp.out
 
 # 09_vib_TS
 cd $TOP/calc/calculations/D5_neb_h2_dissociation/cu111/09_vib_TS
-mpirun -np 16 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. The runs are independent, so nothing is copied between them.</p></details><h4>1. Energy of each image</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D5_neb_h2_dissociation/cu111/03_neb_plain</span><button class="copy" data-copy="grep F= 0[1-5]/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D5_neb_h2_dissociation/cu111/03_neb_plain]$ </span><span class="c">grep F= 0[1-5]/OSZICAR</span></div><pre class="out">01/OSZICAR:  15 F= -.13245099E+03 E0= -.13245316E+03  d E =-.338636E-03
-02/OSZICAR:  15 F= -.13235610E+03 E0= -.13235915E+03  d E =-.163445E-03
-03/OSZICAR:  15 F= -.13210938E+03 E0= -.13211354E+03  d E =-.287895E-01
-04/OSZICAR:  15 F= -.13188549E+03 E0= -.13188377E+03  d E =-.431816E-02
-05/OSZICAR:  15 F= -.13265300E+03 E0= -.13265137E+03  d E =-.463428E-02</pre></div></div><h4>2. The two end states, relaxed separately</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D5_neb_h2_dissociation/cu111</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; 01_IS_relax_r1/OUTCAR 02_FS_relax/OUTCAR | ..." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D5_neb_h2_dissociation/cu111]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; 01_IS_relax_r1/OUTCAR 02_FS_relax/OUTCAR | ...</span></div><pre class="out">01_IS_relax_r1/OUTCAR:  energy  without entropy=     -132.50654279  energy(sigma-&gt;0) =     -132.50340556
+mpirun -np 16 vasp_std &gt; vasp.out</pre></div><p class="fnote">A Slurm job that runs the folders in order. The runs are independent, so nothing is copied between them.</p></details><h4>1. Energy of each image</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D5_neb_h2_dissociation/cu111/04_neb_climb_r3</span><button class="copy" data-copy="grep F= 0[1-5]/OSZICAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D5_neb_h2_dissociation/cu111/04_neb_climb_r3]$ </span><span class="c">grep F= 0[1-5]/OSZICAR</span></div><pre class="out">01/OSZICAR:  22 F= -.13245583E+03 E0= -.13245789E+03  d E =-.684724E-04
+02/OSZICAR:  22 F= -.13241099E+03 E0= -.13241366E+03  d E =-.414943E-03
+03/OSZICAR:  22 F= -.13228666E+03 E0= -.13228896E+03  d E =0.145805E-03
+04/OSZICAR:  22 F= -.13202221E+03 E0= -.13202174E+03  d E =0.118958E-03
+05/OSZICAR:  22 F= -.13256769E+03 E0= -.13256471E+03  d E =0.187180E-03</pre></div></div><h4>2. The two end states, relaxed separately</h4><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">ssh &lt;user&gt;@login — D5_neb_h2_dissociation/cu111</span><button class="copy" data-copy="grep &quot;energy(sigma-&gt;0)&quot; 01_IS_relax_r1/OUTCAR 02_FS_relax/OUTCAR | ..." type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login D5_neb_h2_dissociation/cu111]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; 01_IS_relax_r1/OUTCAR 02_FS_relax/OUTCAR | ...</span></div><pre class="out">01_IS_relax_r1/OUTCAR:  energy  without entropy=     -132.50654279  energy(sigma-&gt;0) =     -132.50340556
 02_FS_relax/OUTCAR:  energy  without entropy=     -132.98603013  energy(sigma-&gt;0) =     -132.98990935</pre></div></div>
-<aside class="ws-fb fb-sec" id="fb-S14.03-4" data-page="S14.03~4" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Run it on the cluster” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The result</h2><figure class="plot"><img src="plots/neb_plain.png" alt="Energy along the plain nudged elastic band for H₂ dissociation on the two surfaces, relative to each initial state. A plain-NEB maximum is an upper estimate, not a saddle point; the Cu(111) initial state is constrained (H₂ held 3.0 Å above the surface)." loading="lazy"><figcaption>Energy along the plain nudged elastic band for H₂ dissociation on the two surfaces, relative to each initial state. A plain-NEB maximum is an upper estimate, not a saddle point; the Cu(111) initial state is constrained (H₂ held 3.0 Å above the surface). <a href="plots/neb_plain.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd calc/D5_neb_h2_dissociation/cu111/03_neb_plain
+<aside class="ws-fb fb-sec" id="fb-S14.03-4" data-page="S14.03~4" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Run it on the cluster” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The result</h2><figure class="plot"><img src="plots/neb_plain.png" alt="Energy along the climbing-image nudged elastic band for H₂ dissociation, relative to each initial state (star = climbing image). Faded dashed lines: the earlier plain NEB. The two initial states differ: on Cu(111) H₂ is held 3.0 Å above the surface; on Pd₁/Cu(111) it is bound to the Pd atom. The open square is a gas-like H₂ start on Pd₁/Cu(111), the fair comparison with Cu." loading="lazy"><figcaption>Energy along the climbing-image nudged elastic band for H₂ dissociation, relative to each initial state (star = climbing image). Faded dashed lines: the earlier plain NEB. The two initial states differ: on Cu(111) H₂ is held 3.0 Å above the surface; on Pd₁/Cu(111) it is bound to the Pd atom. The open square is a gas-like H₂ start on Pd₁/Cu(111), the fair comparison with Cu. <a href="plots/neb_plain.csv">Data (CSV)</a></figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">commands that make this plot</span><button class="copy" data-copy="cd calc/D5_neb_h2_dissociation/cu111/04_neb_climb_r3
 grep &quot;energy(sigma-&gt;0)&quot; 0[1-5]/OUTCAR | awk &#x27;{print $NF}&#x27;
-grep &quot;energy(sigma-&gt;0)&quot; ../01_IS_relax_r1/OUTCAR ../02_FS_relax/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D5_neb_h2_dissociation/cu111/03_neb_plain</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; 0[1-5]/OUTCAR | awk &#x27;{print $NF}&#x27;</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; ../01_IS_relax_r1/OUTCAR ../02_FS_relax/OUTCAR</span></div></div></div>
-<aside class="ws-fb fb-sec" id="fb-S14.03-5" data-page="S14.03~5" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “The result” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>Discussion</h2><p><b>The profile.</b> The energy rises from the initial state, peaks along the path and falls to the final state, which is
-0.49 eV below the initial state. The highest image lies 0.62 eV above the initial state on Cu(111); on
-Pd<sub>1</sub>/Cu(111) the same procedure gives 0.35 eV. The Pd atom lowers the barrier, the role a
-single-atom alloy is designed for.</p>
-<p><b>What these numbers are not.</b> With LCLIMB = .FALSE. no image sits on the saddle point. An interpolation between the images on
-Cu(111) puts the maximum at 0.73 eV: the 0.1 eV gap shows the saddle is not resolved. The
-climbing-image run, a frequency check at the saddle and zero-point corrections are still to come. The initial state is constrained
-(H<sub>2</sub> held 3.0 Å above the surface).</p>
+grep &quot;energy(sigma-&gt;0)&quot; ../01_IS_relax_r1/OUTCAR ../02_FS_relax/OUTCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">cd calc/D5_neb_h2_dissociation/cu111/04_neb_climb_r3</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; 0[1-5]/OUTCAR | awk &#x27;{print $NF}&#x27;</span></div><div class="cmd"><span class="prompt">[&lt;user&gt;@login day1]$ </span><span class="c">grep &quot;energy(sigma-&gt;0)&quot; ../01_IS_relax_r1/OUTCAR ../02_FS_relax/OUTCAR</span></div></div></div>
+<aside class="ws-fb fb-sec" id="fb-S14.03-5" data-page="S14.03~5" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “The result” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>Discussion</h2><p><b>The profile.</b> The energy rises from the initial state to the climbing image (image 04) and falls to the final state
+(ΔE = -0.49 eV, downhill). On Cu(111) the climbing image lies 0.48 eV above the initial state.
+The plain band before it had put its highest image at 0.62 eV: a plain NEB samples the path at fixed spacing,
+so its top image can miss the saddle on either side. Here it overshot by 0.14 eV.</p>
+<p><b>Pd<sub>1</sub>/Cu(111), and a fair comparison.</b> On the single-atom alloy the climbing image lies
+0.35 eV above its initial state. That start is different: H<sub>2</sub> is already bound to the Pd atom,
+0.11 eV below a gas-like H<sub>2</sub> held about 3 Å above the surface. Measured from the gas-like start, the same kind of start as
+on Cu(111), the barrier is 0.24 eV. Pd therefore halves the barrier, from 0.48 to 0.24 eV, the role a
+single-atom alloy is designed for. Always check that two barriers share the same kind of initial state before you compare them.</p>
+<p><b>What these numbers are not.</b> They are electronic energies (E<sub>0</sub>) with no zero-point correction. A frequency run at the
+climbing image, which must show exactly one imaginary mode, has not been done yet; until it is, the saddle point is assumed, not proven.
+The Cu(111) band is sharply kinked at the climbing image, and its initial state is constrained (H<sub>2</sub> held 3.0 Å above the surface).</p>
 <div class="callout insight"><p class="ci-tag"><span aria-hidden="true">&#128161;</span> Key insight</p><p><b>Never mix versions.</b> These runs used VASP 6.4.3; the adsorption energies of earlier tutorials used 6.5.1. Differences are
 taken only within one set.</p></div>
 
 
 
-<div class="callout have"><b>Check:</b> Highest plain-NEB image: 0.62 eV above the IS on Cu(111), 0.35 eV on Pd1/Cu(111). Plain NEB, preliminary.
+<div class="callout have"><b>Check:</b> Climbing image: 0.48 eV above the IS on Cu(111), 0.35 eV on Pd1/Cu(111)
+(0.24 eV from a gas-like H2 start). ΔE = -0.49 and -0.4 eV.
 </div>
 <h3>If your number is off</h3><div class="callout pitfall"><p class="ci-tag"><span aria-hidden="true">&#9888;</span> Common pitfalls</p><ul><li>The highest image is an end point → the end states were not relaxed, or the images were interpolated through atoms.</li>
 <li>Images bunch near one end → spring too weak or a poor starting path.</li>
-<li>A plain-NEB maximum reported as the barrier → run the climbing-image step first.</li></ul>
+<li>The climbing image is not the highest image, or VTST does not report it "at an extrema" → the climb has not converged.</li>
+<li>Two barriers compared from different kinds of initial state → measure both from the same reference first.</li></ul>
 </div>
-<details class="answer"><summary>Show the reference answer</summary><div>E(FS) − E(IS) = −132.98990935 − (−132.50340556) = −0.4865 eV (downhill). Highest image − IS = 0.62 eV (Cu(111)) and 0.35 eV
-(Pd1/Cu(111)); both plain NEB, LCLIMB .FALSE., EDIFFG −0.5 eV/Å, preliminary.
+<details class="answer"><summary>Show the reference answer</summary><div>E(FS) − E(IS) = −132.98990935 − (−132.50340556) = −0.4865 eV (downhill). Climbing image − IS = −132.02173631 − (−132.50340556) = 0.48 eV
+on Cu(111); 0.35 eV on Pd1/Cu(111) from the bound H2*, 0.24 eV from a gas-like H2 start. The plain band&#x27;s highest image was 0.62 eV on Cu(111).
+E0 values, no ZPE; the saddle still needs a frequency check.
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Henkelman, Graeme et al. (2000). <i>A climbing image nudged elastic band method for finding saddle points and minimum energy paths</i>. The Journal of Chemical Physics, 113, 9901–9904. <a href="https://doi.org/10.1063/1.1329672">doi:10.1063/1.1329672</a></li><li>Henkelman, Graeme and Jónsson, Hannes (2000). <i>Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points</i>. The Journal of Chemical Physics, 113, 9978–9985. <a href="https://doi.org/10.1063/1.1323224">doi:10.1063/1.1323224</a></li><li>Hammer, B. and Nørskov, J.K. (1995). <i>Electronic factors determining the reactivity of metal surfaces</i>. Surface Science, 343, 211–220. <a href="https://doi.org/10.1016/0039-6028(96)80007-0">doi:10.1016/0039-6028(96)80007-0</a></li></ul>
 

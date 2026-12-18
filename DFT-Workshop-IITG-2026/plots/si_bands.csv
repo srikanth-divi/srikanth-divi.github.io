@@ -1,4 +1,4 @@
-# eigenvalues from OUTCAR of D1_si/07_bands/from_scf8; E_F(SCF) = 6.1472
+# raw eigenvalues (eV, not shifted; the plot shows E - VBM) from OUTCAR of D1_si/07_bands/from_scf8; E-fermi printed by this bands run = 6.1472; k_path_invA is the path length in 1/A without the 2*pi factor
 k_path_invA,band1_eV,band2_eV,band3_eV,band4_eV,band5_eV,band6_eV,band7_eV,band8_eV,band9_eV,band10_eV,band11_eV,band12_eV,band13_eV,band14_eV,band15_eV,band16_eV
 0.000000,-3.799900,-1.139500,4.629000,4.629000,7.365900,9.166600,9.166600,13.555200,16.376900,16.376900,17.170100,17.170100,17.182200,18.853500,25.218600,25.805700
 0.002009,-3.802200,-1.136200,4.629300,4.629300,7.366200,9.167000,9.167000,13.555800,16.355800,16.355800,17.173100,17.192400,17.192400,18.862200,25.158900,25.867000

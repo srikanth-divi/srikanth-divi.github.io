@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="cu-steps"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copper, Step by Step — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=6fa20e2bb2">
+<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
+try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
+<script src="assets/site.js?v=6fa20e2bb2" defer></script>
+<script src="assets/config.js?v=6fa20e2bb2"></script>
+<script src="assets/auth.js?v=6fa20e2bb2" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd on"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html" class=on aria-current="page">Copper, Step by Step (beginners)</a><a href="vasp-flow.html">How a VASP run works (animated)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<main id="main" tabindex="-1"><h1>Copper, Step by Step</h1><p class="sub">A beginner&#x27;s track: one material (fcc Cu), every step from the desktop to the plot</p>
+<style>
+.cs-flow{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0 1rem;padding:0;list-style:none;counter-reset:c}
+.cs-flow li{display:flex;align-items:center}
+.cs-flow li+li:before{content:"\2192";color:var(--mut);margin-right:.35rem}
+.cs-flow a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;text-decoration:none;
+  color:var(--ink);background:var(--card);font-size:.88rem}
+.cs-flow a.done{border-color:var(--t-ok-b);background:var(--t-ok)}
+.cs-flow a.run{border-color:var(--t-warn-b);background:var(--t-warn)}
+.cs-flow a:hover{border-color:var(--acc)}
+.cs-key{font-size:.82rem;color:var(--mut)}
+.cs-key span{display:inline-block;border-radius:999px;padding:0 .5rem;margin-right:.4rem}
+.cs-sec{border-top:2px solid var(--line);margin-top:2rem;padding-top:.6rem;scroll-margin-top:1rem}
+.cs-top{font-size:.82rem;float:right}
+.cs-shot{margin:1rem 0}.cs-shot img{width:100%;max-width:1000px;border:1px solid var(--line);border-radius:8px}
+.cs-shot figcaption{font-size:.9rem}
+.cs-fig img{max-width:640px;width:100%}
+.cs-status{display:inline-block;border-radius:999px;padding:0 .6rem;font-size:.8rem;margin-left:.4rem;vertical-align:middle}
+.cs-status.done{background:var(--t-ok);border:1px solid var(--t-ok-b)}.cs-status.run{background:var(--t-warn);border:1px solid var(--t-warn-b)}
+.cs-sec pre.py{max-height:22rem;overflow:auto}
+.cs-sec .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-sec .grid2>div{min-width:0}
+@media(max-width:820px){.cs-sec .grid2{grid-template-columns:minmax(0,1fr)}}.cs-sec pre{overflow-x:auto}
+</style>
+<p class="lead">One material, start to finish. Every step uses <b>fcc copper</b>, so you can follow one thread from logging in to
+surfaces, adsorption and molecular dynamics, without switching systems. Each stage is one folder on the cluster with its inputs, the job
+script and its analysis script side by side.</p>
+<nav aria-label="Workflow"><ol class="cs-flow" id="cs-flow"><li><a class="done" href="#s0">Log in</a></li><li><a class="done" href="#s1">First run</a></li><li><a class="done" href="#s2">Convergence</a></li><li><a class="done" href="#s3">Geometry</a></li><li><a class="done" href="#s4">SCF</a></li><li><a class="done" href="#s5">DOS</a></li><li><a class="done" href="#s6">Bands</a></li><li><a class="done" href="#s7">3×3×3 supercell</a></li><li><a class="done" href="#s8">Cohesive energy</a></li><li><a class="done" href="#s9">Surface energy</a></li><li><a class="done" href="#s10">Adsorption</a></li><li><a class="done" href="#s11">Charge difference</a></li><li><a class="done" href="#s12">ELF</a></li><li><a class="run" href="#s13">AIMD</a></li><li><a class="done" href="#s14">More properties</a></li></ol></nav>
+<p class="cs-key"><span style="background:var(--t-ok)">results shown</span><span style="background:var(--t-warn)">being run</span>
+Click a stage to jump to it.</p>
+<p><a class="btn" href="cu-steps/cu_step_by_step.zip">Download all stages: inputs, outputs and analysis scripts (19 MB zip)</a> <span class="fnote">No POTCAR (licensed): build it with <code>make_potcars.sh</code>.</span></p>
+<div class="callout have"><p><b>The settings used throughout</b> (the workshop standard): VASP 6.5.1, PBE, PAW Cu (11 valence electrons),
+ENCUT = 450 eV, PREC = Accurate, Methfessel–Paxton smearing ISMEAR = 1 with SIGMA = 0.10 eV, non-spin-polarised bulk,
+<i>a</i><sub>0</sub> = 3.636 Å (from stage 3).</p></div>
+<section class="cs-sec" id="s0"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>0 · Log in to Param Kamrupa with MobaXterm<span class="cs-status done">results below</span></h2><p>Everything in this track happens on the workshop cluster, <b>Param Kamrupa</b>, from one program on your laptop:
+<b>MobaXterm</b> (Windows). It gives you a terminal on the cluster (right) and a file browser of your cluster folder (left), in one window.
+The pictures below are <b>illustrations</b> drawn to look like MobaXterm; your screen will look similar. Your user name and the login address
+come from the organisers.</p><figure class="cs-shot"><img src="plots/beginner/s01_desktop.png" alt="Step 1. Double-click the MobaXterm icon on your desktop." loading="lazy"><figcaption>Step 1. Double-click the MobaXterm icon on your desktop.</figcaption></figure><figure class="cs-shot"><img src="plots/beginner/s02_moba_home.png" alt="Step 2. MobaXterm opens. Click &lt;b&gt;Session&lt;/b&gt; (top left)." loading="lazy"><figcaption>Step 2. MobaXterm opens. Click <b>Session</b> (top left).</figcaption></figure><figure class="cs-shot"><img src="plots/beginner/s03_ssh_settings.png" alt="Step 3. Choose &lt;b&gt;SSH&lt;/b&gt;; type the login address in &lt;i&gt;Remote host&lt;/i&gt;, tick &lt;i&gt;Specify username&lt;/i&gt;, type your user name, keep port 22, press &lt;b&gt;OK&lt;/b&gt;." loading="lazy"><figcaption>Step 3. Choose <b>SSH</b>; type the login address in <i>Remote host</i>, tick <i>Specify username</i>, type your user name, keep port 22, press <b>OK</b>.</figcaption></figure><figure class="cs-shot"><img src="plots/beginner/s04_password.png" alt="Step 4. Type your password and press Enter. Nothing appears while you type: that is normal. The terminal opens in your home folder and the file browser (left, &lt;i&gt;Sftp&lt;/i&gt; tab) shows the same folder." loading="lazy"><figcaption>Step 4. Type your password and press Enter. Nothing appears while you type: that is normal. The terminal opens in your home folder and the file browser (left, <i>Sftp</i> tab) shows the same folder.</figcaption></figure><figure class="cs-shot"><img src="plots/beginner/s05_copy_folder.png" alt="Step 5. Copy the tutorial folder into your home folder and look inside. Every stage below is one folder, with its inputs and its analysis script together. The reference folder name is on the &lt;a href=&quot;slurm.html&quot;&gt;Running Jobs&lt;/a&gt; page." loading="lazy"><figcaption>Step 5. Copy the tutorial folder into your home folder and look inside. Every stage below is one folder, with its inputs and its analysis script together. The reference folder name is on the <a href="slurm.html">Running Jobs</a> page.</figcaption></figure><p>MobaXterm tips: double-click a file on the left to open it in MobaXterm's editor; drag files between your laptop and the
+left panel to copy them; tick <i>Follow terminal folder</i> under the file list so the left panel follows your <code>cd</code>.</p></section><section class="cs-sec" id="s1"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>1 · The first copper calculation<span class="cs-status done">results below</span></h2><p>The simplest possible copper calculation: one atom in the smallest fcc cell, one energy. Four input files tell VASP
+<i>what</i> (POSCAR: the atoms), <i>how accurately</i> (INCAR: the settings; KPOINTS: the k-point mesh) and <i>which physics</i>
+(POTCAR: the PAW potential for Cu).</p><figure class="cs-shot"><img src="plots/beginner/s06_first_run_files.png" alt="Go into &lt;code&gt;01_first_run&lt;/code&gt; and look at the structure file (POSCAR)." loading="lazy"><figcaption>Go into <code>01_first_run</code> and look at the structure file (POSCAR).</figcaption></figure><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 1.8179322415, 1.8179322415], [1.8179322415, 0.0, 1.8179322415], [1.8179322415, 1.8179322415, 0.0]]"><script type="text/plain" class="xyz">1
+from POSCAR
+Cu 0.00000 0.00000 0.00000
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Cell used in the calculation: fcc Cu, 1-atom primitive cell</b>: Cu, 1 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><figure class="mol"><div class="mol3d" data-cell="[[3.635864483, 0.0, 0.0], [0.0, 3.635864483, 0.0], [0.0, 0.0, 3.635864483]]"><script type="text/plain" class="xyz">14
+conventional cell
+Cu 0.00000 0.00000 0.00000
+Cu 3.63586 0.00000 0.00000
+Cu 0.00000 3.63586 0.00000
+Cu 3.63586 3.63586 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 3.63586 0.00000 3.63586
+Cu 0.00000 3.63586 3.63586
+Cu 3.63586 3.63586 3.63586
+Cu 0.00000 1.81793 1.81793
+Cu 3.63586 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 1.81793 1.81793 3.63586
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>Conventional unit cell: 4 atoms = 4 primitive cells</b>. Atoms on the faces, edges and corners are drawn whole, so the cube looks like the textbook picture; each is shared with the neighbouring cells.</figcaption></figure></div><p class="latt"><b>Lattice: fcc (face-centred cubic)</b>, space group Fm<span style="text-decoration:overline">3</span>m (No. 225), a = 3.636 Å (conventional cell). Cell used in this calculation: the <b>primitive cell</b> (1 atom), the smallest cell that repeats to fill the crystal. The conventional cell is shown next to it; the calculation uses the smaller cell because every property per atom is the same and the cost is several times lower.</p><div class="callout have"><p><b>Why does copper sometimes look like diamond?</b> The calculation uses the smallest cell of fcc:
+one atom in a rhombohedral (slanted) box. Repeat that slanted box 3 × 3 × 3 and the picture is a rhombohedral block that can look like a
+diamond shape, but it is still fcc copper. The textbook cube of fcc holds 4 atoms (right-hand picture above). Stage 7 builds the cube and a
+3 × 3 × 3 block of cubes (108 atoms).</p></div><div class="grid2"><div><p class="fnote"><b>INCAR</b></p><pre>PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.
+</pre></div><div><p class="fnote"><b>KPOINTS</b></p><pre>Gamma-centred 16x16x16 (fcc n = 16)
+0
+Gamma
+16 16 16
+0 0 0
+</pre></div><div><p class="fnote"><b>POSCAR</b></p><pre>Cu fcc at a0(PBE) = 3.6358644829 A
+1.0
+  0.0000000000  1.8179322415  1.8179322415
+  1.8179322415  0.0000000000  1.8179322415
+  1.8179322415  1.8179322415  0.0000000000
+  Cu
+  1
+Direct
+  0.0000000000  0.0000000000  0.0000000000
+</pre></div></div><figure class="cs-shot"><img src="plots/beginner/s07_incar_kpoints.png" alt="INCAR and KPOINTS in the terminal; on the left, the same files are one double-click away." loading="lazy"><figcaption>INCAR and KPOINTS in the terminal; on the left, the same files are one double-click away.</figcaption></figure><figure class="cs-shot"><img src="plots/beginner/s08_potcar_and_script.png" alt="Build POTCAR from the licensed library (it is never shipped) and look at the job script &lt;code&gt;run_vasp.sh&lt;/code&gt;." loading="lazy"><figcaption>Build POTCAR from the licensed library (it is never shipped) and look at the job script <code>run_vasp.sh</code>.</figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="bash ../make_potcars.sh /path/to/potpaw_PBE.64 .
+sbatch run_vasp.sh
+squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 01_first_run]$ </span><span class="c">bash ../make_potcars.sh /path/to/potpaw_PBE.64 .</span></div><div class="cmd"><span class="prompt">[your_username@login 01_first_run]$ </span><span class="c">sbatch run_vasp.sh</span></div><div class="cmd"><span class="prompt">[your_username@login 01_first_run]$ </span><span class="c">squeue -u $USER</span></div></div></div><figure class="cs-shot"><img src="plots/beginner/s09_submit.png" alt="Submit and watch the queue." loading="lazy"><figcaption>Submit and watch the queue.</figcaption></figure><figure class="cs-shot"><img src="plots/beginner/s10_finished.png" alt="Finished: the last lines of the job output and of OSZICAR. New output files appear on the left." loading="lazy"><figcaption>Finished: the last lines of the job output and of OSZICAR. New output files appear on the left.</figcaption></figure><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="python3 a01_first_run.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 01_first_run]$ </span><span class="c">python3 a01_first_run.py</span></div><pre class="out">atoms in the cell : 1
+cell volume       : 12.016 A^3  -&gt;  a = (4 V)^(1/3) = 3.6359 A (fcc)
+E0 (sigma -&gt; 0)   : -3.727487 eV per cell = -3.727487 eV per atom
+Fermi energy      : 7.3265 eV</pre></div></div><details><summary>The analysis script <code>a01_first_run.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 1: read the result of the first Cu run.   Run inside 01_first_run:  python3 a01_first_run.py&quot;&quot;&quot;
+from vasp_read import energy, fermi, natoms, volume
+
+E, n = energy(&quot;.&quot;), natoms(&quot;.&quot;)
+print(f&quot;atoms in the cell : {n}&quot;)
+print(f&quot;cell volume       : {volume(&#x27;.&#x27;):.3f} A^3  -&gt;  a = (4 V)^(1/3) = {(4 * volume(&#x27;.&#x27;)) ** (1 / 3):.4f} A (fcc)&quot;)
+print(f&quot;E0 (sigma -&gt; 0)   : {E:.6f} eV per cell = {E / n:.6f} eV per atom&quot;)
+print(f&quot;Fermi energy      : {fermi(&#x27;.&#x27;):.4f} eV&quot;)
+</pre></details><p>What to notice: <code>E0</code> is the energy with the smearing removed (σ → 0); it is the number to compare between
+calculations. The Fermi energy sets the zero for the DOS and bands later.</p></section><section class="cs-sec" id="s2"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>2 · Convergence: k-points, smearing and ENCUT<span class="cs-status done">results below</span></h2><p>A calculation is only as good as its settings. Before trusting any number, check that it does not change when the
+settings are made stricter. For a metal the two important ones are the <b>k-point mesh</b> (how finely the Brillouin zone is sampled) and the
+<b>smearing</b> SIGMA (how the sharp Fermi edge is softened). The third is the plane-wave cutoff <b>ENCUT</b>.</p>
+<p><b>k-points and SIGMA.</b> 33 runs: 4 × 4 × 4 up to 24 × 24 × 24 k-points, each with SIGMA = 0.05, 0.10 and 0.20 eV.</p><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="for d in k*_s*; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done
+python3 a02_kpoints.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 02_convergence/kpoints]$ </span><span class="c">for d in k*_s*; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done</span></div><div class="cmd"><span class="prompt">[your_username@login 02_convergence/kpoints]$ </span><span class="c">python3 a02_kpoints.py</span></div><pre class="out">reference: k = 24 for each SIGMA
+SIGMA = 0.10 eV is within 1 meV of the reference from k = 18 onwards
+wrote kpoints.png and kpoints.csv</pre></div></div><figure class="plot cs-fig"><img src="plots/beginner/cu_02_kpoints.png" alt="fcc Cu: change of E0 against the densest mesh (k = 24) for three smearing widths. Below the dashed line the energy is converged to 1 meV/atom." loading="lazy"><figcaption>fcc Cu: change of E0 against the densest mesh (k = 24) for three smearing widths. Below the dashed line the energy is converged to 1 meV/atom.</figcaption></figure><details><summary>The analysis script <code>a02_kpoints.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 2a: k-point and smearing convergence.   Run inside 02_convergence/kpoints:  python3 a02_kpoints.py
+Folders are named kNN_sS.SS (an NxNxN Gamma mesh, SIGMA = S.SS eV).&quot;&quot;&quot;
+import glob
+import re
+
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+from vasp_read import energy
+
+rows = []
+for f in sorted(glob.glob(&quot;k*_s*&quot;)):
+    k, s = re.match(r&quot;k(\d+)_s([\d.]+)&quot;, f).groups()
+    rows.append((int(k), float(s), energy(f)))
+kmax = max(r[0] for r in rows)
+ref = {s: e for k, s, e in rows if k == kmax}        # each SIGMA against its own densest mesh
+with open(&quot;kpoints.csv&quot;, &quot;w&quot;) as out:
+    out.write(&quot;k,sigma_eV,E0_eV,dE_vs_densest_meV\n&quot;)
+    for k, s, e in rows:
+        out.write(f&quot;{k},{s},{e:.6f},{1000 * (e - ref[s]):.3f}\n&quot;)
+plt.figure(figsize=(6, 4))
+for s in sorted(ref):
+    pts = sorted((k, max(abs(1000 * (e - ref[s])), 1e-3)) for k, ss, e in rows if ss == s and k &lt; kmax)
+    plt.semilogy(*zip(*pts), &quot;o-&quot;, label=f&quot;SIGMA = {s:.2f} eV&quot;)
+plt.axhline(1, ls=&quot;--&quot;, c=&quot;k&quot;, lw=0.8, label=&quot;1 meV/atom&quot;)
+plt.xticks(sorted({r[0] for r in rows if r[0] &lt; kmax}))
+plt.xlabel(&quot;k-points per direction (N x N x N)&quot;)
+plt.ylabel(f&quot;|E0 - E0(k = {kmax})|  (meV/atom)&quot;)
+plt.title(&quot;fcc Cu: k-point convergence&quot;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(&quot;kpoints.png&quot;, dpi=150)
+first = next(k for k in sorted({r[0] for r in rows})
+             if all(abs(1000 * (e - ref[0.10])) &lt; 1 for kk, s, e in rows if kk &gt;= k and s == 0.10))
+print(f&quot;reference: k = {kmax} for each SIGMA&quot;)
+print(f&quot;SIGMA = 0.10 eV is within 1 meV of the reference from k = {first} onwards&quot;)
+print(&quot;wrote kpoints.png and kpoints.csv&quot;)
+</pre></details><p>Reading the plot: the error falls by two orders of magnitude from k = 4 to k = 14; SIGMA hardly matters for E0
+(that is what σ → 0 is for). The rest of this track uses 16 × 16 × 16 with SIGMA = 0.10 eV for the 1-atom cell.</p>
+<p><b>ENCUT.</b> The same test for the cutoff energy (250 to 650 eV).</p><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_01_encut.png" alt="fcc Cu, 1-atom cell, k = 16: change of E0 against the 650 eV point (left) and the pressure (right) against ENCUT." loading="lazy"><figcaption>fcc Cu, 1-atom cell, k = 16: change of E0 against the 650 eV point (left) and the pressure (right) against ENCUT.</figcaption></figure><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>Lowest ENCUT from which <i>every</i> higher cutoff is within 1 meV/atom of 650 eV</td><td><b>450 eV</b></td></tr><tr><td>Largest deviation from 450 eV upward</td><td><b>0.37 meV/atom</b></td></tr><tr><td>Pressure at 450 / 500 / 650 eV</td><td><b>−7.2 / −2.5 / −1.1 kbar</b></td></tr></tbody></table><p>Reading the plot: the energy curve is not smooth. 300 eV lands inside 1 meV by luck, 350 eV is 6.5 meV too low.
+That is why the rule is "this cutoff <i>and every higher one</i>" — one lucky point proves nothing. The pressure (stress) converges
+more slowly than the energy: if you relax the cell (ISIF = 3), use at least 500 eV, or use the E(V) fit of stage 3.</p></section><section class="cs-sec" id="s3"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>3 · Geometry: the lattice constant from E(V)<span class="cs-status done">results below</span></h2><p>The lattice constant is the cell size at which the energy is lowest. Compute the energy at 11 volumes (±6 % around the
+expected value), fit the Birch–Murnaghan equation of state, and read off the minimum <i>a</i><sub>0</sub> and the bulk modulus
+<i>B</i><sub>0</sub> (the curvature).</p><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="for d in V_*; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done
+python3 a03_eos.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 03_eos]$ </span><span class="c">for d in V_*; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done</span></div><div class="cmd"><span class="prompt">[your_username@login 03_eos]$ </span><span class="c">python3 a03_eos.py</span></div><pre class="out">11 volumes read (V_0.940 ... V_1.060)
+Birch-Murnaghan fit:
+  V0  = 12.016 A^3/atom
+  a0  = 3.6358 A   (fcc: a0 = (4 V0)^(1/3))
+  B0  = 138.3 GPa
+  E0  = -3.727482 eV/atom
+  rms = 0.016 meV/atom
+wrote eos.png and eos.csv</pre></div></div><figure class="cs-shot"><img src="plots/beginner/s11_analysis.png" alt="The fit runs in the same folder; the plot and the data table are written next to the inputs." loading="lazy"><figcaption>The fit runs in the same folder; the plot and the data table are written next to the inputs.</figcaption></figure><figure class="plot cs-fig"><img src="plots/beginner/cu_03_eos.png" alt="fcc Cu: energy per atom against volume per atom, with the Birch–Murnaghan fit." loading="lazy"><figcaption>fcc Cu: energy per atom against volume per atom, with the Birch–Murnaghan fit.</figcaption></figure><details><summary>The analysis script <code>a03_eos.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 3: equilibrium lattice constant from an E(V) scan (Birch-Murnaghan fit).
+Run inside 03_eos:  python3 a03_eos.py      (folders V_0.940 ... V_1.060)&quot;&quot;&quot;
+import glob
+
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import energy, natoms, volume
+
+folders = sorted(glob.glob(&quot;V_*&quot;))
+V = np.array([volume(f) / natoms(f) for f in folders])
+E = np.array([energy(f) / natoms(f) for f in folders])
+# third-order Birch-Murnaghan E(V) is a cubic polynomial in x = V^(-2/3)
+c = np.polyfit(V ** (-2 / 3), E, 3)
+x0 = [r.real for r in np.roots(np.polyder(c)) if abs(r.imag) &lt; 1e-12 and r.real &gt; 0]
+x0 = min(x0, key=lambda x: np.polyval(c, x))
+V0 = x0 ** -1.5
+E0 = np.polyval(c, x0)
+dEdx, d2Edx2 = np.polyval(np.polyder(c), x0), np.polyval(np.polyder(c, 2), x0)
+# B = V d2E/dV2, with dx/dV = -2/3 V^(-5/3)
+dxdV, d2xdV2 = -2 / 3 * V0 ** (-5 / 3), 10 / 9 * V0 ** (-8 / 3)
+B0 = V0 * (d2Edx2 * dxdV ** 2 + dEdx * d2xdV2) * 160.21766
+a0 = (4 * V0) ** (1 / 3)
+rms = 1000 * np.sqrt(np.mean((np.polyval(c, V ** (-2 / 3)) - E) ** 2))
+print(f&quot;{len(folders)} volumes read ({folders[0]} ... {folders[-1]})&quot;)
+print(f&quot;Birch-Murnaghan fit:\n  V0  = {V0:.3f} A^3/atom\n  a0  = {a0:.4f} A   (fcc: a0 = (4 V0)^(1/3))\n&quot;
+      f&quot;  B0  = {B0:.1f} GPa\n  E0  = {E0:.6f} eV/atom\n  rms = {rms:.3f} meV/atom&quot;)
+np.savetxt(&quot;eos.csv&quot;, np.c_[V, E], delimiter=&quot;,&quot;, header=&quot;V_A3_per_atom,E0_eV_per_atom&quot;, comments=&quot;&quot;)
+vv = np.linspace(V.min() * 0.99, V.max() * 1.01, 200)
+plt.figure(figsize=(6, 4))
+plt.plot(V, E, &quot;o&quot;, label=&quot;VASP (one folder each)&quot;)
+plt.plot(vv, np.polyval(c, vv ** (-2 / 3)), &quot;-&quot;, label=&quot;Birch-Murnaghan fit&quot;)
+plt.axvline(V0, ls=&quot;:&quot;, c=&quot;0.5&quot;)
+plt.xlabel(&quot;volume per atom (A$^3$)&quot;)
+plt.ylabel(&quot;E0 (eV/atom)&quot;)
+plt.title(f&quot;fcc Cu: a$_0$ = {a0:.3f} A, B$_0$ = {B0:.0f} GPa&quot;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(&quot;eos.png&quot;, dpi=150)
+print(&quot;wrote eos.png and eos.csv&quot;)
+</pre></details><p>Every later stage uses this <i>a</i><sub>0</sub> = 3.636 Å. (Relaxing the cell with ISIF = 3 gives the same answer
+if ENCUT is high enough; the E(V) fit avoids the Pulay-stress problem and is the safer route for beginners.)</p></section><section class="cs-sec" id="s4"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>4 · SCF: the self-consistent charge density<span class="cs-status done">results below</span></h2><p>A self-consistent (SCF) run finds the charge density that is consistent with its own potential. Its output CHGCAR
+is the starting point for the next two stages, which do <b>not</b> repeat the self-consistency (ICHARG = 11).</p><div class="grid2"><div><p class="fnote"><b>INCAR</b></p><pre>PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .TRUE.
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.
+</pre></div><div><p class="fnote"><b>KPOINTS</b></p><pre>Gamma-centred 16x16x16 (reference mesh)
+0
+Gamma
+16 16 16
+0 0 0
+</pre></div></div><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="sbatch run_vasp.sh
+python3 a01_first_run.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 04_scf]$ </span><span class="c">sbatch run_vasp.sh</span></div><div class="cmd"><span class="prompt">[your_username@login 04_scf]$ </span><span class="c">python3 a01_first_run.py</span></div><pre class="out">atoms in the cell : 1
+cell volume       : 12.016 A^3  -&gt;  a = (4 V)^(1/3) = 3.6359 A (fcc)
+E0 (sigma -&gt; 0)   : -3.727487 eV per cell = -3.727487 eV per atom
+Fermi energy      : 7.3265 eV</pre></div></div></section><section class="cs-sec" id="s5"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>5 · Non-SCF: density of states<span class="cs-status done">results below</span></h2><p>Non-SCF run on a denser mesh with the tetrahedron method (ISMEAR = −5) for a smooth DOS. Copy the CHGCAR from
+<code>04_scf</code> first.</p><div class="grid2"><div><p class="fnote"><b>INCAR</b></p><pre>PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = -5
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+ICHARG = 11
+NEDOS = 3001
+LORBIT = 11
+NBANDS = 16
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.
+</pre></div><div><p class="fnote"><b>KPOINTS</b></p><pre>Gamma-centred 24x24x24 (dense uniform mesh for the DOS)
+0
+Gamma
+24 24 24
+0 0 0
+</pre></div></div><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="cp ../04_scf/CHGCAR .
+sbatch run_vasp.sh
+python3 a05_dos.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 05_nscf_dos]$ </span><span class="c">cp ../04_scf/CHGCAR .</span></div><div class="cmd"><span class="prompt">[your_username@login 05_nscf_dos]$ </span><span class="c">sbatch run_vasp.sh</span></div><div class="cmd"><span class="prompt">[your_username@login 05_nscf_dos]$ </span><span class="c">python3 a05_dos.py</span></div><pre class="out">E_F (SCF) 7.3265 eV (this run: 7.4062 eV);  DOS at E_F = 0.307 states/eV/atom;  d-band peak at -1.58 eV
+wrote dos.png and dos.csv</pre></div></div><figure class="plot cs-fig"><img src="plots/beginner/cu_05_dos.png" alt="fcc Cu density of states. The tall peaks between −5 and −1.5 eV are the filled 3d band; the low, flat part through E_F is the free-electron-like 4s band." loading="lazy"><figcaption>fcc Cu density of states. The tall peaks between −5 and −1.5 eV are the filled 3d band; the low, flat part through E_F is the free-electron-like 4s band.</figcaption></figure><details><summary>The analysis script <code>a05_dos.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 5: density of states.   Run inside 05_nscf_dos:  python3 a05_dos.py
+Reads DOSCAR here and the Fermi energy of the SCF run (../04_scf/OUTCAR): the tetrahedron run&#x27;s own E_F is
+slightly different, and DOS and bands should share one zero.&quot;&quot;&quot;
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import fermi
+
+L = open(&quot;DOSCAR&quot;).read().splitlines()
+nedos, ef_nscf = int(L[5].split()[2]), float(L[5].split()[3])
+ef = fermi(&quot;../04_scf&quot;)
+d = np.array([[float(x) for x in l.split()[:2]] for l in L[6:6 + nedos]])
+e, dos = d[:, 0] - ef, d[:, 1]
+np.savetxt(&quot;dos.csv&quot;, np.c_[e, dos], delimiter=&quot;,&quot;, header=&quot;E_minus_EF_eV,DOS_states_per_eV_cell&quot;, comments=&quot;&quot;)
+i = np.argmin(abs(e))
+dband = e[(e &lt; 0) &amp; (e &gt; -6)][np.argmax(dos[(e &lt; 0) &amp; (e &gt; -6)])]
+print(f&quot;E_F (SCF) {ef:.4f} eV (this run: {ef_nscf:.4f} eV);  DOS at E_F = {dos[i]:.3f} states/eV/atom;  d-band peak at {dband:.2f} eV&quot;)
+plt.figure(figsize=(6, 4))
+plt.fill_between(e, dos, color=&quot;#c8803a&quot;, alpha=0.6)
+plt.plot(e, dos, color=&quot;#7a4a1d&quot;, lw=1)
+plt.axvline(0, ls=&quot;--&quot;, c=&quot;k&quot;, lw=0.8)
+plt.xlim(-10, 6)
+plt.ylim(0, None)
+plt.xlabel(&quot;E - E$_F$ (eV)&quot;)
+plt.ylabel(&quot;DOS (states/eV/atom)&quot;)
+plt.title(&quot;fcc Cu: filled 3d band below E$_F$, free-electron-like s band through it&quot;)
+plt.tight_layout()
+plt.savefig(&quot;dos.png&quot;, dpi=150)
+print(&quot;wrote dos.png and dos.csv&quot;)
+</pre></details></section><section class="cs-sec" id="s6"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>6 · Non-SCF: band structure<span class="cs-status done">results below</span></h2><p>Non-SCF run along a path of high-symmetry lines (L–Γ–X–U|K–Γ), reading the same CHGCAR.</p><div class="grid2"><div><p class="fnote"><b>KPOINTS</b></p><pre>Cu band path L-G-X-U|K-G (same fcc path as Si), 60 points per segment
+60
+Line-mode
+Reciprocal
+0.500000 0.500000 0.500000 L
+0.000000 0.000000 0.000000 G
+
+0.000000 0.000000 0.000000 G
+0.500000 0.000000 0.500000 X
+
+0.500000 0.000000 0.500000 X
+0.625000 0.250000 0.625000 U
+
+0.375000 0.375000 0.750000 K
+0.000000 0.000000 0.000000 G
+</pre></div></div><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="cp ../04_scf/CHGCAR .
+sbatch run_vasp.sh
+python3 a06_bands.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 06_nscf_bands]$ </span><span class="c">cp ../04_scf/CHGCAR .</span></div><div class="cmd"><span class="prompt">[your_username@login 06_nscf_bands]$ </span><span class="c">sbatch run_vasp.sh</span></div><div class="cmd"><span class="prompt">[your_username@login 06_nscf_bands]$ </span><span class="c">python3 a06_bands.py</span></div><pre class="out">240 k-points, 16 bands, E_F = 7.3265 eV (from ../04_scf/OUTCAR)
+wrote bands.png and bands.csv</pre></div></div><figure class="plot cs-fig"><img src="plots/beginner/cu_06_bands.png" alt="fcc Cu band structure. Five flat d bands between −5 and −1.5 eV; one steep s band crosses E_F (a metal)." loading="lazy"><figcaption>fcc Cu band structure. Five flat d bands between −5 and −1.5 eV; one steep s band crosses E_F (a metal).</figcaption></figure><details><summary>The analysis script <code>a06_bands.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 6: band structure.   Run inside 06_nscf_bands:  python3 a06_bands.py
+Reads EIGENVAL and KPOINTS (line mode) here, and the Fermi energy from ../04_scf/OUTCAR (the SCF run).&quot;&quot;&quot;
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import cell, fermi
+
+ef = fermi(&quot;../04_scf&quot;)
+L = open(&quot;EIGENVAL&quot;).read().split(&quot;\n&quot;)
+nk, nb = int(L[5].split()[1]), int(L[5].split()[2])
+kp, en, i = [], [], 7
+for _ in range(nk):
+    kp.append([float(x) for x in L[i].split()[:3]])
+    en.append([float(L[i + 1 + b].split()[1]) for b in range(nb)])
+    i += nb + 2
+kp, en = np.array(kp), np.array(en) - ef
+B = 2 * np.pi * np.linalg.inv(cell(&quot;.&quot;)).T            # reciprocal lattice (rows)
+kc = kp @ B
+step = np.r_[0, np.linalg.norm(np.diff(kc, axis=0), axis=1)]
+jump = step &gt; 0.2                                      # U and K are not neighbours: no length, and no line across
+step[jump] = 0
+x = np.cumsum(step)
+K = [l.split() for l in open(&quot;KPOINTS&quot;).read().splitlines()[4:] if l.strip()]
+npts = int(open(&quot;KPOINTS&quot;).read().splitlines()[1].split()[0])
+labels = [K[0][-1]] + [K[j][-1] if K[j][-1] == K[j + 1][-1] else f&quot;{K[j][-1]}|{K[j + 1][-1]}&quot; for j in range(1, len(K) - 1, 2)] + [K[-1][-1]]
+ticks = [x[0]] + [x[s * npts - 1] for s in range(1, len(K) // 2)] + [x[-1]]
+labels = [l.replace(&quot;G&quot;, &quot;Γ&quot;) for l in labels]
+plt.figure(figsize=(6, 4.5))
+xp, ep = x.astype(float), en.astype(float)
+for j in np.where(jump)[0][::-1]:                      # a NaN row breaks the line at each jump
+    xp, ep = np.insert(xp, j, np.nan), np.insert(ep, j, np.nan, axis=0)
+plt.plot(xp, ep, c=&quot;#7a4a1d&quot;, lw=1)
+for t in ticks:
+    plt.axvline(t, c=&quot;0.7&quot;, lw=0.6)
+plt.axhline(0, ls=&quot;--&quot;, c=&quot;k&quot;, lw=0.8)
+plt.xticks(ticks, labels)
+plt.xlim(x[0], x[-1])
+plt.ylim(-10, 6)
+plt.ylabel(&quot;E - E$_F$ (eV)&quot;)
+plt.title(&quot;fcc Cu band structure (PBE)&quot;)
+plt.tight_layout()
+plt.savefig(&quot;bands.png&quot;, dpi=150)
+np.savetxt(&quot;bands.csv&quot;, np.c_[x, en], delimiter=&quot;,&quot;, header=&quot;k_path_1_per_A,&quot; + &quot;,&quot;.join(f&quot;band{b + 1}&quot; for b in range(nb)), comments=&quot;&quot;)
+print(f&quot;{nk} k-points, {nb} bands, E_F = {ef:.4f} eV (from ../04_scf/OUTCAR)&quot;)
+print(&quot;wrote bands.png and bands.csv&quot;)
+</pre></details></section><section class="cs-sec" id="s7"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>7 · From the unit cell to a 3×3×3 supercell<span class="cs-status done">results below</span></h2><p>The 1-atom cell is the most economical way to compute bulk copper. Defects, molecular dynamics and alloys need
+larger cells. Start from the 4-atom conventional cube and repeat it 3 × 3 × 3: 108 atoms, 10.9 Å on each side. Because the cell is 27 times
+larger in real space, the k-mesh can be 3 times coarser in each direction: 9 × 9 × 9 for the 4-atom cube becomes 3 × 3 × 3 for the 108-atom block, and the two sample exactly the same k-points.</p><figure class="mol"><div class="mol3d" data-cell="[[3.6358644829, 0.0, 0.0], [0.0, 3.6358644829, 0.0], [0.0, 0.0, 3.6358644829]]"><script type="text/plain" class="xyz">4
+from POSCAR
+Cu 0.00000 0.00000 0.00000
+Cu 0.00000 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 1.81793 0.00000
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>fcc Cu, 4-atom conventional cube</b>: Cu<sub>4</sub>, 4 atoms in the cell. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><p class="latt"><b>Lattice: fcc (face-centred cubic)</b>, space group Fm<span style="text-decoration:overline">3</span>m (No. 225), a = 3.636 Å (conventional cell). Cell used in this calculation: the <b>conventional cell</b> (4 atoms = 4 primitive cells).</p><figure class="mol"><div class="mol3d" data-cell="[[10.9075934487, 0.0, 0.0], [0.0, 10.9075934487, 0.0], [0.0, 0.0, 10.9075934487]]"><script type="text/plain" class="xyz">108
+from POSCAR
+Cu 0.00000 0.00000 0.00000
+Cu 0.00000 1.81793 1.81793
+Cu 1.81793 0.00000 1.81793
+Cu 1.81793 1.81793 0.00000
+Cu 0.00000 0.00000 3.63586
+Cu 0.00000 1.81793 5.45380
+Cu 1.81793 0.00000 5.45380
+Cu 1.81793 1.81793 3.63586
+Cu 0.00000 0.00000 7.27173
+Cu 0.00000 1.81793 9.08966
+Cu 1.81793 0.00000 9.08966
+Cu 1.81793 1.81793 7.27173
+Cu 0.00000 3.63586 0.00000
+Cu 0.00000 5.45380 1.81793
+Cu 1.81793 3.63586 1.81793
+Cu 1.81793 5.45380 0.00000
+Cu 0.00000 3.63586 3.63586
+Cu 0.00000 5.45380 5.45380
+Cu 1.81793 3.63586 5.45380
+Cu 1.81793 5.45380 3.63586
+Cu 0.00000 3.63586 7.27173
+Cu 0.00000 5.45380 9.08966
+Cu 1.81793 3.63586 9.08966
+Cu 1.81793 5.45380 7.27173
+Cu 0.00000 7.27173 0.00000
+Cu 0.00000 9.08966 1.81793
+Cu 1.81793 7.27173 1.81793
+Cu 1.81793 9.08966 0.00000
+Cu 0.00000 7.27173 3.63586
+Cu 0.00000 9.08966 5.45380
+Cu 1.81793 7.27173 5.45380
+Cu 1.81793 9.08966 3.63586
+Cu 0.00000 7.27173 7.27173
+Cu 0.00000 9.08966 9.08966
+Cu 1.81793 7.27173 9.08966
+Cu 1.81793 9.08966 7.27173
+Cu 3.63586 0.00000 0.00000
+Cu 3.63586 1.81793 1.81793
+Cu 5.45380 0.00000 1.81793
+Cu 5.45380 1.81793 0.00000
+Cu 3.63586 0.00000 3.63586
+Cu 3.63586 1.81793 5.45380
+Cu 5.45380 0.00000 5.45380
+Cu 5.45380 1.81793 3.63586
+Cu 3.63586 0.00000 7.27173
+Cu 3.63586 1.81793 9.08966
+Cu 5.45380 0.00000 9.08966
+Cu 5.45380 1.81793 7.27173
+Cu 3.63586 3.63586 0.00000
+Cu 3.63586 5.45380 1.81793
+Cu 5.45380 3.63586 1.81793
+Cu 5.45380 5.45380 0.00000
+Cu 3.63586 3.63586 3.63586
+Cu 3.63586 5.45380 5.45380
+Cu 5.45380 3.63586 5.45380
+Cu 5.45380 5.45380 3.63586
+Cu 3.63586 3.63586 7.27173
+Cu 3.63586 5.45380 9.08966
+Cu 5.45380 3.63586 9.08966
+Cu 5.45380 5.45380 7.27173
+Cu 3.63586 7.27173 0.00000
+Cu 3.63586 9.08966 1.81793
+Cu 5.45380 7.27173 1.81793
+Cu 5.45380 9.08966 0.00000
+Cu 3.63586 7.27173 3.63586
+Cu 3.63586 9.08966 5.45380
+Cu 5.45380 7.27173 5.45380
+Cu 5.45380 9.08966 3.63586
+Cu 3.63586 7.27173 7.27173
+Cu 3.63586 9.08966 9.08966
+Cu 5.45380 7.27173 9.08966
+Cu 5.45380 9.08966 7.27173
+Cu 7.27173 0.00000 0.00000
+Cu 7.27173 1.81793 1.81793
+Cu 9.08966 0.00000 1.81793
+Cu 9.08966 1.81793 0.00000
+Cu 7.27173 0.00000 3.63586
+Cu 7.27173 1.81793 5.45380
+Cu 9.08966 0.00000 5.45380
+Cu 9.08966 1.81793 3.63586
+Cu 7.27173 0.00000 7.27173
+Cu 7.27173 1.81793 9.08966
+Cu 9.08966 0.00000 9.08966
+Cu 9.08966 1.81793 7.27173
+Cu 7.27173 3.63586 0.00000
+Cu 7.27173 5.45380 1.81793
+Cu 9.08966 3.63586 1.81793
+Cu 9.08966 5.45380 0.00000
+Cu 7.27173 3.63586 3.63586
+Cu 7.27173 5.45380 5.45380
+Cu 9.08966 3.63586 5.45380
+Cu 9.08966 5.45380 3.63586
+Cu 7.27173 3.63586 7.27173
+Cu 7.27173 5.45380 9.08966
+Cu 9.08966 3.63586 9.08966
+Cu 9.08966 5.45380 7.27173
+Cu 7.27173 7.27173 0.00000
+Cu 7.27173 9.08966 1.81793
+Cu 9.08966 7.27173 1.81793
+Cu 9.08966 9.08966 0.00000
+Cu 7.27173 7.27173 3.63586
+Cu 7.27173 9.08966 5.45380
+Cu 9.08966 7.27173 5.45380
+Cu 9.08966 9.08966 3.63586
+Cu 7.27173 7.27173 7.27173
+Cu 7.27173 9.08966 9.08966
+Cu 9.08966 7.27173 9.08966
+Cu 9.08966 9.08966 7.27173
+</script><p class="fallback">3D viewer needs internet (3Dmol.js is loaded from https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js). The atoms are listed in the POSCAR below.</p></div><div class="molbtns"><button type="button" data-act="reset">Reset view</button><button type="button" data-act="spin">Spin</button><button type="button" data-act="style">Ball / stick</button></div><figcaption><b>fcc Cu, 3×3×3 supercell of the cube</b>: Cu<sub>4</sub>, 4 atoms in the cell — shown as 3×3×3 cells. Drag to rotate, scroll to zoom. The thin box is the simulation cell.</figcaption></figure><p class="latt"><b>Lattice: fcc (face-centred cubic)</b>, space group Fm<span style="text-decoration:overline">3</span>m (No. 225), a = 3.636 Å (conventional cell). Cell used in this calculation: the <b>conventional cell</b> (4 atoms = 4 primitive cells).</p><p>Check: the energy per atom of the 108-atom cell must equal that of the 1-atom cell (to about 1 meV) when both are
+converged. If it does not, the k-mesh of the large cell is too coarse.</p><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>E per atom, 4-atom cube, k = 9 × 9 × 9</td><td><b>−3.729294 eV</b></td></tr><tr><td>E per atom, 108-atom 3 × 3 × 3 block, k = 3 × 3 × 3</td><td><b>−3.729515 eV</b></td></tr><tr><td>Difference (108 − 4)</td><td><b>−0.22 meV/atom</b></td></tr></tbody></table><p class="fnote">Well inside 1 meV/atom: the coarse 3 × 3 × 3 mesh is right for the 108-atom cell. The small remainder probably comes from the FFT grid (80 points per side in the big cell instead of 3 × 28 = 84); this was not tested.</p></section><section class="cs-sec" id="s8"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>8 · Cohesive energy<span class="cs-status done">results below</span></h2><p>The cohesive energy is the energy gained when free atoms come together into the crystal:
+<i>E</i><sub>coh</sub> = <i>E</i>(isolated Cu atom) − <i>E</i>(bulk, per atom). The isolated atom is a single Cu atom in a large
+empty box, spin-polarised (Cu has one unpaired 4s electron), with the box made slightly non-cubic so the atom's own symmetry is not
+forced.</p><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>E(Cu atom), spin-polarised, 1.00 μB</td><td><b>−0.242014 eV</b></td></tr><tr><td>E(bulk) per atom (4-atom cube)</td><td><b>−3.729294 eV</b></td></tr><tr><td><i>E</i><sub>coh</sub></td><td><b>3.487 eV/atom (336.5 kJ/mol)</b></td></tr></tbody></table><p class="fnote">Both energies are E0 (σ → 0), same ENCUT, PREC and POTCAR. With the 1-atom bulk cell of stage 2 instead, E<sub>coh</sub> = 3.485 eV/atom: the reference cell changes it by only 2 meV.</p></section><section class="cs-sec" id="s9"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>9 · Surfaces: Cu(111) surface energy<span class="cs-status done">results below</span></h2><p>A surface costs energy because bonds are cut. Build slabs of N = 3 … 9 Cu(111) layers with vacuum above and below,
+and compare with N bulk atoms: γ = [<i>E</i><sub>slab</sub>(N) − N <i>E</i><sub>bulk</sub>] / 2<i>A</i> (two surfaces, area <i>A</i>).
+The linear fit of <i>E</i><sub>slab</sub> against N gives γ without depending on one bulk number.</p><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="for d in N*_vac15 bulk_fcc; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done
+python3 a09_surface.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 09_surface]$ </span><span class="c">for d in N*_vac15 bulk_fcc; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done</span></div><div class="cmd"><span class="prompt">[your_username@login 09_surface]$ </span><span class="c">python3 a09_surface.py</span></div><pre class="out">surface area A = 5.7242 A^2 (1x1 cell, one atom per layer)
+E_bulk from the bulk run    = -3.727487 eV/atom
+E_bulk from the slope (N&gt;=5) = -3.727768 eV/atom  (difference -0.28 meV)
+  N = 3: gamma = 1.360 J/m^2
+  N = 4: gamma = 1.313 J/m^2
+  N = 5: gamma = 1.311 J/m^2
+  N = 6: gamma = 1.284 J/m^2
+  N = 7: gamma = 1.337 J/m^2
+  N = 8: gamma = 1.276 J/m^2
+  N = 9: gamma = 1.313 J/m^2
+gamma from the linear fit (N &gt;= 5) = 1.307 J/m^2
+wrote surface.png and surface.csv</pre></div></div><figure class="plot cs-fig"><img src="plots/beginner/cu_09_surface.png" alt="Cu(111) surface energy against slab thickness (unrelaxed slabs, 15 Å vacuum)." loading="lazy"><figcaption>Cu(111) surface energy against slab thickness (unrelaxed slabs, 15 Å vacuum).</figcaption></figure><details><summary>The analysis script <code>a09_surface.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 9: Cu(111) surface energy from slabs of N = 3 ... 9 layers.   Run inside 09_surface:  python3 a09_surface.py
+gamma = (E_slab(N) - N * E_bulk) / (2 A).  E_bulk is taken two ways: the bulk run (bulk_fcc) and the slope of E_slab vs N.&quot;&quot;&quot;
+import glob
+
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import cell, energy, natoms
+
+EV_A2_TO_J_M2 = 16.0218
+slabs = sorted(glob.glob(&quot;N*_vac*&quot;), key=lambda f: int(f[1:].split(&quot;_&quot;)[0]))
+N = np.array([natoms(f) for f in slabs])
+E = np.array([energy(f) for f in slabs])
+a, b = cell(slabs[0])[:2]
+A = np.linalg.norm(np.cross(a, b))
+e_bulk = energy(&quot;bulk_fcc&quot;) / natoms(&quot;bulk_fcc&quot;)
+slope, icpt = np.polyfit(N[N &gt;= 5], E[N &gt;= 5], 1)
+g_direct = (E - N * e_bulk) / (2 * A) * EV_A2_TO_J_M2
+g_fit = icpt / (2 * A) * EV_A2_TO_J_M2
+print(f&quot;surface area A = {A:.4f} A^2 (1x1 cell, one atom per layer)&quot;)
+print(f&quot;E_bulk from the bulk run    = {e_bulk:.6f} eV/atom&quot;)
+print(f&quot;E_bulk from the slope (N&gt;=5) = {slope:.6f} eV/atom  (difference {1000 * (slope - e_bulk):.2f} meV)&quot;)
+for n, g in zip(N, g_direct):
+    print(f&quot;  N = {n}: gamma = {g:.3f} J/m^2&quot;)
+print(f&quot;gamma from the linear fit (N &gt;= 5) = {g_fit:.3f} J/m^2&quot;)
+np.savetxt(&quot;surface.csv&quot;, np.c_[N, E, g_direct], delimiter=&quot;,&quot;, header=&quot;N_layers,E0_eV,gamma_direct_J_m2&quot;, comments=&quot;&quot;)
+plt.figure(figsize=(6, 4))
+plt.plot(N, g_direct, &quot;o-&quot;, label=&quot;direct, with E$_{bulk}$ from the bulk run&quot;)
+plt.axhline(g_fit, ls=&quot;--&quot;, c=&quot;C1&quot;, label=f&quot;linear fit N ≥ 5: {g_fit:.2f} J/m$^2$&quot;)
+plt.xlabel(&quot;number of Cu layers N&quot;)
+plt.ylabel(&quot;surface energy γ (J/m$^2$)&quot;)
+plt.title(&quot;Cu(111) surface energy (unrelaxed slabs)&quot;)
+plt.legend()
+plt.tight_layout()
+plt.savefig(&quot;surface.png&quot;, dpi=150)
+print(&quot;wrote surface.png and surface.csv&quot;)
+</pre></details><p>The small up-and-down of γ with N is real (quantum size effect of a thin metal film); the fit averages over it.</p></section><section class="cs-sec" id="s10"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>10 · Adsorption: H on Cu(111)<span class="cs-status done">results below</span></h2><p>One H atom on a 3 × 3 Cu(111) slab, in each of the four high-symmetry sites (fcc hollow, hcp hollow, bridge, top).
+<i>E</i><sub>ads</sub> = <i>E</i>(slab + H) − <i>E</i>(slab) − ½ <i>E</i>(H<sub>2</sub>). Negative means H prefers the surface to
+H<sub>2</sub> gas.</p><div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="for d in clean_slab H2_molecule H_*; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done
+python3 a10_adsorption.py" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login 10_adsorption]$ </span><span class="c">for d in clean_slab H2_molecule H_*; do (cd $d &amp;&amp; sbatch ../run_vasp.sh); done</span></div><div class="cmd"><span class="prompt">[your_username@login 10_adsorption]$ </span><span class="c">python3 a10_adsorption.py</span></div><pre class="out">H_fcc     E_ads = -0.239 eV per H
+H_hcp     E_ads = -0.239 eV per H
+H_bridge  E_ads = -0.104 eV per H
+H_top     E_ads = +0.371 eV per H
+wrote adsorption.png and adsorption.csv</pre></div></div><figure class="plot cs-fig"><img src="plots/beginner/cu_10_adsorption.png" alt="H on Cu(111): adsorption energy per site, relative to ½ H₂." loading="lazy"><figcaption>H on Cu(111): adsorption energy per site, relative to ½ H₂.</figcaption></figure><details><summary>The analysis script <code>a10_adsorption.py</code> (in the same folder)</summary><pre class="py">&quot;&quot;&quot;Stage 10: H adsorption on Cu(111) (p3x3 slab, one H).   Run inside 10_adsorption:  python3 a10_adsorption.py
+E_ads = E(slab + H) - E(slab) - 1/2 E(H2).  Negative = binds (relative to H2 gas).&quot;&quot;&quot;
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+
+from vasp_read import energy
+
+slab, h2 = energy(&quot;clean_slab&quot;), energy(&quot;H2_molecule&quot;)
+sites = [&quot;H_fcc&quot;, &quot;H_hcp&quot;, &quot;H_bridge&quot;, &quot;H_top&quot;]
+res = {s: energy(s) - slab - 0.5 * h2 for s in sites}
+with open(&quot;adsorption.csv&quot;, &quot;w&quot;) as out:
+    out.write(&quot;site,E_ads_eV\n&quot;)
+    for s, e in res.items():
+        out.write(f&quot;{s},{e:.4f}\n&quot;)
+        print(f&quot;{s:9s} E_ads = {e:+.3f} eV per H&quot;)
+plt.figure(figsize=(5, 3.6))
+plt.bar([s[2:] for s in sites], [res[s] for s in sites], color=[&quot;#c8803a&quot; if res[s] &lt; 0 else &quot;0.6&quot; for s in sites])
+plt.axhline(0, c=&quot;k&quot;, lw=0.8)
+plt.ylabel(&quot;E$_{ads}$ (eV per H, vs 1/2 H$_2$)&quot;)
+plt.title(&quot;H on Cu(111): which site binds?&quot;)
+plt.tight_layout()
+plt.savefig(&quot;adsorption.png&quot;, dpi=150)
+print(&quot;wrote adsorption.png and adsorption.csv&quot;)
+</pre></details></section><section class="cs-sec" id="s11"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>11 · Charge density difference<span class="cs-status done">results below</span></h2><p>Where do the electrons go when H binds? Subtract the charge densities of the separate parts from that of the whole:
+Δρ = ρ(slab + H) − ρ(slab) − ρ(H), all three on the same grid and in the same cell. Yellow = gain, cyan = loss.</p><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_06_chgdiff.png" alt="H in the fcc hollow of Cu(111). Left: Δρ integrated over each xy plane, along z, with the cumulative charge (dashed). Right: Δρ in a vertical slice through H." loading="lazy"><figcaption>H in the fcc hollow of Cu(111). Left: Δρ integrated over each xy plane, along z, with the cumulative charge (dashed). Right: Δρ in a vertical slice through H.</figcaption></figure><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>H height above the top Cu layer</td><td><b>0.91 Å</b></td></tr><tr><td>Δρ summed over the whole cell (check: must be 0)</td><td><b>−5 × 10⁻⁸ e</b></td></tr><tr><td>Electrons gained above the Cu–H mid-plane</td><td><b>+0.06 e</b></td></tr><tr><td>Largest gain / loss along z</td><td><b>+0.173 e/Å at H / −0.107 e/Å at the top Cu layer</b></td></tr></tbody></table><p class="fnote">The +0.06 e depends on where the dividing plane is put; it is not a Bader charge. The three runs use exactly the same cell and atom positions, which is what makes the subtraction valid.</p></section><section class="cs-sec" id="s12"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>12 · Electron localization function<span class="cs-status done">results below</span></h2><p>The ELF (0 to 1) shows where electrons are localized: near 1 in covalent bonds and lone pairs, about 0.5 in a
+uniform electron gas. Metallic copper is the textbook case of a nearly uniform ELF between the atoms.</p><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_05_elf.png" alt="ELF of bulk fcc Cu on the (001) cube face and on the (1-10) plane through a nearest-neighbour bond. Colour scale 0–0.35." loading="lazy"><figcaption>ELF of bulk fcc Cu on the (001) cube face and on the (1-10) plane through a nearest-neighbour bond. Colour scale 0–0.35.</figcaption></figure><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>ELF maximum / median in the cell</td><td><b>0.30 / 0.20</b></td></tr><tr><td>ELF at the nearest-neighbour bond midpoint</td><td><b>0.23</b></td></tr></tbody></table><p class="fnote">No maximum on the bonds: copper has no localized pair bonds. The values are low everywhere, as expected for a metal.</p><p>For contrast, the same calculation with an H atom on Cu(111): around H the ELF rises to nearly 1, because
+the region holds one localized electron pair (H 1s with an electron from the metal).</p><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_06d_elf_H.png" alt="ELF in a vertical slice through H on Cu(111)." loading="lazy"><figcaption>ELF in a vertical slice through H on Cu(111).</figcaption></figure></section><section class="cs-sec" id="s13"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>13 · Ab initio molecular dynamics<span class="cs-status run">being run</span></h2><p>Molecular dynamics with forces from DFT at every step: the 108-atom supercell at 300 K and at 900 K
+(NVT, 2 fs steps). Output: the temperature and energy along the run, the mean-square displacement and the radial distribution function
+g(r).</p><div class="callout need"><p><b>Being run now.</b> 108-atom Cu, NVT, 300 K and 900 K, 3000 steps of 2 fs. The inputs are being checked and then run on the workshop machines; the numbers and plots will be added here when the runs finish. Nothing is shown until then.</p></div></section><section class="cs-sec" id="s14"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>14 · What else copper can tell us<span class="cs-status done">results below</span></h2><p>The same copper inputs give many more properties. These were run in the same folder layout
+(<code>14_more/</code>), each with its own analysis script:</p>
+<table class="tbl"><thead><tr><th>Property</th><th>What it tells you</th><th>How (VASP)</th></tr></thead><tbody>
+<tr><td>Optical properties</td><td>The dielectric function and reflectivity; why copper is copper-coloured (light above the d-band
+absorption edge is absorbed)</td><td>LOPTICS = .TRUE. on a dense k-mesh (interband part)</td></tr>
+<tr><td>Elastic constants</td><td>C<sub>11</sub>, C<sub>12</sub>, C<sub>44</sub>: stiffness in different directions; check against
+<i>B</i><sub>0</sub> from stage 3</td><td>IBRION = 6, ISIF = 3 (strain–stress)</td></tr>
+<tr><td>Phonons</td><td>Vibrational frequencies along the same path as the bands; zero-point energy</td><td>Finite displacements in the
+supercell (phonopy or IBRION = 6)</td></tr>
+<tr><td>Vacancy formation energy</td><td>Cost of removing one atom: the basis of diffusion</td><td>107-atom supercell vs 108</td></tr>
+<tr><td>Work function</td><td>Energy to pull an electron out through the (111) surface</td><td>Electrostatic potential of the
+relaxed slab (LVHAR = .TRUE.)</td></tr>
+</tbody></table><h3>Elastic constants</h3><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>C<sub>11</sub> / C<sub>12</sub> / C<sub>44</sub></td><td><b>180.0 / 117.0 / 91.9 GPa</b></td></tr><tr><td>B = (C<sub>11</sub> + 2C<sub>12</sub>)/3</td><td><b>138.0 GPa (stage 3 E(V) fit: 138.3 GPa)</b></td></tr><tr><td>Stability: C<sub>11</sub> − C<sub>12</sub> &gt; 0, C<sub>44</sub> &gt; 0, C<sub>11</sub> + 2C<sub>12</sub> &gt; 0</td><td><b>all satisfied</b></td></tr><tr><td>Zener anisotropy 2C<sub>44</sub>/(C<sub>11</sub> − C<sub>12</sub>)</td><td><b>2.92</b></td></tr></tbody></table><p class="fnote">Two independent routes give the same bulk modulus to 0.3 GPa. Run at ENCUT 550 eV; the unstrained cell carries a small stress (−1.5 kbar) because a0 came from the 450 eV fit.</p><h3>Phonons</h3><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_10_phonons.png" alt="fcc Cu phonon dispersion (Γ–X–K–Γ–L) and phonon DOS from phonopy, 3×3×3 supercell, one displacement of 0.01 Å." loading="lazy"><figcaption>fcc Cu phonon dispersion (Γ–X–K–Γ–L) and phonon DOS from phonopy, 3×3×3 supercell, one displacement of 0.01 Å.</figcaption></figure><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>Highest frequency (at L)</td><td><b>7.18 THz</b></td></tr><tr><td>At X: transverse / longitudinal</td><td><b>4.92 / 7.03 THz</b></td></tr><tr><td>At L: transverse / longitudinal</td><td><b>3.32 / 7.18 THz</b></td></tr><tr><td>Imaginary (negative) modes</td><td><b>none</b></td></tr></tbody></table><p class="fnote">A 3×3×3 supercell limits the range of the force constants; a 4×4×4 check was not run.</p><h3>Vacancy formation energy</h3><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td><i>E</i><sub>vac</sub> = E(107) − (107/108)·E(108), relaxed</td><td><b>1.137 eV</b></td></tr><tr><td>Same, before relaxing the neighbours</td><td><b>1.172 eV (relaxation lowers it by 0.036 eV)</b></td></tr></tbody></table><p class="fnote">Fixed cell, one supercell size (108 sites); no finite-size extrapolation.</p><h3>Work function of Cu(111)</h3><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_12_workfunction.png" alt="Plane-averaged electrostatic potential of a 5-layer Cu(111) slab; the work function is the vacuum level minus E_F." loading="lazy"><figcaption>Plane-averaged electrostatic potential of a 5-layer Cu(111) slab; the work function is the vacuum level minus E_F.</figcaption></figure><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>Work function, relaxed top face / fixed bottom face</td><td><b>4.80 / 4.81 eV</b></td></tr></tbody></table><p class="fnote">5 layers, dipole correction on, vacuum plateaux flat to about 1 meV. Slab thickness was not converged in this step.</p><h3>Optical properties</h3><figure class="plot cs-fig"><img src="plots/beginner/cu_d8_08_optics.png" alt="Interband dielectric function of Cu (PBE), real part ε1 and imaginary part ε2, for two k-meshes and two smearing widths." loading="lazy"><figcaption>Interband dielectric function of Cu (PBE), real part ε1 and imaginary part ε2, for two k-meshes and two smearing widths.</figcaption></figure><table class="tbl"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>Plasma energy ħω<sub>p</sub> (intraband)</td><td><b>8.90 eV (8.87–8.92 over the four runs)</b></td></tr><tr><td>k45 vs k54, largest difference in ε over 1–10 eV</td><td><b>≤ 0.05: converged</b></td></tr><tr><td>Onset of interband absorption (ε2 half maximum)</td><td><b>1.6 eV</b></td></tr></tbody></table><p class="fnote">VASP's ε is the interband part only. The free-electron (Drude) part of a metal is not in the plot, which is why ε1 stays positive at low energy here; a real metal's ε1 is negative there. The absorption onset in the visible range is the d-band edge: it is what makes copper look reddish.</p></section>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>
