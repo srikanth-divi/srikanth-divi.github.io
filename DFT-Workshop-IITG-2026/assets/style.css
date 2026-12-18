@@ -371,6 +371,13 @@ details.crit summary{cursor:pointer}
 .rv-tools select,.rv-tools input{font:inherit;color:var(--ink);background:var(--card);padding:.25rem .4rem;border:1px solid var(--line2);border-radius:6px;margin-left:.3rem}
 .rv-tools .btn{margin:0;border:0;cursor:pointer}
 .rv-group{margin:0 0 1.2rem}
+.dz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.8rem;margin:.6rem 0}
+.dz{display:flex;flex-direction:column;gap:.3rem;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:var(--r-lg);padding:.7rem .8rem;cursor:pointer}
+.dz:hover{border-color:var(--acc)}
+.dz.dz-on{border:2px solid var(--acc);background:var(--soft2)}
+.dz span:last-child{font-size:.85rem;color:var(--mut)}
+.dz-sw{display:flex;height:1.6rem;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.dz-sw i{flex:1}
 .rv-group h3{margin:.2rem 0 .4rem;font-size:1.05rem}
 .rv-c{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:.4rem .7rem;margin:.35rem 0;background:var(--bg)}
 .rv-c.rv-up{border-left-color:var(--good)}.rv-c.rv-down{border-left-color:var(--bad)}
@@ -395,9 +402,6 @@ table.rv-reg td{vertical-align:top;max-width:22rem;white-space:normal}
 @font-face{font-family:"WS Plex Mono";src:url(fonts/plexmono-bold.woff) format("woff");font-weight:700;font-display:swap}
 
 /* the picker, skip link and keyboard focus (all designs) */
-.th-pick{margin-left:auto;display:flex;align-items:center;gap:.35rem;font-size:.82rem;color:var(--hdr-mut)}
-.th-pick select{font:inherit;font-size:.85rem;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:.1rem .3rem}
-html.embed .th-pick{display:none}
 .skip{position:absolute;left:-999px;top:.4rem;z-index:20;background:var(--acc);color:var(--on-acc);padding:.4rem .8rem;border-radius:var(--r)}
 .skip:focus{left:.6rem}
 main:focus{outline:none}
@@ -435,6 +439,7 @@ html[data-theme=copper]{--ink:#1f2421;--mut:#5e6461;--line:#ddd5cb;--line2:#c3b7
 html[data-theme=copper] header{border-bottom:3px solid #b87333}
 html[data-theme=copper] h2{border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#b87333,#e9b44c 40%,transparent) 1}
 html[data-theme=copper] .btn{background:linear-gradient(180deg,#a8662d,#8e5524)}
+html[data-theme=copper] .btn.alt{background:var(--soft2)}
 html[data-theme=copper] .steps>li:before,html[data-theme=copper] .lvl-n{background:#b87333}
 html[data-theme=copper] .fname{background:#ece7e1;color:#5a3616}
 html[data-theme=copper] a{text-decoration-color:color-mix(in srgb,var(--acc) 45%,transparent);text-underline-offset:2px}

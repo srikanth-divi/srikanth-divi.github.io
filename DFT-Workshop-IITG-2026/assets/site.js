@@ -286,24 +286,17 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-// Page design picker in the header: Classic, Lab notebook, Copper & graphite, Dark spectrum. Kept in this browser;
-// the <head> applies it before the page draws, so there is no flash of the wrong design.
-document.addEventListener("DOMContentLoaded", function () {
-  var sel = document.getElementById("ws-theme");
-  if (!sel) return;
-  var cur = document.documentElement.getAttribute("data-theme") || "classic";
-  sel.value = cur;
-  sel.addEventListener("change", function () {
-    var t = sel.value;
-    if (t === "classic") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("ws2026-theme", t); } catch (e) {}
-    // pages shown inside the one-at-a-time frame follow the new design too
-    document.querySelectorAll("iframe.one-frame").forEach(function (f) {
-      try { var d = f.contentDocument.documentElement; t === "classic" ? d.removeAttribute("data-theme") : d.setAttribute("data-theme", t); } catch (e) {}
-    });
-  });
-});
+// Page design (Classic, Lab notebook, Copper & graphite, Dark spectrum). The instructor chooses it for everyone in
+// Review > Design on the instructor page; auth.js calls wsSetDesign when the back end reports it. It is kept in this
+// browser too, so the <head> applies it before the page draws and there is no flash of the wrong design.
+window.wsSetDesign = function (t) {
+  if (["classic", "notebook", "copper", "dark"].indexOf(t) < 0) t = "classic";
+  var set = function (d) { t === "classic" ? d.removeAttribute("data-theme") : d.setAttribute("data-theme", t); };
+  set(document.documentElement);
+  try { localStorage.setItem("ws2026-theme", t); } catch (e) {}
+  // pages shown inside the one-at-a-time frame follow the new design too
+  document.querySelectorAll("iframe.one-frame").forEach(function (f) { try { set(f.contentDocument.documentElement); } catch (e) {} });
+};
 
 // Header menus: aria-expanded follows the menu; a click opens or closes it (touch screens), Escape closes it.
 document.addEventListener("DOMContentLoaded", function () {

@@ -73,6 +73,8 @@
   }
   // ------------------------------------------------------------ release: menu tabs the instructor has not released yet
   // The back end sends the hidden list with every progress answer; until it arrives the build's default list holds.
+  // The page design is the instructor's choice for everyone (Review > Design); the back end sends it with every answer.
+  function design(d) { if (d && window.wsSetDesign) window.wsSetDesign(d); }
   function hiddenList(a) { return Array.isArray(a && a.hidden) ? a.hidden : (C.hiddenDefault || []); }
   function pidOf(href) { var m = /^([\w.\-]+)\.html(?:[#?].*)?$/.exec(href || ""); return m ? m[1] : null; }
   function release(a) {
@@ -419,7 +421,8 @@
       msg.textContent = "Checking…";
       call("login", { user: f.user.value, password: f.password.value }).then(function (r) {
         if (!r.ok) { msg.textContent = r.error || "Login failed."; return; }
-        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view };
+        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view, design: r.design };
+        design(r.design);
         put(a2);
         if (r.registered === false && r.role !== "admin") return askDetails(a2);    // older back ends send no flag: no form
         goOn(r.role);
@@ -496,6 +499,7 @@
           'The same table is the <i>Summary</i> sheet of the Google Sheet.</p><div class="scroll"><table class="simple dash">' + head + rows +
           '</table></div><p class="fnote">' + key + "</p>" + feedbackTable(r);
         if (Array.isArray(r.hidden)) { a.hidden = r.hidden; put(a); release(a); }
+        if (r.design) design(r.design);
         reviewTabs(out, r, progress, T, a);
       });
     }
@@ -505,7 +509,7 @@
 
   // ------------------------------------------------------------ instructor page: the Review tab (progress, comments, registrations)
   var RV = { tab: "progress", page: "", vote: "", q: "", rq: "" };
-  (function () { var m = /^#review-(progress|comments|registrations|release)$/.exec(location.hash); if (m) RV.tab = m[1]; })();
+  (function () { var m = /^#review-(progress|comments|registrations|release|design)$/.exec(location.hash); if (m) RV.tab = m[1]; })();
   function releasePanel(box, r, a, count) {    // one switch per menu tab and sub-tab: released to participants or hidden
     var menu = C.menu || [];
     if (!Array.isArray(r.hidden)) {
@@ -550,6 +554,43 @@
     }
     draw("");
   }
+  var DESIGNS = [["classic", "Classic", "Clean sans-serif, navy header, blue links.", ["#102236", "#ffffff", "#1f6fb4", "#d9631e"]],
+                 ["notebook", "Lab notebook", "Warm paper, serif headings, teal ink.", ["#fbfaf6", "#f3f0e7", "#0d6b61", "#b4531a"]],
+                 ["copper", "Copper & graphite", "Graphite header, copper accents, serif headings.", ["#23272a", "#f6f4f1", "#8e5524", "#2f5d62"]],
+                 ["dark", "Dark spectrum", "Dark background, bright cyan and amber; easy on a projector in a dark room.", ["#090d12", "#0e1319", "#62c6ff", "#ffb454"]]];
+  function designName(d) { var x = DESIGNS.filter(function (y) { return y[0] === d; })[0]; return x ? x[1] : "Classic"; }
+  function cssDesign() { return root.getAttribute("data-theme") || "classic"; }
+  function designPanel(box, r, a, count) {     // the page design every participant sees, chosen here by the instructor
+    var cur = r.design || cssDesign(), old = !r.design;
+    function draw(msg) {
+      box.innerHTML = '<p class="fnote">Colours and fonts of every page, for everyone. A change reaches participants the next time a page ' +
+        "of theirs loads (within a minute on an open page).</p>" +
+        (old ? '<p class="callout need">The back end in use is older than this page and keeps no design. Paste the new Code.gs into the Apps Script ' +
+          "editor and deploy it again (Deploy → Manage deployments → Edit → New version). Until then a choice here changes only this browser.</p>" : "") +
+        '<div class="dz-grid">' + DESIGNS.map(function (d) {
+          var on = d[0] === cur;
+          return '<button type="button" class="dz' + (on ? " dz-on" : "") + '" data-design="' + d[0] + '" aria-pressed="' + on + '">' +
+            '<span class="dz-sw">' + d[3].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span>" +
+            "<b>" + esc(d[1]) + (on ? " &#10003;" : "") + "</b><span>" + esc(d[2]) + "</span></button>";
+        }).join("") + '</div><p class="rl-msg fnote">' + esc(msg || "") + "</p>";
+      if (count) count.textContent = designName(cur);
+      box.querySelectorAll("button[data-design]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = b.getAttribute("data-design");
+          if (d === cur) return;
+          if (old) { cur = d; design(d); draw("Changed in this browser only."); return; }
+          box.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          box.querySelector(".rl-msg").textContent = "Saving…";
+          call("setdesign", { token: a.token, design: d }).then(function (res) {
+            if (!res.ok) { draw(res.error); return; }
+            cur = res.design; r.design = cur; a.design = cur; put(a); design(cur);
+            draw("Saved: every participant now sees " + designName(cur) + ".");
+          }, function () { draw("Could not reach the server. Try again."); });
+        });
+      });
+    }
+    draw("");
+  }
   function csvDownload(name, rows) {
     var text = rows.map(function (r) { return r.map(function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\r\n");
     var a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" })), download: name });
@@ -565,7 +606,8 @@
     var nReg = haveRegs ? regs.length : (r.rows || []).filter(function (u) { return u.name && u.name !== "not registered"; }).length;
     var tabs = [["progress", "Progress", r.rows.length + " participants"], ["comments", "Comments", fb.length + " responses, " + withText + " with text"],
                 ["registrations", "Registrations", nReg + " registered"],
-                ["release", "Release", hiddenList(r).length + " hidden"]];
+                ["release", "Release", hiddenList(r).length + " hidden"],
+                ["design", "Design", designName(r.design || cssDesign())]];
     out.innerHTML = '<h2 class="rv-h">Review</h2><p class="fnote">Everything participants send: their progress, their feedback on every tutorial page, ' +
       "and the details they gave at their first login. Only the instructor account sees this tab.</p>" +
       '<div class="rv-tabs" role="tablist">' + tabs.map(function (t) {
@@ -575,10 +617,12 @@
       '<section class="rv-panel" role="tabpanel" id="rv-progress" aria-labelledby="rvt-progress">' + progressHtml + "</section>" +
       '<section class="rv-panel" role="tabpanel" id="rv-comments" aria-labelledby="rvt-comments"></section>' +
       '<section class="rv-panel" role="tabpanel" id="rv-registrations" aria-labelledby="rvt-registrations"></section>' +
-      '<section class="rv-panel" role="tabpanel" id="rv-release" aria-labelledby="rvt-release"></section>';
+      '<section class="rv-panel" role="tabpanel" id="rv-release" aria-labelledby="rvt-release"></section>' +
+      '<section class="rv-panel" role="tabpanel" id="rv-design" aria-labelledby="rvt-design"></section>';
     commentsPanel(out.querySelector("#rv-comments"), fb, nameOf, T);
     regPanel(out.querySelector("#rv-registrations"), r, haveRegs);
     releasePanel(out.querySelector("#rv-release"), r, a, out.querySelector("#rvt-release .rv-n"));
+    designPanel(out.querySelector("#rv-design"), r, a, out.querySelector("#rvt-design .rv-n"));
     function show(tab) {
       RV.tab = tab;
       out.querySelectorAll(".rv-tabs button").forEach(function (b) { var on = b.getAttribute("data-tab") === tab; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
@@ -820,6 +864,7 @@
         if (r.registered === true) a.registered = true;
         if (r.view) a.view = r.view;
         if (Array.isArray(r.hidden)) a.hidden = r.hidden;
+        if (r.design) { a.design = r.design; design(r.design); }
         if (r.feedback) a.feedback = r.feedback;
         if (r.time) a.time = r.time;
         put(a); feedbackBoxes(a); setView(chosenView(a)); viewBar.refresh && viewBar.refresh(); apply(a); release(a);
