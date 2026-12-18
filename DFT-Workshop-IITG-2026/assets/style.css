@@ -571,3 +571,9 @@ a.guide-card.ws-off{opacity:.55}
 html[data-theme=dark] .motivation{--m-why:#8fb0ff;--m-what:#5fd3c4;--m-res:#ffad73;--m-why-bg:#16223d;--m-what-bg:#11302c;--m-res-bg:#35210f;--m-frame:#b39cff;--m-frame-bg:#1b1730}
 @media (max-width:640px){.mot-row{grid-template-columns:1fr;gap:.15rem}}
 @media print{.motivation{break-inside:avoid}}
+/* Background equations box on tutorial pages (content/equations.yaml) */
+.bg-eqs{margin:1.1rem 0;padding:.8rem 1rem;border:1px solid var(--line,#d9dee7);border-radius:var(--r);background:var(--card,#fff)}
+.bg-eqs .bg-h{margin:0 0 .4rem;font:700 .8rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#666)}
+.bg-eq{margin:.55rem 0 .8rem}.bg-eq .eq{margin:.25rem 0}
+.bg-name{margin:0;font-weight:700}.bg-where{margin:.2rem 0 0;font-size:.93rem;color:var(--ink);opacity:.82;line-height:1.5}
+@media print{.bg-eqs{break-inside:avoid}}

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S05.09"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T18 · Van der Waals dispersion: design the test — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=ceedfbcbce">
+<link rel="stylesheet" href="assets/style.css?v=14541b6964">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=ceedfbcbce" defer></script>
-<script src="assets/config.js?v=ceedfbcbce"></script>
-<script src="assets/auth.js?v=ceedfbcbce" defer></script>
+<script src="assets/site.js?v=14541b6964" defer></script>
+<script src="assets/config.js?v=14541b6964"></script>
+<script src="assets/auth.js?v=14541b6964" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -31,6 +31,7 @@ D3 is fragile and must be reported as such.
 </div><div class="callout need"><b>What we need:</b> <ul><li>A paired design: every term of every energy difference (slab, slab+H, H<sub>2</sub>) recomputed with D3 and relaxed again.</li>
 <li>A decision rule written before the runs: which change would make you report D3 numbers.</li></ul>
 </div></div>
+<section class="bg-eqs" aria-label="Background equations"><p class="bg-h">Background equations</p><div class="bg-eq"><p class="bg-name">D3 dispersion with Becke&ndash;Johnson damping (IVDW = 12)</p><div class="eq"><span class="eqb">E = E<sub>PBE</sub> &minus; &frac12; &sum;<sub>A&ne;B</sub> &sum;<sub>n=6,8</sub> s<sub>n</sub> C<sub>n</sub><sup>AB</sup> / (r<sub>AB</sub><sup>n</sup> + (a<sub>1</sub>R<sub>0</sub><sup>AB</sup> + a<sub>2</sub>)<sup>n</sup>)</span><span class="eqn">(1)</span></div><p class="bg-where">C<sub>n</sub><sup>AB</sup>: dispersion coefficients of the atom pair; r<sub>AB</sub>: their distance; s<sub>n</sub>, a<sub>1</sub>, a<sub>2</sub>: fitted for each functional.</p></div><div class="bg-eq"><p class="bg-name">The paired test</p><div class="eq"><span class="eqb">&delta;E<sub>ads</sub> = E<sub>ads</sub><sup>PBE-D3</sup> &minus; E<sub>ads</sub><sup>PBE</sup></span><span class="eqn">(2)</span></div><p class="bg-where">Every term of E<sub>ads</sub> (slab, slab+H, H<sub>2</sub>) recomputed and relaxed again with D3.</p></div></section>
 <aside class="ws-fb fb-sec" id="fb-S05.09-1" data-page="S05.09~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Why we do this” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[15.4256665882, 0.0, 0.0], [7.712833294, 13.3590191356, 0.0], [0.0, 0.0, 21.2975020139]]" data-view="side"><script type="text/plain" class="xyz">148
 from POSCAR
 Cu 0.00000 0.00000 7.50000

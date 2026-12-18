@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="L0.06"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T21 · Interactive analysis: looping over runs — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=ceedfbcbce">
+<link rel="stylesheet" href="assets/style.css?v=14541b6964">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=ceedfbcbce" defer></script>
-<script src="assets/config.js?v=ceedfbcbce"></script>
-<script src="assets/auth.js?v=ceedfbcbce" defer></script>
+<script src="assets/site.js?v=14541b6964" defer></script>
+<script src="assets/config.js?v=14541b6964"></script>
+<script src="assets/auth.js?v=14541b6964" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -30,6 +30,7 @@ side of a DFT project.
 </div><div class="callout need"><b>What we need:</b> <ul><li>A table: k, sigma, energy.</li>
 <li>The smallest k-mesh whose energy is within 1 meV/atom of the densest, for the sigma you will use.</li></ul>
 </div></div>
+<section class="bg-eqs" aria-label="Background equations"><p class="bg-h">Background equations</p><div class="bg-eq"><p class="bg-name">k-point convergence</p><div class="eq"><span class="eqb">|E(k) &minus; E(24&times;24&times;24)| / N<sub>atoms</sub> &lt; 1 meV/atom</span><span class="eqn">(1)</span></div><p class="bg-where">Checked separately for each SIGMA; the densest mesh is the reference.</p></div></section>
 <aside class="ws-fb fb-sec" id="fb-L0.06-1" data-page="L0.06~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Why we do this” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 5.4537967245, 5.4537967245], [5.4537967245, 0.0, 5.4537967245], [5.4537967245, 5.4537967245, 0.0]]"><script type="text/plain" class="xyz">27
 from POSCAR
 Cu 0.00000 0.00000 0.00000

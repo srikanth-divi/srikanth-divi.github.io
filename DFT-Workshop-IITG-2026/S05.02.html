@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S05.02"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T3 · Convergence: the plane-wave cutoff — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=ceedfbcbce">
+<link rel="stylesheet" href="assets/style.css?v=14541b6964">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=ceedfbcbce" defer></script>
-<script src="assets/config.js?v=ceedfbcbce"></script>
-<script src="assets/auth.js?v=ceedfbcbce" defer></script>
+<script src="assets/site.js?v=14541b6964" defer></script>
+<script src="assets/config.js?v=14541b6964"></script>
+<script src="assets/auth.js?v=14541b6964" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -34,6 +34,7 @@ everything else identical. A second set, <code>a098_e*</code>, at 98 % of the la
 <li>Its distance from the 600 eV value, |<i>E</i>(ENCUT) − <i>E</i>(600)|, in meV/atom.</li>
 <li>The first cutoff from which <b>every</b> higher cutoff stays inside the 1 meV/atom band (the teaching tolerance for a total energy).</li></ul>
 </div></div>
+<section class="bg-eqs" aria-label="Background equations"><p class="bg-h">Background equations</p><div class="bg-eq"><p class="bg-name">Plane-wave basis</p><div class="eq"><span class="eqb">&psi;<sub>n<b>k</b></sub>(<b>r</b>) = &sum;<sub><b>G</b></sub> c<sub>n,<b>k</b>+<b>G</b></sub> e<sup>i(<b>k</b>+<b>G</b>)&middot;<b>r</b></sup>,&emsp; (&#8463;<sup>2</sup>/2m) |<b>k</b>+<b>G</b>|<sup>2</sup> &lt; ENCUT</span><span class="eqn">(1)</span></div><p class="bg-where"><b>G</b>: reciprocal-lattice vectors. Only plane waves below the cutoff kinetic energy ENCUT are kept; their number grows as V &middot; ENCUT<sup>3/2</sup>.</p></div><div class="bg-eq"><p class="bg-name">Convergence test</p><div class="eq"><span class="eqb">&Delta;(ENCUT) = |E(ENCUT) &minus; E(600 eV)| / N<sub>atoms</sub> &lt; 1 meV/atom</span><span class="eqn">(2)</span></div><p class="bg-where">E(600 eV): the highest-cutoff run, used as the reference. N<sub>atoms</sub> = 2 for the Si cell.</p></div></section>
 <aside class="ws-fb fb-sec" id="fb-S05.02-1" data-page="S05.02~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Why we do this” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>The structures</h2><div class="grid2 cellpair"><figure class="mol"><div class="mol3d" data-cell="[[0.0, 8.1465, 8.1465], [8.1465, 0.0, 8.1465], [8.1465, 8.1465, 0.0]]"><script type="text/plain" class="xyz">54
 from POSCAR
 Si 0.00000 0.00000 0.00000
