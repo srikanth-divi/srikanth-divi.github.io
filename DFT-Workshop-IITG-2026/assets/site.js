@@ -1,15 +1,33 @@
-// Copy buttons on terminal panels, and 3D structure viewers (3Dmol.js from a CDN).
+// Copy buttons on terminal panels and file blocks.
 document.addEventListener("DOMContentLoaded", function () {
-  document.querySelectorAll(".term .copy").forEach(function (b) {
+  document.querySelectorAll(".term .copy, .file .fcopy").forEach(function (b) {
     b.addEventListener("click", function () {
-      var t = b.getAttribute("data-copy");
+      var pre = b.classList.contains("fcopy") && b.closest(".file").querySelector("pre");
+      var t = pre ? pre.textContent : b.getAttribute("data-copy");
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
         function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1200); },
         function () { b.textContent = "Select the text"; });
     });
   });
-  if (typeof $3Dmol === "undefined") return;              // offline: the fallback text stays visible
-  document.querySelectorAll(".mol3d").forEach(function (el) {
+});
+
+// 3D structure viewers. 3Dmol.js (pinned version, checked against its sha384) is fetched only on pages that have a
+// viewer, and each viewer is built only when it scrolls into view or its click-to-show box is opened.
+(function () {
+  var SRC = "https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js";
+  var SRI = "sha384-OsczYbldvrHgslr9fFp/i4GiLSeuw9l+QIlv99ITw8soOwXcoGeflFMLg+CU/X1d";
+  var lib = null;
+  function load() {
+    lib = lib || new Promise(function (ok, bad) {
+      var s = document.createElement("script");
+      s.src = SRC; s.integrity = SRI; s.crossOrigin = "anonymous";
+      s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+    });
+    return lib;
+  }
+  function build(el) {
+    if (el.getAttribute("data-built")) return;
+    el.setAttribute("data-built", "1");
     var xyz = el.querySelector("script.xyz").textContent;
     var cell = JSON.parse(el.getAttribute("data-cell"));
     el.querySelector(".fallback").remove();
@@ -41,8 +59,18 @@ document.addEventListener("DOMContentLoaded", function () {
         if (act === "style") { cur = cur === ball ? stick : ball; v.setStyle({}, cur); v.render(); }
       });
     });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var els = Array.prototype.slice.call(document.querySelectorAll(".mol3d"));
+    if (!els.length) return;
+    function want(el) { load().then(function () { if (typeof $3Dmol !== "undefined") build(el); }, function () {}); }
+    if (!window.IntersectionObserver) { els.forEach(want); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); want(e.target); } });
+    }, { rootMargin: "200px" });
+    els.forEach(function (el) { io.observe(el); });
   });
-});
+})();
 
 // Beginner levels on hpc-basics.html: a level opens when every box of the level before it is ticked.
 // Ticks are kept in this browser (localStorage); "Show it anyway" opens a level without them.
@@ -255,5 +283,49 @@ document.addEventListener("DOMContentLoaded", function () {
     bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
     var s = b.getAttribute("data-sys");
     document.querySelectorAll("article.proto").forEach(function (a) { a.style.display = (!s || a.getAttribute("data-sys") === s) ? "" : "none"; });
+  });
+});
+
+// Page design picker in the header: Classic, Lab notebook, Copper & graphite, Dark spectrum. Kept in this browser;
+// the <head> applies it before the page draws, so there is no flash of the wrong design.
+document.addEventListener("DOMContentLoaded", function () {
+  var sel = document.getElementById("ws-theme");
+  if (!sel) return;
+  var cur = document.documentElement.getAttribute("data-theme") || "classic";
+  sel.value = cur;
+  sel.addEventListener("change", function () {
+    var t = sel.value;
+    if (t === "classic") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem("ws2026-theme", t); } catch (e) {}
+    // pages shown inside the one-at-a-time frame follow the new design too
+    document.querySelectorAll("iframe.one-frame").forEach(function (f) {
+      try { var d = f.contentDocument.documentElement; t === "classic" ? d.removeAttribute("data-theme") : d.setAttribute("data-theme", t); } catch (e) {}
+    });
+  });
+});
+
+// Header menus: aria-expanded follows the menu; a click opens or closes it (touch screens), Escape closes it.
+document.addEventListener("DOMContentLoaded", function () {
+  var dds = document.querySelectorAll("header .dd");
+  function set(dd, open) { dd.classList.toggle("open", open); var b = dd.querySelector("button"); if (b) b.setAttribute("aria-expanded", open ? "true" : "false"); }
+  dds.forEach(function (dd) {
+    var b = dd.querySelector("button");
+    dd.addEventListener("mouseenter", function () { set(dd, true); });
+    dd.addEventListener("mouseleave", function () { if (!dd.contains(document.activeElement)) set(dd, false); });
+    dd.addEventListener("focusin", function () { set(dd, true); });
+    dd.addEventListener("focusout", function (e) { if (!dd.contains(e.relatedTarget)) set(dd, false); });
+    if (b) b.addEventListener("click", function () { set(dd, !dd.classList.contains("open")); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    dds.forEach(function (dd) { if (dd.classList.contains("open")) { set(dd, false); var b = dd.querySelector("button"); if (dd.contains(document.activeElement) && b) b.focus(); } });
+  });
+  document.addEventListener("click", function (e) { dds.forEach(function (dd) { if (!dd.contains(e.target)) set(dd, false); }); });
+
+  // wide tables scroll sideways inside the page instead of pushing it wider
+  document.querySelectorAll("main table").forEach(function (t) {
+    if (t.closest(".tbl-scroll, .file, .proto, .rv-wrap")) return;
+    var w = document.createElement("div"); w.className = "tbl-scroll"; t.parentNode.insertBefore(w, t); w.appendChild(t);
   });
 });

@@ -71,6 +71,102 @@
     for (i = 0; i < S.length; i++) for (j = 0; j < S[i].pages.length; j++) if (done.indexOf(S[i].pages[j]) < 0) return S[i].pages[j];
     return null;
   }
+  // ------------------------------------------------------------ release: menu tabs the instructor has not released yet
+  // The back end sends the hidden list with every progress answer; until it arrives the build's default list holds.
+  function hiddenList(a) { return Array.isArray(a && a.hidden) ? a.hidden : (C.hiddenDefault || []); }
+  function pidOf(href) { var m = /^([\w.\-]+)\.html(?:[#?].*)?$/.exec(href || ""); return m ? m[1] : null; }
+  function release(a) {
+    var hid = hiddenList(a);
+    document.querySelectorAll("header nav a[href]").forEach(function (lnk) {
+      var off = hid.indexOf(pidOf(lnk.getAttribute("href"))) >= 0;
+      lnk.classList.toggle("ws-hid", admin && off);
+      lnk.hidden = !admin && off;
+      if (admin) lnk.title = off ? "Hidden from participants: release it in the Release tab of the instructor page" : "";
+    });
+    document.querySelectorAll("header nav .dd").forEach(function (dd) {
+      var vis = Array.prototype.filter.call(dd.querySelectorAll(".dd-menu a"), function (l) { return !l.hidden; }).length;
+      dd.hidden = !admin && vis === 0;
+    });
+    document.querySelectorAll("main a[href]").forEach(function (lnk) {      // links inside a page that lead to a hidden page
+      if (lnk.closest("#ws-unrel")) return;
+      var off = !admin && hid.indexOf(pidOf(lnk.getAttribute("href"))) >= 0;
+      lnk.classList.toggle("ws-off", off);
+      if (off) { lnk.setAttribute("aria-disabled", "true"); lnk.title = "Not released yet"; }
+      else if (lnk.hasAttribute("aria-disabled")) { lnk.removeAttribute("aria-disabled"); lnk.title = ""; }
+    });
+    var off = hid.indexOf(page) >= 0, main = document.querySelector("main"), old = document.getElementById("ws-unrel");
+    if (old) old.remove();
+    main.classList.toggle("ws-unreleased", off && !admin);
+    if (off) {
+      main.insertBefore(el("div", { id: "ws-unrel", class: admin ? "callout have ws-ribbon" : "callout need" }, admin ?
+        '<p><b>Hidden from participants.</b> Only the instructor account sees this page. Release it in the ' +
+        '<a href="instructor.html#review-release">Release tab</a> of the instructor page.</p>' :
+        "<p><b>&#128274; Not released yet.</b> The instructor opens this page during the workshop.</p>" +
+        '<p><a href="roadmap.html">Workshop Roadmap</a> · <a href="index.html">Back to the timetable</a></p>'), main.children[1] || null);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var l = e.target.closest && e.target.closest("a.ws-off");
+    if (l) e.preventDefault();
+  });
+
+  // ------------------------------------------------------------ Workshop Roadmap: grey (not seen), yellow (seen), green (done)
+  // Kept in this browser: which steps were opened and which were marked done, and every page id ever opened here.
+  var RMK = "ws2026-roadmap";
+  function rmGet() { try { return JSON.parse(localStorage.getItem(RMK)) || {}; } catch (e) { return {}; } }
+  function rmPut(m) { try { localStorage.setItem(RMK, JSON.stringify(m)); } catch (e) {} }
+  (function () {                                   // every page visit counts as "seen" for the steps that point at it
+    var m = rmGet(); m.pages = m.pages || {};
+    if (page && !m.pages[page]) { m.pages[page] = 1; rmPut(m); }
+  })();
+  function roadmap(a) {
+    var list = document.querySelectorAll(".rm-step");
+    if (!list.length) return;
+    var hid = hiddenList(a);
+    function paint() {
+      var m = rmGet(), done = m.done || {}, seen = m.seen || {}, pg = m.pages || {}, n = 0;
+      list.forEach(function (li) {
+        var id = li.getAttribute("data-step");
+        var pages = (li.getAttribute("data-pages") || "").split(" ").filter(function (p) { return p && hid.indexOf(p) < 0; });
+        var st = done[id] ? "done" : (seen[id] || pages.some(function (p) { return pg[p]; })) ? "seen" : "new";
+        if (st === "done") n++;
+        li.className = "rm-step rm-" + st;
+        li.querySelector(".rm-state").textContent = st === "done" ? "done" : st === "seen" ? "seen, not finished" : "not seen yet";
+        var b = li.querySelector(".rm-done");
+        b.textContent = st === "done" ? "Done: mark as not finished" : b.getAttribute("data-label");
+        b.classList.toggle("alt", st === "done");
+      });
+      var bar = document.querySelector(".rm-bar");
+      if (bar) {
+        bar.setAttribute("aria-valuenow", n);
+        bar.querySelector(".rm-fill").style.width = (100 * n / list.length) + "%";
+        document.querySelector(".rm-count").textContent = n + " of " + list.length + " steps done" + (n === list.length ? ". You are ready for the tutorials." : "");
+      }
+    }
+    list.forEach(function (li) {
+      var id = li.getAttribute("data-step"), d = li.querySelector("details"), b = li.querySelector(".rm-done");
+      b.setAttribute("data-label", b.textContent);
+      d.addEventListener("toggle", function () {
+        if (!d.open) return;
+        var m = rmGet(); m.seen = m.seen || {}; m.seen[id] = 1; rmPut(m); paint();
+      });
+      b.addEventListener("click", function () {
+        var m = rmGet(); m.done = m.done || {}; m.seen = m.seen || {};
+        if (m.done[id]) delete m.done[id]; else { m.done[id] = 1; m.seen[id] = 1; }
+        rmPut(m); paint();
+        if (m.done[id]) {                              // open the next step that is not done yet
+          var nx = li.nextElementSibling;
+          while (nx && /rm-done/.test(nx.className)) nx = nx.nextElementSibling;
+          d.open = false;
+          if (nx) { nx.querySelector("details").open = true; nx.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        }
+      });
+    });
+    var h = /^#step-([\w-]+)$/.exec(location.hash);    // links such as roadmap.html#step-first-run open that step
+    if (h) { var t = document.getElementById("step-" + h[1]); if (t) { t.querySelector("details").open = true; setTimeout(function () { t.scrollIntoView(); }, 50); } }
+    paint();
+  }
+
   function hrefOf(p) { return VIEW === "single" && TIMED.indexOf(p) >= 0 ? "tutorials.html#" + p : C.href[p]; }
   function link(p) { return '<a href="' + esc(hrefOf(p)) + '">' + esc(C.titles[p]) + "</a>"; }
 
@@ -392,17 +488,207 @@
           return "<b>" + esc(s.id) + "</b> " + esc(s.title) + " – targets: " + t.map(function (p) { return esc(T(p)); }).join(", ") +
             (b.length ? "; bonus: " + b.map(function (p) { return esc(T(p)); }).join(", ") : "");
         }).join("<br>");
-        out.innerHTML = '<p class="callout have"><b>' + nT + " of " + r.rows.length + "</b> participants have finished every target tutorial; <b>" +
+        var progress = '<p class="callout have"><b>' + nT + " of " + r.rows.length + "</b> participants have finished every target tutorial; <b>" +
           nAll + "</b> have finished everything, bonus included.</p>" +
           '<p class="fnote">Updated ' + new Date().toLocaleTimeString() + '. Refreshes every minute. ' +
           'Session cells read <i>targets done/targets +bonus done/bonus</i>; green = the session\'s targets are done. ' +
           '<i>Page open last</i> is the page where the participant last spent time. ' +
           'The same table is the <i>Summary</i> sheet of the Google Sheet.</p><div class="scroll"><table class="simple dash">' + head + rows +
           '</table></div><p class="fnote">' + key + "</p>" + feedbackTable(r);
+        if (Array.isArray(r.hidden)) { a.hidden = r.hidden; put(a); release(a); }
+        reviewTabs(out, r, progress, T, a);
       });
     }
     load();
-    setInterval(load, 60000);
+    setInterval(function () { var f = document.activeElement; if (!(f && out.contains(f) && /INPUT|SELECT|TEXTAREA/.test(f.tagName))) load(); }, 60000);
+  }
+
+  // ------------------------------------------------------------ instructor page: the Review tab (progress, comments, registrations)
+  var RV = { tab: "progress", page: "", vote: "", q: "", rq: "" };
+  (function () { var m = /^#review-(progress|comments|registrations|release)$/.exec(location.hash); if (m) RV.tab = m[1]; })();
+  function releasePanel(box, r, a, count) {    // one switch per menu tab and sub-tab: released to participants or hidden
+    var menu = C.menu || [];
+    if (!Array.isArray(r.hidden)) {
+      box.innerHTML = '<p class="callout need">The back end in use is older than this page and keeps no release list. ' +
+        "Paste the new Code.gs into the Apps Script editor and deploy it again (Deploy → Manage deployments → Edit → New version).</p>";
+      return;
+    }
+    var hid = r.hidden.slice();
+    function draw(msg) {
+      var all = [];
+      menu.forEach(function (g) { g[1].forEach(function (x) { all.push(x[0]); }); });
+      box.innerHTML = '<p class="fnote">A hidden tab disappears from the menus of every participant, and its page shows ' +
+        "<i>Not released yet</i>. You still see it, marked <span class=\"ws-hid-key\">hidden</span>. Changes reach participants the next time " +
+        "a page of theirs loads (within a minute on an open page). The timetable is always open.</p>" +
+        '<div class="rv-tools"><button type="button" class="btn" data-all="1">Release everything</button>' +
+        '<button type="button" class="btn alt" data-all="0">Hide everything</button><span class="rl-msg fnote">' + esc(msg || "") + "</span></div>" +
+        menu.map(function (g) {
+          return '<div class="rv-group"><h3>' + esc(g[0]) + '</h3><table class="simple rl"><tr><th>Tab</th><th>Page</th><th>Participants see it?</th><th></th></tr>' +
+            g[1].map(function (x) {
+              var off = hid.indexOf(x[0]) >= 0;
+              return '<tr class="' + (off ? "rl-off" : "rl-on") + '"><td><a href="' + esc(x[0]) + '.html">' + esc(x[1]) + "</a></td><td><code>" + esc(x[0]) +
+                '.html</code></td><td class="' + (off ? "c-none" : "c-done") + '">' + (off ? "hidden" : "&#10003; released") + "</td>" +
+                '<td><button type="button" class="btn ' + (off ? "" : "alt") + '" data-page="' + esc(x[0]) + '" data-to="' + (off ? "1" : "0") + '">' +
+                (off ? "Release" : "Hide") + "</button></td></tr>";
+            }).join("") + "</table></div>";
+        }).join("");
+      if (count) count.textContent = hid.length + " hidden";
+      box.querySelectorAll("button[data-page],button[data-all]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var pages = b.hasAttribute("data-all") ? all : [b.getAttribute("data-page")];
+          var to = (b.getAttribute("data-to") || b.getAttribute("data-all")) === "1";
+          if (b.hasAttribute("data-all") && !confirm((to ? "Release" : "Hide") + " every tab in the menu for all participants?")) return;
+          box.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          box.querySelector(".rl-msg").textContent = "Saving…";
+          call("setrelease", { token: a.token, pages: pages, released: to }).then(function (res) {
+            if (!res.ok) { draw(res.error); return; }
+            hid = res.hidden; r.hidden = hid; a.hidden = hid; put(a); release(a);
+            draw("Saved: " + (to ? "released " : "hidden ") + (pages.length > 1 ? "every tab" : pages[0] + ".html") + ".");
+          }, function () { draw("Could not reach the server. Try again."); });
+        });
+      });
+    }
+    draw("");
+  }
+  function csvDownload(name, rows) {
+    var text = rows.map(function (r) { return r.map(function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\r\n");
+    var a = el("a", { href: URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv" })), download: name });
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function reviewTabs(out, r, progressHtml, T, a) {
+    var fb = (r.feedback || []).slice().sort(function (x, y) { return String(y.time).localeCompare(String(x.time)); });
+    var regs = r.registrations, haveRegs = Array.isArray(regs);
+    var nameOf = {};
+    (haveRegs ? regs : []).forEach(function (g) { nameOf[g.user] = g.name; });
+    (r.rows || []).forEach(function (u) { if (!nameOf[u.user] && u.name && u.name !== "not registered") nameOf[u.user] = u.name; });
+    var withText = fb.filter(function (f) { return f.comment; }).length;
+    var nReg = haveRegs ? regs.length : (r.rows || []).filter(function (u) { return u.name && u.name !== "not registered"; }).length;
+    var tabs = [["progress", "Progress", r.rows.length + " participants"], ["comments", "Comments", fb.length + " responses, " + withText + " with text"],
+                ["registrations", "Registrations", nReg + " registered"],
+                ["release", "Release", hiddenList(r).length + " hidden"]];
+    out.innerHTML = '<h2 class="rv-h">Review</h2><p class="fnote">Everything participants send: their progress, their feedback on every tutorial page, ' +
+      "and the details they gave at their first login. Only the instructor account sees this tab.</p>" +
+      '<div class="rv-tabs" role="tablist">' + tabs.map(function (t) {
+        return '<button type="button" role="tab" id="rvt-' + t[0] + '" aria-controls="rv-' + t[0] + '" data-tab="' + t[0] + '">' + t[1] +
+          ' <span class="rv-n">' + esc(t[2]) + "</span></button>";
+      }).join("") + "</div>" +
+      '<section class="rv-panel" role="tabpanel" id="rv-progress" aria-labelledby="rvt-progress">' + progressHtml + "</section>" +
+      '<section class="rv-panel" role="tabpanel" id="rv-comments" aria-labelledby="rvt-comments"></section>' +
+      '<section class="rv-panel" role="tabpanel" id="rv-registrations" aria-labelledby="rvt-registrations"></section>' +
+      '<section class="rv-panel" role="tabpanel" id="rv-release" aria-labelledby="rvt-release"></section>';
+    commentsPanel(out.querySelector("#rv-comments"), fb, nameOf, T);
+    regPanel(out.querySelector("#rv-registrations"), r, haveRegs);
+    releasePanel(out.querySelector("#rv-release"), r, a, out.querySelector("#rvt-release .rv-n"));
+    function show(tab) {
+      RV.tab = tab;
+      out.querySelectorAll(".rv-tabs button").forEach(function (b) { var on = b.getAttribute("data-tab") === tab; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+      out.querySelectorAll(".rv-panel").forEach(function (p) { p.hidden = p.id !== "rv-" + tab; });
+      try { history.replaceState(null, "", "#review-" + tab); } catch (e) {}
+    }
+    var btns = Array.prototype.slice.call(out.querySelectorAll(".rv-tabs button"));
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-tab")); });
+      b.addEventListener("keydown", function (e) {
+        var j = e.key === "ArrowRight" ? (i + 1) % btns.length : e.key === "ArrowLeft" ? (i + btns.length - 1) % btns.length : -1;
+        if (j >= 0) { e.preventDefault(); btns[j].focus(); show(btns[j].getAttribute("data-tab")); }
+      });
+    });
+    show(RV.tab);
+  }
+  function commentsPanel(box, fb, nameOf, T) {
+    var pages = [];
+    fb.forEach(function (f) { if (pages.indexOf(f.page) < 0) pages.push(f.page); });
+    pages.sort(function (x, y) { return String(T(x)).localeCompare(String(T(y)), undefined, { numeric: true }); });
+    box.innerHTML = '<div class="rv-tools"><label>Page <select class="rv-page"><option value="">All pages</option>' +
+      pages.map(function (p) { return '<option value="' + esc(p) + '">' + esc(T(p)) + "</option>"; }).join("") + "</select></label> " +
+      '<label>Vote <select class="rv-vote"><option value="">Any</option><option value="up">&#128077; Useful</option><option value="down">&#128078; Not useful</option>' +
+      '<option value="text">With a comment</option></select></label> ' +
+      '<label>Search <input type="search" class="rv-q" placeholder="word, user or name"></label> ' +
+      '<button type="button" class="btn alt rv-csv">Download CSV</button></div><div class="rv-list"></div>';
+    var sp = box.querySelector(".rv-page"), sv = box.querySelector(".rv-vote"), sq = box.querySelector(".rv-q"), list = box.querySelector(".rv-list");
+    sp.value = pages.indexOf(RV.page) >= 0 ? RV.page : ""; sv.value = RV.vote; sq.value = RV.q;
+    function pick() {
+      var q = RV.q.toLowerCase();
+      return fb.filter(function (f) {
+        if (RV.page && f.page !== RV.page) return false;
+        if (RV.vote === "text" ? !f.comment : RV.vote && f.vote !== RV.vote) return false;
+        return !q || [f.comment, f.user, nameOf[f.user], T(f.page)].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+    }
+    function draw() {
+      var sel = pick();
+      if (!fb.length) { list.innerHTML = "<p>No feedback yet. It appears here as soon as a participant presses a thumb or sends a comment.</p>"; return; }
+      if (!sel.length) { list.innerHTML = "<p>No feedback matches these filters.</p>"; return; }
+      var groups = {};
+      sel.forEach(function (f) { (groups[f.page] = groups[f.page] || []).push(f); });
+      list.innerHTML = pages.filter(function (p) { return groups[p]; }).map(function (p) {
+        var g = groups[p], up = g.filter(function (f) { return f.vote === "up"; }).length, dn = g.filter(function (f) { return f.vote === "down"; }).length;
+        return '<div class="rv-group"><h3><a href="' + esc(/^au-/.test(p) ? "au.html#" + p : /~/.test(p) ? p.split("~")[0] + ".html#fb-" + p.replace(/[^\w.\-]/g, "-") : p + ".html") + '">' + esc(T(p)) + '</a> <span class="rv-n">&#128077; ' + up +
+          " &middot; &#128078; " + dn + " &middot; " + g.length + " response" + (g.length === 1 ? "" : "s") + "</span></h3>" +
+          g.map(function (f) {
+            return '<div class="rv-c rv-' + esc(f.vote || "none") + '"><div class="rv-who"><b>' + esc(nameOf[f.user] || f.user) + "</b> " +
+              (nameOf[f.user] ? '<span class="fnote">' + esc(f.user) + "</span> " : "") +
+              (f.vote === "up" ? "&#128077;" : f.vote === "down" ? "&#128078;" : "") + ' <span class="fnote">' + esc(String(f.time).replace("T", " ").slice(0, 16)) + "</span></div>" +
+              (f.comment ? '<p>' + esc(f.comment.replace(/^'/, "")) + "</p>" : '<p class="fnote">(thumb only, no comment)</p>') + "</div>";
+          }).join("") + "</div>";
+      }).join("");
+    }
+    sp.addEventListener("change", function () { RV.page = sp.value; draw(); });
+    sv.addEventListener("change", function () { RV.vote = sv.value; draw(); });
+    sq.addEventListener("input", function () { RV.q = sq.value; draw(); });
+    box.querySelector(".rv-csv").addEventListener("click", function () {
+      csvDownload("feedback.csv", [["time", "user", "name", "page", "title", "vote", "comment"]].concat(pick().map(function (f) {
+        return [f.time, f.user, nameOf[f.user] || "", f.page, T(f.page), f.vote, String(f.comment || "").replace(/^'/, "")];
+      })));
+    });
+    draw();
+  }
+  function regPanel(box, r, haveRegs) {
+    var fields = r.reg_fields || [["name", "name"], ["institute", "institute"]];
+    var regs = haveRegs ? r.registrations : (r.rows || []).filter(function (u) { return u.name && u.name !== "not registered"; })
+      .map(function (u) { return { user: u.user, name: u.name, institute: u.institute }; });
+    var seen = {};
+    regs.forEach(function (g) { seen[g.user] = 1; });
+    var missing = (r.rows || []).filter(function (u) { return !seen[u.user]; }).map(function (u) { return u.user + (u.last_login && u.last_login !== "never" ? "" : " (never logged in)"); });
+    function count(k) {
+      var c = {};
+      regs.forEach(function (g) { var v = g[k] === "Others" && g.designation_other ? "Others: " + g.designation_other : g[k]; if (v) c[v] = (c[v] || 0) + 1; });
+      return Object.keys(c).sort(function (x, y) { return c[y] - c[x]; }).map(function (v) { return esc(v) + " <b>" + c[v] + "</b>"; }).join(" &middot; ");
+    }
+    var cols = fields.filter(function (f) { return f[0] !== "designation_other"; });
+    box.innerHTML = (haveRegs ? "" : '<p class="callout need">The Google Sheet still runs the older Apps Script code, so only name and institute are shown. ' +
+        "Paste the new <code>backend/private/Code.gs</code> and redeploy (Deploy &rarr; Manage deployments &rarr; edit &rarr; New version) to see every field.</p>") +
+      '<div class="rv-sum"><b>' + regs.length + "</b> of " + (r.rows || []).length + " accounts have registered." +
+      (missing.length ? '<details class="fnote"><summary>' + missing.length + " not registered yet</summary>" + esc(missing.join(", ")) + ".</details>" : "") + "</div>" +
+      (haveRegs ? '<p class="fnote">Designation: ' + (count("designation") || "–") + "<br>DFT/VASP experience: " + (count("experience") || "–") + "</p>" : "") +
+      '<div class="rv-tools"><label>Search <input type="search" class="rv-rq" placeholder="name, institute, topic…"></label> ' +
+      '<button type="button" class="btn alt rv-rcsv">Download CSV</button> <span class="fnote">Personal details: keep this file private.</span></div>' +
+      '<div class="scroll"><table class="simple rv-reg"><thead><tr><th>User</th>' + cols.map(function (f) { return "<th>" + esc(f[1]) + "</th>"; }).join("") +
+      (haveRegs ? "<th>registered</th>" : "") + "</tr></thead><tbody></tbody></table></div>";
+    var q = box.querySelector(".rv-rq"), tb = box.querySelector("tbody");
+    q.value = RV.rq;
+    function cell(g, k) { return k === "designation" && g[k] === "Others" && g.designation_other ? "Others: " + g.designation_other : g[k] || ""; }
+    function pick() {
+      var s = RV.rq.toLowerCase();
+      return regs.filter(function (g) { return !s || Object.keys(g).map(function (k) { return g[k]; }).join(" ").toLowerCase().indexOf(s) >= 0; })
+        .sort(function (x, y) { return String(x.user).localeCompare(String(y.user), undefined, { numeric: true }); });
+    }
+    function draw() {
+      var sel = pick();
+      tb.innerHTML = sel.length ? sel.map(function (g) {
+        return "<tr><td><b>" + esc(g.user) + "</b></td>" + cols.map(function (f) {
+          var v = cell(g, f[0]);
+          return f[0] === "email" && v ? '<td><a href="mailto:' + esc(v) + '">' + esc(v) + "</a></td>" : "<td>" + esc(v) + "</td>";
+        }).join("") + (haveRegs ? '<td class="fnote">' + esc(String(g.time || "").replace("T", " ").slice(0, 16)) + "</td>" : "") + "</tr>";
+      }).join("") : '<tr><td colspan="' + (cols.length + 2) + '">' + (regs.length ? "No registration matches this search." : "No registrations yet.") + "</td></tr>";
+    }
+    q.addEventListener("input", function () { RV.rq = q.value; draw(); });
+    box.querySelector(".rv-rcsv").addEventListener("click", function () {
+      csvDownload("registrations.csv", [["user"].concat(cols.map(function (f) { return f[1]; })).concat(haveRegs ? ["registered"] : [])].concat(pick().map(function (g) {
+        return [g.user].concat(cols.map(function (f) { return cell(g, f[0]); })).concat(haveRegs ? [g.time] : []);
+      })));
+    });
+    draw();
   }
 
 
@@ -454,10 +740,11 @@
     document.querySelectorAll(".ws-fb").forEach(function (box) {
       var p = box.getAttribute("data-page"), msg = box.querySelector(".fb-msg"), ta = box.querySelector("textarea");
       box.hidden = false;
+      if (admin && box.classList.contains("fb-sec")) { box.hidden = true; return; }   // the instructor sees one note per page, not one per section
       if (admin) {
         box.querySelector(".fb-form").hidden = true;
         msg.textContent = "";
-        box.querySelector(".fb-time").textContent = "Instructor view: participants' thumbs, comments and time appear on the instructor page.";
+        box.querySelector(".fb-time").textContent = "Instructor view: participants' thumbs, comments and time on this page appear in the Review tab of the instructor page (instructor.html#review-comments).";
         return;
       }
       var mine = (a.feedback || {})[p] || {};
@@ -521,9 +808,9 @@
     var look = new URLSearchParams(location.search).get("look");
     if (admin && (look === "classic" || look === "single")) { try { sessionStorage.setItem(LOOK, look); } catch (e) {} }
     viewBar(a);
-    if (page === "instructor") { reveal(); return instructorPage(a); }
+    if (page === "instructor") { release(a); reveal(); return instructorPage(a); }
     setView(chosenView(a));
-    apply(a); renderNow(a); feedbackBoxes(a); startTimer(a); reveal();
+    apply(a); release(a); roadmap(a); renderNow(a); feedbackBoxes(a); startTimer(a); reveal();
     setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
     call("progress", { token: a.token }).then(function (r) {
       if (r.auth === false) { localStorage.removeItem(KEY); location.replace(loginUrl()); return; }
@@ -532,9 +819,10 @@
         if (r.registered === false && a.role !== "admin") { a.registered = false; put(a); location.replace(loginUrl()); return; }
         if (r.registered === true) a.registered = true;
         if (r.view) a.view = r.view;
+        if (Array.isArray(r.hidden)) a.hidden = r.hidden;
         if (r.feedback) a.feedback = r.feedback;
         if (r.time) a.time = r.time;
-        put(a); feedbackBoxes(a); setView(chosenView(a)); viewBar.refresh && viewBar.refresh(); apply(a);
+        put(a); feedbackBoxes(a); setView(chosenView(a)); viewBar.refresh && viewBar.refresh(); apply(a); release(a);
       }
     }, function () {});
     document.querySelectorAll(".ws-done button").forEach(function (btn) {

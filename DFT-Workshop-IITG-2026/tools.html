@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="tools"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tools — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=6867e4e375">
-<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");</script>
-<script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
-<script src="assets/site.js?v=6867e4e375" defer></script>
-<script src="assets/config.js?v=6867e4e375"></script>
-<script src="assets/auth.js?v=6867e4e375" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=772bc5222f">
+<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
+try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
+<script src="assets/site.js?v=772bc5222f" defer></script>
+<script src="assets/config.js?v=772bc5222f"></script>
+<script src="assets/auth.js?v=772bc5222f" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
+<a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><div class="dd"><button type="button" aria-haspopup="true">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd on"><button type="button" aria-haspopup="true">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html" class=on>Tools</a></div></div><a href="start-here.html">Start here</a><div class="dd"><button type="button" aria-haspopup="true">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
-<main><h1>Tools</h1><p class="sub">The software to install on your laptop before Day 1, and the programs that open and plot VASP output.</p>
-<div class="prep"><h2 id="install">Software to install on your laptop</h2><p>Install these <b>before Day 1</b>; on workshop Wi-Fi a download can take a long time. Everything listed is free.
+<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd on"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html" class=on aria-current="page">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div><label class="th-pick" title="Page design: colours and fonts (kept in this browser)">Design
+<select id="ws-theme"><option value="classic">Classic</option><option value="notebook">Lab notebook</option>
+<option value="copper">Copper &amp; graphite</option><option value="dark">Dark spectrum</option></select></label></nav></header>
+<main id="main" tabindex="-1"><h1>Tools</h1><p class="sub">The software to install on your laptop before Day 1, and the programs that open and plot VASP output.</p>
+<div class="prep"><h2 id="guides">Guides: one tool, start to finish</h2><div class="guide-cards"><a class="guide-card" href="tools-ase.html"><b>ASE</b><span>Read OUTCAR and vasprun.xml in Python, convert structures, fit E(V).</span></a><a class="guide-card" href="tools-py4vasp.html"><b>py4vasp and HDF5</b><span>Run three small HDF5 examples; read energy, gap, bands and DOS from vaspout.h5.</span></a><a class="guide-card" href="tools-vaspkit.html"><b>VASPKIT</b><span>Menus for KPOINTS, k-paths, DOS and band files, checked against the HDF5 numbers.</span></a></div><aside class="ws-fb fb-sec" id="fb-tools-1" data-page="tools~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Guides: one tool, start to finish” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2 id="install">Software to install on your laptop</h2><p>Install these <b>before Day 1</b>; on workshop Wi-Fi a download can take a long time. Everything listed is free.
 You need only the rows marked <b>must have</b>; the rest make life easier. Always download from the official page linked here.</p>
 <h3>Windows 10 / 11</h3>
 <table class="simple">
@@ -86,6 +89,7 @@ walls again (nicer pictures for a talk), set the ranges back to 0 and 1 and the 
 <p><b>Check before Day 1:</b> open MobaXterm (or a terminal) and type <code>ssh -V</code>: it prints a version, not an error.
 Open VESTA and load any POSCAR from the Day 1 package: you see the crystal.</p>
 </div>
+<div class="ws-fb fb-page" id="fb-tools" data-page="tools" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Your feedback on this page</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Useful, clear">&#128077; Useful</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Not useful, unclear">&#128078; Not useful</button><textarea maxlength="2000" rows="3" placeholder="Comments: what was unclear, what worked, what you would change. Optional."></textarea><button type="button" class="btn fb-send">Send feedback</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote"></p></div>
 </main>
 <footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
 POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
