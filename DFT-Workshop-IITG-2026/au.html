@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="au"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gold (fcc Au): theory, tutorials and case studies — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=e0f2bdc07f">
+<link rel="stylesheet" href="assets/style.css?v=3ccb6be745">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=e0f2bdc07f" defer></script>
-<script src="assets/config.js?v=e0f2bdc07f"></script>
-<script src="assets/auth.js?v=e0f2bdc07f" defer></script>
+<script src="assets/site.js?v=3ccb6be745" defer></script>
+<script src="assets/config.js?v=3ccb6be745"></script>
+<script src="assets/auth.js?v=3ccb6be745" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -173,56 +173,28 @@ if [ $status -eq 0 ] &amp;&amp; grep -q &quot;General timing&quot; OUTCAR 2&gt;/
 else
   echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out; exit 1
 fi</pre></div></details>
-<details class="script"><summary><code>vasp4_utkarsh.sh</code>: 4-core job script for Param Utkarsh (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">vasp4_utkarsh.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks/node 4</span><span class="ffact">time limit 3-00:00:00</span><button type="button" class="fcopy" aria-label="Copy vasp4_utkarsh.sh">Copy</button></div><pre>#!/bin/bash
+<details class="script"><summary><code>vasp4_utkarsh.sh</code>: 4-core job script for Param Utkarsh (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">vasp4_utkarsh.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks/node 4</span><span class="ffact">time limit 3-00:00:00</span><button type="button" class="fcopy" aria-label="Copy vasp4_utkarsh.sh">Copy</button></div><pre>#!/bin/sh
 #SBATCH -N 1
 #SBATCH --ntasks-per-node=4
 #SBATCH --time=3-00:00:00
 #SBATCH --job-name=vasp
 #SBATCH --partition=cpu
-#SBATCH --output=slurm-%j.out
-##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation name
 
-# vasp4_utkarsh.sh : run VASP on 4 cores in THIS folder on Param Utkarsh (4 MPI ranks x 1 thread).
-#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
-#   sbatch vasp4.sh          (copied into the folder under that name)
-# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
-# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
-
-# ---- environment (as on the workshop cluster; change only if your admin says so) ----
-ONEAPI_DIR=${ONEAPI_DIR:-$HOME/intel/oneapi}          # your Intel oneAPI install
-SPACK_ROOT=${SPACK_ROOT:-/home/apps/spack}            # the cluster&#x27;s Spack installation
-VASP_DIR=${VASP_DIR:-$HOME/vasp/vasp.6.4.3}           # your VASP build (the folder that holds bin/)
-source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null
-. &quot;$SPACK_ROOT/share/spack/setup-env.sh&quot;
+# vasp4_utkarsh.sh : run VASP on 4 cores in this folder on Param Utkarsh.   Submit with: sbatch vasp4.sh
+export LD_LIBRARY_PATH=/home/apps/spack/opt/spack/linux-centos7-skylake_avx512/gcc-8.3.0/gcc-11.2.0-fufsigm7go2apn3xzygaw3x266zuxav4/lib64:$LD_LIBRARY_PATH
+source $HOME/intel/oneapi/setvars.sh
+. /home/apps/spack/share/spack/setup-env.sh
 spack load gcc@11.2.0
-export LD_LIBRARY_PATH=&quot;$(spack location -i gcc@11.2.0)/lib64:$LD_LIBRARY_PATH&quot;
 ml load openmpi/4.1.1
-source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null           # second time on purpose, in the same order as the tested script
-export OMP_NUM_THREADS=1                              # 4 MPI ranks x 1 thread = 4 cores
-export PATH=&quot;$VASP_DIR/bin:$PATH&quot;
+source $HOME/intel/oneapi/setvars.sh
+export PATH=$HOME/vasp/vasp.6.4.3/bin:$PATH
 
-# ---- checks before spending queue time ----
-cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
-for f in INCAR KPOINTS POSCAR POTCAR; do
-  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
-done
+# vasp_std normally; vasp_gam for Gamma-only atoms, vasp_ncl for spin-orbit runs
 EXE=vasp_std
-if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
-if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
-command -v $EXE &gt;/dev/null || { echo &quot;ERROR: $EXE not found in $VASP_DIR/bin; check VASP_DIR&quot;; exit 1; }
-
-echo &quot;VASP: $(command -v $EXE)   mpirun: $(command -v mpirun)   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
-start=$(date +%s)
-mpirun -np 4 $EXE &gt; vasp.out 2&gt;&amp;1
-echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s&quot;
-
-# ---- quick verdict ----
-if grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
-  echo &quot;finished normally&quot;
-  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
-else
-  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out
-fi</pre></div></details>
+sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27; &amp;&amp; EXE=vasp_gam
+grep -Eqi &#x27;^ *LSORBIT *= *\.?T&#x27; INCAR &amp;&amp; EXE=vasp_ncl
+mpirun -np 4 $EXE &gt; vasp.out</pre></div></details>
 <details class="script"><summary><code>make_potcars_au.sh</code>: builds and checks every POTCAR (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">make_potcars_au.sh</span><span class="fkind">bash</span><button type="button" class="fcopy" aria-label="Copy make_potcars_au.sh">Copy</button></div><pre>#!/bin/bash
 # make_potcars_au.sh POTDIR [top folder] : write a POTCAR into every run folder that has a POTCAR.spec.
 #   POTDIR is your licensed potpaw_PBE.64 directory (it holds Au/POTCAR, Cu/POTCAR, ...).

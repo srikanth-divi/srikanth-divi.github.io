@@ -586,3 +586,4 @@ table.codes tbody th{background:var(--soft,#f5f7fa);position:sticky;left:0;min-w
 table.codes .vasp{background:color-mix(in srgb,var(--acc) 9%,var(--card,#fff))}
 table.codes thead th.vasp{background:color-mix(in srgb,var(--acc) 18%,var(--card,#fff))}
 table.codes ul{margin:0;padding-left:1rem}table.codes li{margin:.12rem 0}
+.callout.cluster{background:var(--t-bad);border:2px solid var(--bad);border-left:6px solid var(--bad)}.callout.cluster h2{color:var(--bad);margin-top:.2rem}.callout.cluster code{font-weight:600}

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="slurm"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Running jobs: MPI and Slurm — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=e0f2bdc07f">
+<link rel="stylesheet" href="assets/style.css?v=3ccb6be745">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=e0f2bdc07f" defer></script>
-<script src="assets/config.js?v=e0f2bdc07f"></script>
-<script src="assets/auth.js?v=e0f2bdc07f" defer></script>
+<script src="assets/site.js?v=3ccb6be745" defer></script>
+<script src="assets/config.js?v=3ccb6be745"></script>
+<script src="assets/auth.js?v=3ccb6be745" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -15,7 +15,91 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd on"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html" class=on aria-current="page">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main id="main" tabindex="-1"><h1>Running jobs: MPI and Slurm</h1><p class="sub">Job scripts, sbatch, squeue and friends, ranks and threads, good habits on a shared machine, and what to do when a job fails.</p>
-<div class="prep"><p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
+<div class="prep"><div class="callout cluster" id="run-vasp"><h2>Your cluster: reference folder and job script</h2><p>Use the row for the cluster you log in to. Copy what you need from its reference folder into your own folder; do not run jobs inside the reference folder.</p><table class="simple"><tr><th>Cluster</th><th>Reference folder</th><th>Job script</th><th>Runs</th></tr><tr><td><b>Param Kamrupa</b></td><td><code>/home/dft2026/DFT_workshop_IITG/workshop</code></td><td><a href="scripts/kamrupa/run_vasp.sh" download="run_vasp.sh"><code>run_vasp.sh</code></a></td><td>1 MPI rank &times; OpenMP threads, VASP 6.5.1 (NVHPC)</td></tr><tr><td><b>Param Utkarsh</b></td><td><code>/home/srikanthd/DFT_Workshop_2026/workshop</code></td><td><a href="scripts/utkarsh/run_vasp.sh" download="run_vasp.sh"><code>run_vasp.sh</code></a></td><td>4 MPI ranks &times; 1 thread, VASP 6.4.3 (oneAPI)</td></tr></table><p>Save the script as <code>run_vasp.sh</code> in a run folder that holds INCAR, KPOINTS, POSCAR and POTCAR, then submit it with <code>sbatch run_vasp.sh</code>. Fill in the reservation line if the organisers give you one.</p><p>The POTCAR for every folder that has a <code>POTCAR.spec</code> is built, and checked against the POSCAR, by <a href="scripts/make_potcars.sh" download>make_potcars.sh</a> on both clusters: <code>bash make_potcars.sh /path/to/potpaw_PBE.64</code>.</p><details class="script"><summary><code>run_vasp.sh</code> for Param Kamrupa (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">run_vasp.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks 1</span><span class="ffact">threads/task 4</span><button type="button" class="fcopy" aria-label="Copy run_vasp.sh">Copy</button></div><pre>#!/bin/bash
+#SBATCH --job-name=vasp
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --output=slurm-%j.out
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
+
+# run_vasp.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
+#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
+#   sbatch run_vasp.sh
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
+# More cores for a big cell: raise --cpus-per-task (up to the 48 cores of one node).
+set -o pipefail
+
+# ---- 1. compiler, MPI and libraries (as in the tested Param Kamrupa script) ----
+source /home/apps/spack/share/spack/setup-env.sh
+spack load gcc@12.2.0/zkcsjla
+spack load nvhpc/75eg7nk
+module load mpi/openmpi-cuda              # the OpenMPI your VASP executable was built with
+module load oneapi/mkl/2022.2.0           # Intel MKL runtime libraries
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}   # one thread per CPU the job was given, never more
+
+# ---- 2. VASP and HDF5 (set VASP_DIR / HDF5_DIR if yours are elsewhere) ----
+VASP_DIR=${VASP_DIR:-$HOME/VASP/vasp.6.5.1}
+HDF5_DIR=${HDF5_DIR:-$HOME/VASP/HDF5_nvc/hdf5-1.14.6/build}
+export PATH=&quot;$VASP_DIR/bin:$HDF5_DIR/bin:$PATH&quot;
+export LD_LIBRARY_PATH=&quot;$HDF5_DIR/lib:$LD_LIBRARY_PATH&quot;
+
+# ---- 3. NVHPC QD libraries ----
+NVFORTRAN=$(readlink -f &quot;$(which nvfortran)&quot;)
+if [ -z &quot;$NVFORTRAN&quot; ] || [ ! -f &quot;$NVFORTRAN&quot; ]; then echo &quot;ERROR: NVHPC compiler not found.&quot;; exit 1; fi
+QD_LIB=&quot;$(dirname &quot;$(dirname &quot;$NVFORTRAN&quot;)&quot;)/extras/qd/lib&quot;
+[ -d &quot;$QD_LIB&quot; ] || { echo &quot;ERROR: QD library directory not found: $QD_LIB&quot;; exit 1; }
+export LD_LIBRARY_PATH=&quot;$QD_LIB:$LD_LIBRARY_PATH&quot;
+
+# ---- 4. checks before spending queue time ----
+cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
+for f in INCAR KPOINTS POSCAR POTCAR; do
+  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
+done
+EXE=vasp_std
+if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
+if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
+VASP=&quot;$VASP_DIR/bin/$EXE&quot;
+[ -x &quot;$VASP&quot; ] || { echo &quot;ERROR: $VASP not found; check VASP_DIR&quot;; exit 1; }
+MPI=&quot;$(which mpirun)&quot;
+if ldd &quot;$VASP&quot; 2&gt;&amp;1 | grep &quot;not found&quot;; then echo &quot;ERROR: missing VASP runtime libraries (listed above).&quot;; exit 1; fi
+
+# ---- 5. run ----
+echo &quot;VASP: $VASP   MPI: $MPI   threads: $OMP_NUM_THREADS   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
+start=$(date +%s)
+&quot;$MPI&quot; -np 1 --bind-to none &quot;$VASP&quot; &gt; vasp.out 2&gt;&amp;1
+status=$?
+echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s   exit status: $status&quot;
+
+# ---- 6. quick verdict ----
+if [ $status -eq 0 ] &amp;&amp; grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
+  echo &quot;finished normally&quot;
+  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
+else
+  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out; exit 1
+fi</pre></div></details><details class="script"><summary><code>run_vasp.sh</code> for Param Utkarsh (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">run_vasp.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks/node 4</span><span class="ffact">time limit 3-00:00:00</span><button type="button" class="fcopy" aria-label="Copy run_vasp.sh">Copy</button></div><pre>#!/bin/sh
+#SBATCH -N 1
+#SBATCH --ntasks-per-node=4
+#SBATCH --time=3-00:00:00
+#SBATCH --job-name=vasp
+#SBATCH --partition=cpu
+##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation name
+
+# run_vasp.sh : run VASP on 4 cores in this folder on Param Utkarsh.   Submit with: sbatch run_vasp.sh
+export LD_LIBRARY_PATH=/home/apps/spack/opt/spack/linux-centos7-skylake_avx512/gcc-8.3.0/gcc-11.2.0-fufsigm7go2apn3xzygaw3x266zuxav4/lib64:$LD_LIBRARY_PATH
+source $HOME/intel/oneapi/setvars.sh
+. /home/apps/spack/share/spack/setup-env.sh
+spack load gcc@11.2.0
+ml load openmpi/4.1.1
+source $HOME/intel/oneapi/setvars.sh
+export PATH=$HOME/vasp/vasp.6.4.3/bin:$PATH
+
+# vasp_std normally; vasp_gam for Gamma-only atoms, vasp_ncl for spin-orbit runs
+EXE=vasp_std
+sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27; &amp;&amp; EXE=vasp_gam
+grep -Eqi &#x27;^ *LSORBIT *= *\.?T&#x27; INCAR &amp;&amp; EXE=vasp_ncl
+mpirun -np 4 $EXE &gt; vasp.out</pre></div></details></div><p><b>New to clusters? Good — these pages are written for you.</b> Nobody is born knowing Linux. Everything here is learned by
 typing a few commands, making small mistakes and reading what the screen says back. You cannot break the cluster from your
 account; the only thing to be careful with is deleting your own files.</p>
 <p>The preparation is a ladder of six short levels on three pages: <a href="hpc.html">HPC fundamentals</a> (levels 1–2),
@@ -26,9 +110,9 @@ the next session for you.</p>
 <p><b>About the terminal panels.</b> They show what you would type (after the prompt) and what comes back. Your user name,
 folders, job numbers and node names will differ: outputs marked <i>example</i> show the shape of the answer, not a real record.
 Text in angle brackets, such as <code>&lt;user&gt;</code>, is a placeholder you replace. The Copy button copies the commands only.</p>
-<h2>Your path</h2><ol class="road"><li><a href="#level-5">Level 5: Run jobs</a></li><li><a href="#level-6">Level 6: Be a good neighbour, and fix problems</a></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
+<aside class="ws-fb fb-sec" id="fb-slurm-1" data-page="slurm~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Your cluster: reference folder and job script” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2>Your path</h2><ol class="road"><li><a href="#level-5">Level 5: Run jobs</a></li><li><a href="#level-6">Level 6: Be a good neighbour, and fix problems</a></li></ol><p class="lvl-reset"><button type="button" id="lvl-reset">Start again (clear my ticks)</button></p>
 <section class="level" id="level-5" data-level="5">
-<aside class="ws-fb fb-sec" id="fb-slurm-1" data-page="slurm~1" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Your path” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2><span class="lvl-n">Level 5</span> Run jobs</h2>
+<aside class="ws-fb fb-sec" id="fb-slurm-2" data-page="slurm~2" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Your path” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2><span class="lvl-n">Level 5</span> Run jobs</h2>
 <div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 4.</p>
 <button type="button" class="lvl-skip">Show it anyway</button></div>
 <div class="lvl-body">
@@ -105,119 +189,7 @@ fi</pre></div><table class="simple">
 <tr><td><code>"$MPI" -np 1 --bind-to none "$VASP"</code></td><td>start VASP: 1 rank, threads from <code>OMP_NUM_THREADS</code></td></tr>
 <tr><td><code>grep -q "General timing" OUTCAR</code></td><td>the job counts as a success only if VASP reached its last line</td></tr>
 </table>
-<h3 id="run-vasp">run_vasp.sh for your cluster</h3><p>The workshop uses two clusters. Each has its own <code>run_vasp.sh</code>: same checks, same choice of <code>vasp_gam</code> / <code>vasp_std</code> / <code>vasp_ncl</code>, different software modules. Download the one for your cluster, save it as <code>run_vasp.sh</code>, put it in a run folder (INCAR, KPOINTS, POSCAR, POTCAR) and submit it with <code>sbatch run_vasp.sh</code>. Fill in the reservation line if the organisers give you one.</p><ul><li><b>Param Kamrupa</b>: <a href="scripts/kamrupa/run_vasp.sh" download="run_vasp.sh">scripts/kamrupa/run_vasp.sh</a> (1 MPI rank &times; OpenMP threads, VASP 6.5.1 (NVHPC))</li><li><b>Param Utkarsh</b>: <a href="scripts/utkarsh/run_vasp.sh" download="run_vasp.sh">scripts/utkarsh/run_vasp.sh</a> (4 MPI ranks &times; 1 thread, VASP 6.4.3 (oneAPI))</li></ul><p>The POTCAR for every folder that has a <code>POTCAR.spec</code> is built, and checked against the POSCAR, by <a href="scripts/make_potcars.sh" download>make_potcars.sh</a> on both clusters: <code>bash make_potcars.sh /path/to/potpaw_PBE.64</code>.</p><details class="script"><summary><code>run_vasp.sh</code> for Param Kamrupa (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">run_vasp.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks 1</span><span class="ffact">threads/task 4</span><button type="button" class="fcopy" aria-label="Copy run_vasp.sh">Copy</button></div><pre>#!/bin/bash
-#SBATCH --job-name=vasp
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --output=slurm-%j.out
-##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
-
-# run_vasp.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
-#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
-#   sbatch run_vasp.sh
-# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
-# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
-# More cores for a big cell: raise --cpus-per-task (up to the 48 cores of one node).
-set -o pipefail
-
-# ---- 1. compiler, MPI and libraries (as in the tested Param Kamrupa script) ----
-source /home/apps/spack/share/spack/setup-env.sh
-spack load gcc@12.2.0/zkcsjla
-spack load nvhpc/75eg7nk
-module load mpi/openmpi-cuda              # the OpenMPI your VASP executable was built with
-module load oneapi/mkl/2022.2.0           # Intel MKL runtime libraries
-export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}   # one thread per CPU the job was given, never more
-
-# ---- 2. VASP and HDF5 (set VASP_DIR / HDF5_DIR if yours are elsewhere) ----
-VASP_DIR=${VASP_DIR:-$HOME/VASP/vasp.6.5.1}
-HDF5_DIR=${HDF5_DIR:-$HOME/VASP/HDF5_nvc/hdf5-1.14.6/build}
-export PATH=&quot;$VASP_DIR/bin:$HDF5_DIR/bin:$PATH&quot;
-export LD_LIBRARY_PATH=&quot;$HDF5_DIR/lib:$LD_LIBRARY_PATH&quot;
-
-# ---- 3. NVHPC QD libraries ----
-NVFORTRAN=$(readlink -f &quot;$(which nvfortran)&quot;)
-if [ -z &quot;$NVFORTRAN&quot; ] || [ ! -f &quot;$NVFORTRAN&quot; ]; then echo &quot;ERROR: NVHPC compiler not found.&quot;; exit 1; fi
-QD_LIB=&quot;$(dirname &quot;$(dirname &quot;$NVFORTRAN&quot;)&quot;)/extras/qd/lib&quot;
-[ -d &quot;$QD_LIB&quot; ] || { echo &quot;ERROR: QD library directory not found: $QD_LIB&quot;; exit 1; }
-export LD_LIBRARY_PATH=&quot;$QD_LIB:$LD_LIBRARY_PATH&quot;
-
-# ---- 4. checks before spending queue time ----
-cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
-for f in INCAR KPOINTS POSCAR POTCAR; do
-  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
-done
-EXE=vasp_std
-if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
-if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
-VASP=&quot;$VASP_DIR/bin/$EXE&quot;
-[ -x &quot;$VASP&quot; ] || { echo &quot;ERROR: $VASP not found; check VASP_DIR&quot;; exit 1; }
-MPI=&quot;$(which mpirun)&quot;
-if ldd &quot;$VASP&quot; 2&gt;&amp;1 | grep &quot;not found&quot;; then echo &quot;ERROR: missing VASP runtime libraries (listed above).&quot;; exit 1; fi
-
-# ---- 5. run ----
-echo &quot;VASP: $VASP   MPI: $MPI   threads: $OMP_NUM_THREADS   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
-start=$(date +%s)
-&quot;$MPI&quot; -np 1 --bind-to none &quot;$VASP&quot; &gt; vasp.out 2&gt;&amp;1
-status=$?
-echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s   exit status: $status&quot;
-
-# ---- 6. quick verdict ----
-if [ $status -eq 0 ] &amp;&amp; grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
-  echo &quot;finished normally&quot;
-  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
-else
-  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out; exit 1
-fi</pre></div></details><details class="script"><summary><code>run_vasp.sh</code> for Param Utkarsh (click to show)</summary><div class="file k-sh "><div class="fname"><span class="fn">run_vasp.sh</span><span class="fkind">bash · Slurm job</span><span class="ffact">tasks/node 4</span><span class="ffact">time limit 3-00:00:00</span><button type="button" class="fcopy" aria-label="Copy run_vasp.sh">Copy</button></div><pre>#!/bin/bash
-#SBATCH -N 1
-#SBATCH --ntasks-per-node=4
-#SBATCH --time=3-00:00:00
-#SBATCH --job-name=vasp
-#SBATCH --partition=cpu
-#SBATCH --output=slurm-%j.out
-##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
-
-# run_vasp.sh : run VASP on 4 cores in THIS folder on Param Utkarsh (4 MPI ranks x 1 thread).
-#   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
-#   sbatch run_vasp.sh
-# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
-# LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
-
-# ---- environment (as on the workshop cluster; change only if your admin says so) ----
-ONEAPI_DIR=${ONEAPI_DIR:-$HOME/intel/oneapi}          # your Intel oneAPI install
-SPACK_ROOT=${SPACK_ROOT:-/home/apps/spack}            # the cluster&#x27;s Spack installation
-VASP_DIR=${VASP_DIR:-$HOME/vasp/vasp.6.4.3}           # your VASP build (the folder that holds bin/)
-source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null
-. &quot;$SPACK_ROOT/share/spack/setup-env.sh&quot;
-spack load gcc@11.2.0
-export LD_LIBRARY_PATH=&quot;$(spack location -i gcc@11.2.0)/lib64:$LD_LIBRARY_PATH&quot;
-ml load openmpi/4.1.1
-source &quot;$ONEAPI_DIR/setvars.sh&quot; &gt;/dev/null           # second time on purpose, in the same order as the tested script
-export OMP_NUM_THREADS=1                              # 4 MPI ranks x 1 thread = 4 cores
-export PATH=&quot;$VASP_DIR/bin:$PATH&quot;
-
-# ---- checks before spending queue time ----
-cd &quot;${SLURM_SUBMIT_DIR:-$PWD}&quot;
-for f in INCAR KPOINTS POSCAR POTCAR; do
-  [ -s &quot;$f&quot; ] || { echo &quot;ERROR: $f is missing or empty in $PWD&quot;; exit 1; }
-done
-EXE=vasp_std
-if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
-if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
-command -v $EXE &gt;/dev/null || { echo &quot;ERROR: $EXE not found in $VASP_DIR/bin; check VASP_DIR&quot;; exit 1; }
-
-echo &quot;VASP: $(command -v $EXE)   mpirun: $(command -v mpirun)   folder: $PWD   start: $(date &#x27;+%F %T&#x27;)&quot;
-start=$(date +%s)
-mpirun -np 4 $EXE &gt; vasp.out 2&gt;&amp;1
-echo &quot;end: $(date &#x27;+%F %T&#x27;)   wall time: $(( $(date +%s) - start )) s&quot;
-
-# ---- quick verdict ----
-if grep -q &quot;General timing&quot; OUTCAR 2&gt;/dev/null; then
-  echo &quot;finished normally&quot;
-  grep &quot;free  energy   TOTEN&quot; OUTCAR | tail -1
-else
-  echo &quot;VASP stopped early: read the end of vasp.out&quot;; tail -20 vasp.out
-fi</pre></div></details>
+<p>The job script for your cluster, and its reference folder, are in the <a href="#run-vasp">red box at the top of this page</a>.</p>
 <h3>Submit, watch, cancel</h3>
 <h3>The Slurm commands one by one</h3>
 <div class="cmdcards"><div class="cmdcard"><div class="cc-head"><code class="cc-name">sbatch</code><span class="cc-does">submit a job script. Slurm answers with the job id; the job starts when the cores are free.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sbatch ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><pre class="out">Submitted batch job 123456</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">sbatch --test-only</code><span class="cc-does">check a job script and get an estimated start, without submitting anything.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="sbatch --test-only ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">sbatch --test-only ~/&lt;workshop_dir&gt;/Day1/day1/vasp_job.sh</span></div><pre class="out">sbatch: Job 123457 to start at &lt;date&gt;T&lt;time&gt; using 8 processors on nodes node001 in partition &lt;part&gt;</pre></div></div></div><div class="cmdcard"><div class="cc-head"><code class="cc-name">squeue -u $USER</code><span class="cc-does">your jobs in the queue. ST is the state: PD waiting, R running. For waiting jobs the last column says why.</span></div><div class="term mini"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl"></span><span class="badge ex" title="Runs only on the cluster or your laptop; the output is a typical example.">example</span><button class="copy" data-copy="squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[&lt;user&gt;@login V_1.000]$ </span><span class="c">squeue -u $USER</span></div><pre class="out"> JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
@@ -267,7 +239,7 @@ or a <b>job array</b>: <code>#SBATCH --array=0-6</code> runs seven copies, each 
 </div>
 </section>
 <section class="level" id="level-6" data-level="6">
-<aside class="ws-fb fb-sec" id="fb-slurm-2" data-page="slurm~2" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Level 5 Run jobs” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2><span class="lvl-n">Level 6</span> Be a good neighbour, and fix problems</h2>
+<aside class="ws-fb fb-sec" id="fb-slurm-3" data-page="slurm~3" hidden><p class="fb-q"><span class="fb-ico" aria-hidden="true">&#128172;</span><b>Was the section “Level 5 Run jobs” clear?</b> <span class="fnote">(only the organisers see it)</span></p><div class="fb-form"><button type="button" class="fb-v" data-vote="up" aria-pressed="false" title="Clear">&#128077; Clear</button> <button type="button" class="fb-v" data-vote="down" aria-pressed="false" title="Unclear">&#128078; Unclear</button><textarea maxlength="2000" rows="2" placeholder="Optional: what was unclear, or a question for the instructors."></textarea><button type="button" class="btn fb-send">Send</button> <span class="fb-msg fnote" role="status"></span></div><p class="fb-time fnote" hidden></p></aside><h2><span class="lvl-n">Level 6</span> Be a good neighbour, and fix problems</h2>
 <div class="lvl-lock"><p>&#128274; This level opens when you have ticked the checklist of Level 5.</p>
 <button type="button" class="lvl-skip">Show it anyway</button></div>
 <div class="lvl-body">
