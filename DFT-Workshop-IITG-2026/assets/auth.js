@@ -290,7 +290,7 @@
     var to = document.getElementById("ws-tut-open");
     if (to && OPEN) to.innerHTML = admin ? "<b>Instructor view:</b> every tutorial is open to you now. Participants see them from " + esc(openText()) + "." :
       notYet(TIMED[0]) ? "<b>&#128274; The tutorials open at " + esc(openText()) + ".</b> Until then you can look through them here; the preparation pages under <i>HPC Skills</i> are open now." :
-      "<b>The tutorials are open.</b> They unlock session by session: finish the two <i>target</i> tutorials of a hands-on session and the next one opens. <i>Bonus</i> tutorials are optional and stay open.";
+      "<b>The tutorials are open.</b> They unlock session by session: finish the <i>target</i> tutorials of a hands-on session and the next one opens. <i>Bonus</i> tutorials are optional and stay open.";
     var you = document.getElementById("ws-you");
     if (you) {
       var nxt = nextPage(done);
