@@ -1,0 +1,5 @@
+Gamma 16^3 (the a0 reference mesh)
+0
+Gamma
+16 16 16
+0 0 0

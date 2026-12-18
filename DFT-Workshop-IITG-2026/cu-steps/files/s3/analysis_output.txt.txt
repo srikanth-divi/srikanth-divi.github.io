@@ -1,0 +1,8 @@
+11 volumes read (V_0.940 ... V_1.060)
+Birch-Murnaghan fit:
+  V0  = 12.016 A^3/atom
+  a0  = 3.6358 A   (fcc: a0 = (4 V0)^(1/3))
+  B0  = 138.3 GPa
+  E0  = -3.727482 eV/atom
+  rms = 0.016 meV/atom
+wrote eos.png and eos.csv

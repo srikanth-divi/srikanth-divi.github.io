@@ -1,0 +1,42 @@
+"""Stage 3: equilibrium lattice constant from an E(V) scan (Birch-Murnaghan fit).
+Run inside 03_eos:  python3 a03_eos.py      (folders V_0.940 ... V_1.060)"""
+import glob
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import energy, natoms, volume
+
+folders = sorted(glob.glob("V_*"))
+V = np.array([volume(f) / natoms(f) for f in folders])
+E = np.array([energy(f) / natoms(f) for f in folders])
+# third-order Birch-Murnaghan E(V) is a cubic polynomial in x = V^(-2/3)
+c = np.polyfit(V ** (-2 / 3), E, 3)
+x0 = [r.real for r in np.roots(np.polyder(c)) if abs(r.imag) < 1e-12 and r.real > 0]
+x0 = min(x0, key=lambda x: np.polyval(c, x))
+V0 = x0 ** -1.5
+E0 = np.polyval(c, x0)
+dEdx, d2Edx2 = np.polyval(np.polyder(c), x0), np.polyval(np.polyder(c, 2), x0)
+# B = V d2E/dV2, with dx/dV = -2/3 V^(-5/3)
+dxdV, d2xdV2 = -2 / 3 * V0 ** (-5 / 3), 10 / 9 * V0 ** (-8 / 3)
+B0 = V0 * (d2Edx2 * dxdV ** 2 + dEdx * d2xdV2) * 160.21766
+a0 = (4 * V0) ** (1 / 3)
+rms = 1000 * np.sqrt(np.mean((np.polyval(c, V ** (-2 / 3)) - E) ** 2))
+print(f"{len(folders)} volumes read ({folders[0]} ... {folders[-1]})")
+print(f"Birch-Murnaghan fit:\n  V0  = {V0:.3f} A^3/atom\n  a0  = {a0:.4f} A   (fcc: a0 = (4 V0)^(1/3))\n"
+      f"  B0  = {B0:.1f} GPa\n  E0  = {E0:.6f} eV/atom\n  rms = {rms:.3f} meV/atom")
+np.savetxt("eos.csv", np.c_[V, E], delimiter=",", header="V_A3_per_atom,E0_eV_per_atom", comments="")
+vv = np.linspace(V.min() * 0.99, V.max() * 1.01, 200)
+plt.figure(figsize=(6, 4))
+plt.plot(V, E, "o", label="VASP (one folder each)")
+plt.plot(vv, np.polyval(c, vv ** (-2 / 3)), "-", label="Birch-Murnaghan fit")
+plt.axvline(V0, ls=":", c="0.5")
+plt.xlabel("volume per atom (A$^3$)")
+plt.ylabel("E0 (eV/atom)")
+plt.title(f"fcc Cu: a$_0$ = {a0:.3f} A, B$_0$ = {B0:.0f} GPa")
+plt.legend()
+plt.tight_layout()
+plt.savefig("eos.png", dpi=150)
+print("wrote eos.png and eos.csv")

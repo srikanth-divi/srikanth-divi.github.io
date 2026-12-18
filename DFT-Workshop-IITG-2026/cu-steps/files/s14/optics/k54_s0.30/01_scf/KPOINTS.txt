@@ -1,0 +1,5 @@
+Gamma-centred 54x54x54 (optics block)
+0
+Gamma
+54 54 54
+0 0 0

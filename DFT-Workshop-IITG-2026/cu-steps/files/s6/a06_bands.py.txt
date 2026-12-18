@@ -1,0 +1,47 @@
+"""Stage 6: band structure.   Run inside 06_nscf_bands:  python3 a06_bands.py
+Reads EIGENVAL and KPOINTS (line mode) here, and the Fermi energy from ../04_scf/OUTCAR (the SCF run)."""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import cell, fermi
+
+ef = fermi("../04_scf")
+L = open("EIGENVAL").read().split("\n")
+nk, nb = int(L[5].split()[1]), int(L[5].split()[2])
+kp, en, i = [], [], 7
+for _ in range(nk):
+    kp.append([float(x) for x in L[i].split()[:3]])
+    en.append([float(L[i + 1 + b].split()[1]) for b in range(nb)])
+    i += nb + 2
+kp, en = np.array(kp), np.array(en) - ef
+B = 2 * np.pi * np.linalg.inv(cell(".")).T            # reciprocal lattice (rows)
+kc = kp @ B
+step = np.r_[0, np.linalg.norm(np.diff(kc, axis=0), axis=1)]
+jump = step > 0.2                                      # U and K are not neighbours: no length, and no line across
+step[jump] = 0
+x = np.cumsum(step)
+K = [l.split() for l in open("KPOINTS").read().splitlines()[4:] if l.strip()]
+npts = int(open("KPOINTS").read().splitlines()[1].split()[0])
+labels = [K[0][-1]] + [K[j][-1] if K[j][-1] == K[j + 1][-1] else f"{K[j][-1]}|{K[j + 1][-1]}" for j in range(1, len(K) - 1, 2)] + [K[-1][-1]]
+ticks = [x[0]] + [x[s * npts - 1] for s in range(1, len(K) // 2)] + [x[-1]]
+labels = [l.replace("G", "Γ") for l in labels]
+plt.figure(figsize=(6, 4.5))
+xp, ep = x.astype(float), en.astype(float)
+for j in np.where(jump)[0][::-1]:                      # a NaN row breaks the line at each jump
+    xp, ep = np.insert(xp, j, np.nan), np.insert(ep, j, np.nan, axis=0)
+plt.plot(xp, ep, c="#7a4a1d", lw=1)
+for t in ticks:
+    plt.axvline(t, c="0.7", lw=0.6)
+plt.axhline(0, ls="--", c="k", lw=0.8)
+plt.xticks(ticks, labels)
+plt.xlim(x[0], x[-1])
+plt.ylim(-10, 6)
+plt.ylabel("E - E$_F$ (eV)")
+plt.title("fcc Cu band structure (PBE)")
+plt.tight_layout()
+plt.savefig("bands.png", dpi=150)
+np.savetxt("bands.csv", np.c_[x, en], delimiter=",", header="k_path_1_per_A," + ",".join(f"band{b + 1}" for b in range(nb)), comments="")
+print(f"{nk} k-points, {nb} bands, E_F = {ef:.4f} eV (from ../04_scf/OUTCAR)")
+print("wrote bands.png and bands.csv")

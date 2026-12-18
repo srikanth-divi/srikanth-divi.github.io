@@ -1,0 +1,5 @@
+Gamma-centred 5x5x1 for p(3x3) (spacing <= 0.188 1/A, from 5x5x1 at p(3x3))
+0
+Gamma
+5 5 1
+0 0 0

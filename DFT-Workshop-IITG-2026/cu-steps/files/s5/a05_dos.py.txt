@@ -1,0 +1,31 @@
+"""Stage 5: density of states.   Run inside 05_nscf_dos:  python3 a05_dos.py
+Reads DOSCAR here and the Fermi energy of the SCF run (../04_scf/OUTCAR): the tetrahedron run's own E_F is
+slightly different, and DOS and bands should share one zero."""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import fermi
+
+L = open("DOSCAR").read().splitlines()
+nedos, ef_nscf = int(L[5].split()[2]), float(L[5].split()[3])
+ef = fermi("../04_scf")
+d = np.array([[float(x) for x in l.split()[:2]] for l in L[6:6 + nedos]])
+e, dos = d[:, 0] - ef, d[:, 1]
+np.savetxt("dos.csv", np.c_[e, dos], delimiter=",", header="E_minus_EF_eV,DOS_states_per_eV_cell", comments="")
+i = np.argmin(abs(e))
+dband = e[(e < 0) & (e > -6)][np.argmax(dos[(e < 0) & (e > -6)])]
+print(f"E_F (SCF) {ef:.4f} eV (this run: {ef_nscf:.4f} eV);  DOS at E_F = {dos[i]:.3f} states/eV/atom;  d-band peak at {dband:.2f} eV")
+plt.figure(figsize=(6, 4))
+plt.fill_between(e, dos, color="#c8803a", alpha=0.6)
+plt.plot(e, dos, color="#7a4a1d", lw=1)
+plt.axvline(0, ls="--", c="k", lw=0.8)
+plt.xlim(-10, 6)
+plt.ylim(0, None)
+plt.xlabel("E - E$_F$ (eV)")
+plt.ylabel("DOS (states/eV/atom)")
+plt.title("fcc Cu: filled 3d band below E$_F$, free-electron-like s band through it")
+plt.tight_layout()
+plt.savefig("dos.png", dpi=150)
+print("wrote dos.png and dos.csv")

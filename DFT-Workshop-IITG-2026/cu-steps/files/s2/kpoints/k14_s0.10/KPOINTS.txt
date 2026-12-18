@@ -1,0 +1,5 @@
+Gamma-centred 14x14x14 (fcc n = 14)
+0
+Gamma
+14 14 14
+0 0 0

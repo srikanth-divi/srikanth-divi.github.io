@@ -1,0 +1,5 @@
+Gamma-centred 22x22x22 (fcc n = 22)
+0
+Gamma
+22 22 22
+0 0 0

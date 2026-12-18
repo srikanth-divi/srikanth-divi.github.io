@@ -1,0 +1,42 @@
+124380: plasma frequency squared (from intraband transitions) (eV^2)
+124381-  --------------------------------------------------------------------------------------
+124382-      79.489       0.000      -0.000
+124383-       0.000      79.489      -0.000
+124384-      -0.000      -0.000      79.489
+--
+124392: plasma frequency squared (from interband transitions, int dw w eps(2)(w)) (eV^2)
+124393-  --------------------------------------------------------------------------------------
+124394-     634.825      -0.000       0.000      -0.000       0.000      -0.000
+124395-       0.000      -0.000     634.825      -0.000      -0.000       0.000
+124396-      -0.000      -0.000      -0.000       0.000     634.825      -0.000
+01_scf/OUTCAR:20513: E-fermi :   7.3889     XC(G=0): -12.6260     alpha+bet :-13.1943
+02_optics/OUTCAR:19911: E-fermi :   7.3889     XC(G=0): -12.6260     alpha+bet :-13.1943
+124406:  frequency dependent IMAGINARY DIELECTRIC FUNCTION (independent particle, no local field effects) density-density
+124810:  frequency dependent      REAL DIELECTRIC FUNCTION (independent particle, no local field effects) density-density
+125214:  frequency dependent IMAGINARY DIELECTRIC FUNCTION (independent particle, no local field effects) current-current
+125618:  frequency dependent      REAL DIELECTRIC FUNCTION (independent particle, no local field effects) current-current
+12:   SYSTEM = D8 Cu fcc bulk optics, LOPTICS
+14:   ENCUT = 500
+17:   ALGO = Exact
+19:   NBANDS = 24
+20:   ISMEAR = 0
+21:   SIGMA = 0.20
+25:   LOPTICS = .TRUE.
+26:   CSHIFT = 0.10
+27:   NEDOS = 4000
+7966:   k-points           NKPTS =   3864   k-points in BZ     NKDIM =   3864   number of bands    NBANDS=     24
+7967:   number of dos      NEDOS =   4000   number of ions     NIONS =      1
+7978: SYSTEM =  D8 Cu fcc bulk optics, LOPTICS          
+7992:   ENCUT  =  500.0 eV  36.75 Ry    6.06 a.u.   4.69  4.69  4.69*2*pi/ulx,y,z
+8039:   ISMEAR =     0;   SIGMA  =   0.20  broadening in eV -4-tet -1-fermi 0-gaus
+8040:   EFERMI_NEDOS =   21; number of points for ismear=-14 and -15
+8043:   IALGO  =     90    algorithm
+8117:   CSHIFT  =0.1000    complex shift for real part using Kramers Kronig
+8164: Gauss-broadening in eV      SIGMA  =   0.20
+94048:  free  energy   TOTEN  =        -3.73043473 eV
+94050:  energy  without entropy=       -3.72434877  energy(sigma->0) =       -3.72739175
+1
+7966:   k-points           NKPTS =   3864   k-points in BZ     NKDIM =   3864   number of bands    NBANDS=     24
+                          Minor page faults:       667442
+                          Major page faults:          122
+                 Voluntary context switches:          273

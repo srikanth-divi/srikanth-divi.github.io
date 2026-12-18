@@ -1,0 +1,24 @@
+"""Stage 10: H adsorption on Cu(111) (p3x3 slab, one H).   Run inside 10_adsorption:  python3 a10_adsorption.py
+E_ads = E(slab + H) - E(slab) - 1/2 E(H2).  Negative = binds (relative to H2 gas)."""
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from vasp_read import energy
+
+slab, h2 = energy("clean_slab"), energy("H2_molecule")
+sites = ["H_fcc", "H_hcp", "H_bridge", "H_top"]
+res = {s: energy(s) - slab - 0.5 * h2 for s in sites}
+with open("adsorption.csv", "w") as out:
+    out.write("site,E_ads_eV\n")
+    for s, e in res.items():
+        out.write(f"{s},{e:.4f}\n")
+        print(f"{s:9s} E_ads = {e:+.3f} eV per H")
+plt.figure(figsize=(5, 3.6))
+plt.bar([s[2:] for s in sites], [res[s] for s in sites], color=["#c8803a" if res[s] < 0 else "0.6" for s in sites])
+plt.axhline(0, c="k", lw=0.8)
+plt.ylabel("E$_{ads}$ (eV per H, vs 1/2 H$_2$)")
+plt.title("H on Cu(111): which site binds?")
+plt.tight_layout()
+plt.savefig("adsorption.png", dpi=150)
+print("wrote adsorption.png and adsorption.csv")

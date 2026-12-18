@@ -1,0 +1,3 @@
+reference: k = 24 for each SIGMA
+SIGMA = 0.10 eV is within 1 meV of the reference from k = 18 onwards
+wrote kpoints.png and kpoints.csv

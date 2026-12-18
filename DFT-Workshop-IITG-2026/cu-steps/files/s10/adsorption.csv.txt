@@ -1,0 +1,5 @@
+site,E_ads_eV
+H_fcc,-0.2393
+H_hcp,-0.2393
+H_bridge,-0.1039
+H_top,0.3706

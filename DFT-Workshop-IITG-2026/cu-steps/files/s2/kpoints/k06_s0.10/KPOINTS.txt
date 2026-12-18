@@ -1,0 +1,5 @@
+Gamma-centred 6x6x6 (fcc n = 6)
+0
+Gamma
+6 6 6
+0 0 0

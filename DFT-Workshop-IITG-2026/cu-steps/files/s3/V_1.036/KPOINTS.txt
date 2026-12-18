@@ -1,0 +1,5 @@
+Gamma-centred mesh; use the converged mesh from pt_bulk_conv
+0
+Gamma
+16 16 16
+0 0 0

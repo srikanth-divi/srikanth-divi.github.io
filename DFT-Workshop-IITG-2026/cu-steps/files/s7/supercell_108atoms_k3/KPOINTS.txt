@@ -1,0 +1,5 @@
+Gamma-centred 3x3x3 on the 108-atom 3x3x3 supercell (same k set as 9x9x9 on the 4-atom cell)
+0
+Gamma
+3 3 3
+0 0 0

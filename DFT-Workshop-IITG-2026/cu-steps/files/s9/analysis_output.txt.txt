@@ -1,0 +1,12 @@
+surface area A = 5.7242 A^2 (1x1 cell, one atom per layer)
+E_bulk from the bulk run    = -3.727487 eV/atom
+E_bulk from the slope (N>=5) = -3.727768 eV/atom  (difference -0.28 meV)
+  N = 3: gamma = 1.360 J/m^2
+  N = 4: gamma = 1.313 J/m^2
+  N = 5: gamma = 1.311 J/m^2
+  N = 6: gamma = 1.284 J/m^2
+  N = 7: gamma = 1.337 J/m^2
+  N = 8: gamma = 1.276 J/m^2
+  N = 9: gamma = 1.313 J/m^2
+gamma from the linear fit (N >= 5) = 1.307 J/m^2
+wrote surface.png and surface.csv

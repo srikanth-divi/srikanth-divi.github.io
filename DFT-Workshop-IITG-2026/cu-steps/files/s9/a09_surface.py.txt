@@ -1,0 +1,38 @@
+"""Stage 9: Cu(111) surface energy from slabs of N = 3 ... 9 layers.   Run inside 09_surface:  python3 a09_surface.py
+gamma = (E_slab(N) - N * E_bulk) / (2 A).  E_bulk is taken two ways: the bulk run (bulk_fcc) and the slope of E_slab vs N."""
+import glob
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from vasp_read import cell, energy, natoms
+
+EV_A2_TO_J_M2 = 16.0218
+slabs = sorted(glob.glob("N*_vac*"), key=lambda f: int(f[1:].split("_")[0]))
+N = np.array([natoms(f) for f in slabs])
+E = np.array([energy(f) for f in slabs])
+a, b = cell(slabs[0])[:2]
+A = np.linalg.norm(np.cross(a, b))
+e_bulk = energy("bulk_fcc") / natoms("bulk_fcc")
+slope, icpt = np.polyfit(N[N >= 5], E[N >= 5], 1)
+g_direct = (E - N * e_bulk) / (2 * A) * EV_A2_TO_J_M2
+g_fit = icpt / (2 * A) * EV_A2_TO_J_M2
+print(f"surface area A = {A:.4f} A^2 (1x1 cell, one atom per layer)")
+print(f"E_bulk from the bulk run    = {e_bulk:.6f} eV/atom")
+print(f"E_bulk from the slope (N>=5) = {slope:.6f} eV/atom  (difference {1000 * (slope - e_bulk):.2f} meV)")
+for n, g in zip(N, g_direct):
+    print(f"  N = {n}: gamma = {g:.3f} J/m^2")
+print(f"gamma from the linear fit (N >= 5) = {g_fit:.3f} J/m^2")
+np.savetxt("surface.csv", np.c_[N, E, g_direct], delimiter=",", header="N_layers,E0_eV,gamma_direct_J_m2", comments="")
+plt.figure(figsize=(6, 4))
+plt.plot(N, g_direct, "o-", label="direct, with E$_{bulk}$ from the bulk run")
+plt.axhline(g_fit, ls="--", c="C1", label=f"linear fit N ≥ 5: {g_fit:.2f} J/m$^2$")
+plt.xlabel("number of Cu layers N")
+plt.ylabel("surface energy γ (J/m$^2$)")
+plt.title("Cu(111) surface energy (unrelaxed slabs)")
+plt.legend()
+plt.tight_layout()
+plt.savefig("surface.png", dpi=150)
+print("wrote surface.png and surface.csv")

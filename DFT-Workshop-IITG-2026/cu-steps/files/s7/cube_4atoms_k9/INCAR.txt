@@ -1,0 +1,11 @@
+# bulk Cu protocol: PBE, PREC Accurate; defaults ENCUT 450, ISMEAR 1 / SIGMA 0.10 (as the Cu a0 reference) unless changed below
+PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .TRUE.

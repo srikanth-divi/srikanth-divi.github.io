@@ -1,0 +1,5 @@
+H_fcc     E_ads = -0.239 eV per H
+H_hcp     E_ads = -0.239 eV per H
+H_bridge  E_ads = -0.104 eV per H
+H_top     E_ads = +0.371 eV per H
+wrote adsorption.png and adsorption.csv

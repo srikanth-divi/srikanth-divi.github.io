@@ -1,0 +1,5 @@
+Gamma-centred 45x45x45 (optics block)
+0
+Gamma
+45 45 45
+0 0 0

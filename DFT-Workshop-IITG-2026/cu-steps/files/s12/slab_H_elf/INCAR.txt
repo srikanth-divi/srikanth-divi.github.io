@@ -1,0 +1,31 @@
+# D4 slab protocol: PBE, ENCUT 450, ISMEAR 1 / 0.10, ISPIN 2, dipole correction; static on the relaxed H_fcc geometry
+PREC = Accurate
+ENCUT = 450
+GGA = PE
+EDIFF = 1E-6
+NELM = 300
+ALGO = Normal
+LREAL = .FALSE.
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 2
+MAGMOM = 37*0.5
+ISYM = 0
+IDIPOL = 3
+LDIPOL = .TRUE.
+# DIPOL z = mean fractional z of ALL atoms of the slab+H system (pipeline rule); the fragments copy it so that all three runs have identical boundary conditions
+DIPOL = 0.5 0.5 0.5050
+# identical FFT grids in all three runs (values of the H_fcc relaxation OUTCAR), required for the subtraction
+NGX = 54
+NGY = 54
+NGZ = 150
+NGXF = 108
+NGYF = 108
+NGZF = 300
+IBRION = -1
+NSW = 0
+LWAVE = .FALSE.
+LELF = .TRUE.
+# LELF needs NCORE = 1 (NPAR = number of ranks)
+NCORE = 1
+LCHARG = .FALSE.

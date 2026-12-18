@@ -1,0 +1,15 @@
+PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .TRUE.
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.

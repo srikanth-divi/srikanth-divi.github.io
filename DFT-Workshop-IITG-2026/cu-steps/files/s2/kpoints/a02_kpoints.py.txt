@@ -1,0 +1,38 @@
+"""Stage 2a: k-point and smearing convergence.   Run inside 02_convergence/kpoints:  python3 a02_kpoints.py
+Folders are named kNN_sS.SS (an NxNxN Gamma mesh, SIGMA = S.SS eV)."""
+import glob
+import re
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from vasp_read import energy
+
+rows = []
+for f in sorted(glob.glob("k*_s*")):
+    k, s = re.match(r"k(\d+)_s([\d.]+)", f).groups()
+    rows.append((int(k), float(s), energy(f)))
+kmax = max(r[0] for r in rows)
+ref = {s: e for k, s, e in rows if k == kmax}        # each SIGMA against its own densest mesh
+with open("kpoints.csv", "w") as out:
+    out.write("k,sigma_eV,E0_eV,dE_vs_densest_meV\n")
+    for k, s, e in rows:
+        out.write(f"{k},{s},{e:.6f},{1000 * (e - ref[s]):.3f}\n")
+plt.figure(figsize=(6, 4))
+for s in sorted(ref):
+    pts = sorted((k, max(abs(1000 * (e - ref[s])), 1e-3)) for k, ss, e in rows if ss == s and k < kmax)
+    plt.semilogy(*zip(*pts), "o-", label=f"SIGMA = {s:.2f} eV")
+plt.axhline(1, ls="--", c="k", lw=0.8, label="1 meV/atom")
+plt.xticks(sorted({r[0] for r in rows if r[0] < kmax}))
+plt.xlabel("k-points per direction (N x N x N)")
+plt.ylabel(f"|E0 - E0(k = {kmax})|  (meV/atom)")
+plt.title("fcc Cu: k-point convergence")
+plt.legend()
+plt.tight_layout()
+plt.savefig("kpoints.png", dpi=150)
+first = next(k for k in sorted({r[0] for r in rows})
+             if all(abs(1000 * (e - ref[0.10])) < 1 for kk, s, e in rows if kk >= k and s == 0.10))
+print(f"reference: k = {kmax} for each SIGMA")
+print(f"SIGMA = 0.10 eV is within 1 meV of the reference from k = {first} onwards")
+print("wrote kpoints.png and kpoints.csv")

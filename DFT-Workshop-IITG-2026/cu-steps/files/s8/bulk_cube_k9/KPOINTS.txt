@@ -1,0 +1,5 @@
+Gamma-centred 9x9x9 on the 4-atom cubic cell (= Gamma 3x3x3 on the 3x3x3 supercell)
+0
+Gamma
+9 9 9
+0 0 0

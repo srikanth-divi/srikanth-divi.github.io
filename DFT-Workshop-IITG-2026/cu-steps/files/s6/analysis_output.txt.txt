@@ -1,0 +1,2 @@
+240 k-points, 16 bands, E_F = 7.3265 eV (from ../04_scf/OUTCAR)
+wrote bands.png and bands.csv

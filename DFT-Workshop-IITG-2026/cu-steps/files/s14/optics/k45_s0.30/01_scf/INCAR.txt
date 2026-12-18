@@ -1,0 +1,12 @@
+# bulk optics protocol (plasmonics section 3 rev. 2): ISMEAR 0 only, SIGMA from the 2 x 2 block, ENCUT 500
+PREC = Accurate
+ENCUT = 500
+EDIFF = 1E-8
+NELM = 120
+ISMEAR = 0
+SIGMA = 0.30
+ISPIN = 1
+LREAL = .FALSE.
+KPAR = 1
+LWAVE = .TRUE.
+LCHARG = .TRUE.

@@ -1,0 +1,8 @@
+"""Stage 1: read the result of the first Cu run.   Run inside 01_first_run:  python3 a01_first_run.py"""
+from vasp_read import energy, fermi, natoms, volume
+
+E, n = energy("."), natoms(".")
+print(f"atoms in the cell : {n}")
+print(f"cell volume       : {volume('.'):.3f} A^3  ->  a = (4 V)^(1/3) = {(4 * volume('.')) ** (1 / 3):.4f} A (fcc)")
+print(f"E0 (sigma -> 0)   : {E:.6f} eV per cell = {E / n:.6f} eV per atom")
+print(f"Fermi energy      : {fermi('.'):.4f} eV")

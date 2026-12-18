@@ -35,7 +35,17 @@ document.addEventListener("DOMContentLoaded", function () {
     var m = v.addModel(xyz, "xyz");
     var ball = { sphere: { scale: 0.32 }, stick: { radius: 0.12 } };
     var stick = { stick: { radius: 0.18 } };
-    var cur = ball; v.setStyle({}, cur);
+    var slab = el.getAttribute("data-view") === "slab";
+    var fill = { sphere: { scale: 0.9 } };              // slabs: touching spheres, so the surface reads as a solid block
+    if (slab) ball = fill;
+    function paint(st) {          // copper drawn copper-coloured (3Dmol's default Cu is a dark red)
+      v.setStyle({}, st);
+      var cu = JSON.parse(JSON.stringify(st));
+      if (cu.sphere) cu.sphere.color = "#c87533";
+      if (cu.stick) cu.stick.color = "#c87533";
+      v.setStyle({ elem: "Cu" }, cu);
+    }
+    var cur = ball; paint(cur);
     var a = cell[0], b = cell[1], c = cell[2], o = [0, 0, 0];
     function add(p, q) { return [p[0] + q[0], p[1] + q[1], p[2] + q[2]]; }
     function pt(p) { return { x: p[0], y: p[1], z: p[2] }; }
@@ -48,7 +58,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var zs = m.selectedAtoms({}).map(function (at) { return at.z; });
     var cellZ = Math.abs(a[2]) + Math.abs(b[2]) + Math.abs(c[2]);
     var out = cellZ > 0 ? Math.max(0.5, Math.min(1, 1.3 * (Math.max.apply(null, zs) - Math.min.apply(null, zs)) / cellZ)) : 1;
-    function home() { if (side) { v.rotate(-90, "x"); } v.zoomTo(); if (out < 1) { v.zoom(out); } v.render(); }
+    function home() {
+      if (slab) { v.rotate(-58, "x"); v.zoomTo(); v.zoom(0.9); v.render(); return; }   // tilted, from above the surface
+      if (side) { v.rotate(-90, "x"); } v.zoomTo(); if (out < 1) { v.zoom(out); } v.render();
+    }
     home();
     var spinning = false;
     el.parentNode.querySelectorAll(".molbtns button").forEach(function (btn) {
@@ -56,10 +69,12 @@ document.addEventListener("DOMContentLoaded", function () {
         var act = btn.getAttribute("data-act");
         if (act === "reset") { v.setView([0, 0, 0, 0, 0, 0, 0, 1]); home(); }
         if (act === "spin") { spinning = !spinning; v.spin(spinning ? "y" : false); }
-        if (act === "style") { cur = cur === ball ? stick : ball; v.setStyle({}, cur); v.render(); }
+        if (act === "style") { cur = cur === ball ? stick : ball; paint(cur); v.render(); }
       });
     });
   }
+  // used by assets/cu-steps.js to open a POSCAR/CONTCAR from the file browser in a viewer
+  window.ws3D = { load: load, build: build };
   document.addEventListener("DOMContentLoaded", function () {
     var els = Array.prototype.slice.call(document.querySelectorAll(".mol3d"));
     if (!els.length) return;

@@ -1,0 +1,20 @@
+# step 2: read WAVECAR of 01_scf, exact diagonalisation for the empty bands, one electronic step
+PREC = Accurate
+ENCUT = 500
+EDIFF = 1E-8
+ISTART = 1
+ALGO = Exact
+NELM = 1
+# 11 electrons -> 6 occupied bands (5 full + 1 partly filled); NBANDS 24 = 4 x default, multiple of 8 ranks
+NBANDS = 24
+ISMEAR = 0
+SIGMA = 0.20
+ISPIN = 1
+LREAL = .FALSE.
+KPAR = 1
+LOPTICS = .TRUE.
+CSHIFT = 0.10
+# NEDOS 4000: energy step about 0.03 eV <= CSHIFT/3
+NEDOS = 4000
+LWAVE = .FALSE.
+LCHARG = .FALSE.

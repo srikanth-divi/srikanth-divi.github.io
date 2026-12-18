@@ -1,0 +1,26 @@
+# AIMD: PBE, PREC Normal, ENCUT 350 (above ENMAX 295.4 eV), Gamma only, metal smearing as the protocol
+PREC = Normal
+ENCUT = 350
+EDIFF = 1E-5
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+ALGO = Fast
+LREAL = Auto
+MAXMIX = 40
+NELM = 100
+NELMIN = 4
+ISYM = 0
+# Nose-Hoover NVT: MDALGO 2; SMASS 0 = Nose mass for a thermostat period of 40 time steps (80 fs)
+IBRION = 0
+MDALGO = 2
+SMASS = 0
+TEBEG = 300
+TEEND = 300
+POTIM = 2.0
+NSW = 3000
+# write every step to XDATCAR (MSD, RDF), average kinetic quantities over 100 steps
+NBLOCK = 1
+KBLOCK = 100
+LWAVE = .FALSE.
+LCHARG = .FALSE.

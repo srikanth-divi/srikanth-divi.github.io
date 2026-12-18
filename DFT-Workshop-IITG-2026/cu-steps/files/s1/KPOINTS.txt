@@ -1,0 +1,5 @@
+Gamma-centred 16x16x16 (fcc n = 16)
+0
+Gamma
+16 16 16
+0 0 0

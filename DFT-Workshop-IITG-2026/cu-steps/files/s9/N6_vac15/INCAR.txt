@@ -1,0 +1,18 @@
+PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+# slabs: NELM 300 (Pt(111) p(1x1) slabs on the lab CPU needed 94-150 SCF steps; DECISIONS round 4 chose 300)
+NELM = 300
+LVHAR = .TRUE.
+# 2026-12-17 workshop standard (VASP 6.5.1, potpaw_PBE.64): tags made explicit
+GGA = PE
+LASPH = .TRUE.
+ALGO = Normal
+LREAL = .FALSE.

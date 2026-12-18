@@ -1,0 +1,18 @@
+# bulk Cu protocol: PBE, PREC Accurate; defaults ENCUT 450, ISMEAR 1 / SIGMA 0.10 (as the Cu a0 reference) unless changed below
+PREC = Accurate
+ENCUT = 450
+EDIFF = 1E-7
+ISMEAR = 1
+SIGMA = 0.10
+ISPIN = 1
+NSW = 0
+IBRION = -1
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+# slabs: NELM 300 (as D3)
+NELM = 300
+LVHAR = .TRUE.
+IDIPOL = 3
+LDIPOL = .TRUE.
+# DIPOL z = mean fractional z of ALL atoms of this POSCAR (pipeline rule)
+DIPOL = 0.5 0.5 0.4992

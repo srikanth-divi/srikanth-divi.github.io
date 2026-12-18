@@ -1,0 +1,2 @@
+E_F (SCF) 7.3265 eV (this run: 7.4062 eV);  DOS at E_F = 0.307 states/eV/atom;  d-band peak at -1.58 eV
+wrote dos.png and dos.csv

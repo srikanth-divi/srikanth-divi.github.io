@@ -1,0 +1,4 @@
+       N       E                     dE             d eps       ncg     rms          rms(c)
+DIA:   1    -0.373043473000E+01   -0.37304E+01    0.00000E+00     0   0.000E+00
+   1 F= -.37304347E+01 E0= -.37273917E+01  d E =-.608596E-02
+ imaginary and real dielectric function

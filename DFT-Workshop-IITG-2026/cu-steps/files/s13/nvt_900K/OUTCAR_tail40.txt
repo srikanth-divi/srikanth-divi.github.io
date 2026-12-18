@@ -1,0 +1,40 @@
+
+
+ mean value of Nose-termostat <S>:    -0.442 mean value of <T> :   902.689
+ mean temperature <T/S>/<1/S>  :   901.729
+
+ Prediction of Wavefunctions ALPHA= 1.994 BETA=-1.000
+    WAVPRE:  cpu time      0.2738: real time      0.2737
+    FEWALD:  cpu time      0.2937: real time      0.2936
+    ORTHCH:  cpu time      0.1567: real time      0.1566
+    POTLOK:  cpu time      0.0668: real time      0.0668
+    EDDIAG:  cpu time      0.1768: real time      0.1768
+     LOOP+:  cpu time      8.6194: real time      8.6178
+    4ORBIT:  cpu time      0.0000: real time      0.0000
+
+ total amount of memory used by VASP MPI-rank0   513147. kBytes
+=======================================================================
+
+   base                                    :      30000. kBytes
+   nonlr-proj                              :      30722. kBytes
+   fftplans                                :      34720. kBytes
+   grid                                    :      53680. kBytes
+   one-center                              :        839. kBytes
+   wavefun                                 :     363186. kBytes
+ 
+  
+  
+ General timing and accounting informations for this job:
+ ========================================================
+  
+                  Total CPU time used (sec):    25241.314
+                            User time (sec):    25086.474
+                          System time (sec):      154.840
+                         Elapsed time (sec):    25235.439
+  
+                   Maximum memory used (kb):     2214088.
+                   Average memory used (kb):          N/A
+  
+                          Minor page faults:     89003404
+                          Major page faults:          135
+                 Voluntary context switches:       505181

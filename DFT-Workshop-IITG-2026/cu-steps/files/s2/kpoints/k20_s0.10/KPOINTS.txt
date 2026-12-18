@@ -1,0 +1,5 @@
+Gamma-centred 20x20x20 (fcc n = 20)
+0
+Gamma
+20 20 20
+0 0 0
