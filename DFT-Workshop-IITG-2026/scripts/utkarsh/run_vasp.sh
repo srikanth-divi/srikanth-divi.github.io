@@ -4,7 +4,7 @@
 #SBATCH --time=3-00:00:00
 #SBATCH --job-name=vasp
 #SBATCH --partition=cpu
-##SBATCH --reservation=<reservation>      # remove one '#' and fill in the reservation name
+#SBATCH --reservation=mahe_res      # workshop reservation on Param Utkarsh; put one more '#' in front to run outside it
 
 # run_vasp.sh : run VASP on 4 cores in this folder on Param Utkarsh.   Submit with: sbatch run_vasp.sh
 export LD_LIBRARY_PATH=/home/apps/spack/opt/spack/linux-centos7-skylake_avx512/gcc-8.3.0/gcc-11.2.0-fufsigm7go2apn3xzygaw3x266zuxav4/lib64:$LD_LIBRARY_PATH

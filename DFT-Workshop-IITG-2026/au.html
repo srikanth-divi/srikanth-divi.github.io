@@ -115,7 +115,7 @@ python tools/au_analysis_p2.py results.tsv a0.json analysis/ ." type="button">Co
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --output=slurm-%j.out
-##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation the organisers give you
+#SBATCH --reservation=dft2026_reservation      # workshop reservation on Param Kamrupa; put one more &#x27;#&#x27; in front to run outside it
 
 # vasp4_kamrupa.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
 #   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
@@ -179,7 +179,7 @@ fi</pre></div></details>
 #SBATCH --time=3-00:00:00
 #SBATCH --job-name=vasp
 #SBATCH --partition=cpu
-##SBATCH --reservation=&lt;reservation&gt;      # remove one &#x27;#&#x27; and fill in the reservation name
+#SBATCH --reservation=mahe_res      # workshop reservation on Param Utkarsh; put one more &#x27;#&#x27; in front to run outside it
 
 # vasp4_utkarsh.sh : run VASP on 4 cores in this folder on Param Utkarsh.   Submit with: sbatch vasp4.sh
 export LD_LIBRARY_PATH=/home/apps/spack/opt/spack/linux-centos7-skylake_avx512/gcc-8.3.0/gcc-11.2.0-fufsigm7go2apn3xzygaw3x266zuxav4/lib64:$LD_LIBRARY_PATH

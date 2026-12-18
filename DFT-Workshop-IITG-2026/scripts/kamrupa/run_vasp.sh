@@ -4,7 +4,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --output=slurm-%j.out
-##SBATCH --reservation=<reservation>      # remove one '#' and fill in the reservation the organisers give you
+#SBATCH --reservation=dft2026_reservation      # workshop reservation on Param Kamrupa; put one more '#' in front to run outside it
 
 # run_vasp.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
 #   cd <run folder>        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
