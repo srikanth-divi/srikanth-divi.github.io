@@ -577,3 +577,12 @@ html[data-theme=dark] .motivation{--m-why:#8fb0ff;--m-what:#5fd3c4;--m-res:#ffad
 .bg-eq{margin:.55rem 0 .8rem}.bg-eq .eq{margin:.25rem 0}
 .bg-name{margin:0;font-weight:700}.bg-where{margin:.2rem 0 0;font-size:.93rem;color:var(--ink);opacity:.82;line-height:1.5}
 @media print{.bg-eqs{break-inside:avoid}}
+/* DFT codes compared (instructor-only page dft-codes.html) */
+.codes-wrap{overflow-x:auto;max-width:100%;margin:.8rem 0;border:1px solid var(--line,#d9dee7);border-radius:var(--r)}
+table.codes{border-collapse:collapse;font-size:.86rem;min-width:1100px;width:100%}
+table.codes th,table.codes td{border:1px solid var(--line,#d9dee7);padding:.45rem .55rem;vertical-align:top;text-align:left;line-height:1.45}
+table.codes thead th{background:var(--soft,#f5f7fa);position:sticky;top:0;font-size:.9rem}
+table.codes tbody th{background:var(--soft,#f5f7fa);position:sticky;left:0;min-width:9rem;font-weight:700}
+table.codes .vasp{background:color-mix(in srgb,var(--acc) 9%,var(--card,#fff))}
+table.codes thead th.vasp{background:color-mix(in srgb,var(--acc) 18%,var(--card,#fff))}
+table.codes ul{margin:0;padding-left:1rem}table.codes li{margin:.12rem 0}

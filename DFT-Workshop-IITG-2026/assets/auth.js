@@ -853,6 +853,10 @@
     if (admin && (look === "classic" || look === "single")) { try { sessionStorage.setItem(LOOK, look); } catch (e) {} }
     viewBar(a);
     if (page === "instructor") { release(a); reveal(); return instructorPage(a); }
+    if ((C.instructorOnly || []).indexOf(page) >= 0) {          // instructor-only pages: nothing for other accounts
+      if (!admin) document.querySelector("main").innerHTML = "<p>This page is for the instructor account.</p>";
+      release(a); reveal(); return;
+    }
     setView(chosenView(a));
     apply(a); release(a); roadmap(a); renderNow(a); feedbackBoxes(a); startTimer(a); reveal();
     setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
