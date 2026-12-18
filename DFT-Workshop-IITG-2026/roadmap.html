@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="roadmap"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workshop Roadmap — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=6fa20e2bb2">
+<link rel="stylesheet" href="assets/style.css?v=d63c3dcdc9">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=6fa20e2bb2" defer></script>
-<script src="assets/config.js?v=6fa20e2bb2"></script>
-<script src="assets/auth.js?v=6fa20e2bb2" defer></script>
+<script src="assets/site.js?v=d63c3dcdc9" defer></script>
+<script src="assets/config.js?v=d63c3dcdc9"></script>
+<script src="assets/auth.js?v=d63c3dcdc9" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="roadmap.html" class=on>Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (beginners)</a><a href="vasp-flow.html">How a VASP run works (animated)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<nav><a href="index.html">Timetable</a><a href="roadmap.html" class=on>Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (beginners)</a><a href="vasp-flow.html">↳ How a VASP run works (instructor only)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main id="main" tabindex="-1"><h1>Workshop Roadmap</h1><p class="sub">Everything to do before the first tutorial, in order: the cluster, the shell, the queue, the scripts, one complete silicon run, and the tools to look at results.</p>
 
 <div class="rm-top"><p>Ten steps take you from your first login to the first tutorial. Open a step, work through it, then press its button.
@@ -21,7 +21,6 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 <span class="rm-k k-green"></span> done</span></p>
 <div class="rm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Steps done">
 <span class="rm-fill"></span></div><p class="rm-count fnote">0 of 10 steps done</p></div>
-<p class="callout insight"><b>New to VASP?</b> Watch <a href="vasp-flow.html">How a VASP run works</a> first: one real silicon run, animated from the structure and the four input files, through the Slurm script, to every output file.</p>
 <ol class="rm"><li class="rm-step" id="step-login" data-step="login" data-pages="index"><details><summary><span class="rm-dot" aria-hidden="true">1</span><span class="rm-head"><b>Log in and tell us who you are</b><span class="rm-why">your account, the first-login form, and this site&#x27;s menus</span></span><span class="rm-state">not seen yet</span></summary><div class="rm-body"><p>You are reading this, so you are logged in. The first login asks a few details (name, institute, research topic,
 how much DFT you have done); the instructor uses them to pitch the examples. Your progress, the <i>finished</i> buttons at the end of
 each tutorial and your comments are kept with your account, so you can switch computers.</p>

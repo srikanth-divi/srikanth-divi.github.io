@@ -78,12 +78,13 @@
   function hiddenList(a) { return Array.isArray(a && a.hidden) ? a.hidden : (C.hiddenDefault || []); }
   function pidOf(href) { var m = /^([\w.\-]+)\.html(?:[#?].*)?$/.exec(href || ""); return m ? m[1] : null; }
   function release(a) {
-    var hid = hiddenList(a);
+    var only = C.instructorOnly || [], hid = hiddenList(a).concat(only);    // instructor-only pages: never in a participant's menu
     document.querySelectorAll("header nav a[href]").forEach(function (lnk) {
       var off = hid.indexOf(pidOf(lnk.getAttribute("href"))) >= 0;
       lnk.classList.toggle("ws-hid", admin && off);
       lnk.hidden = !admin && off;
-      if (admin) lnk.title = off ? "Hidden from participants: release it in the Release tab of the instructor page" : "";
+      if (admin) lnk.title = !off ? "" : only.indexOf(pidOf(lnk.getAttribute("href"))) >= 0 ? "Instructor only: participants never see this link"
+                                    : "Hidden from participants: release it in the Release tab of the instructor page";
     });
     document.querySelectorAll("header nav .dd").forEach(function (dd) {
       var vis = Array.prototype.filter.call(dd.querySelectorAll(".dd-menu a"), function (l) { return !l.hidden; }).length;
