@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="L0.06"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T21 · Interactive analysis: looping over runs — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=c2fb701caf">
+<link rel="stylesheet" href="assets/style.css?v=7c9d579843">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=c2fb701caf" defer></script>
-<script src="assets/config.js?v=c2fb701caf"></script>
-<script src="assets/auth.js?v=c2fb701caf" defer></script>
+<script src="assets/site.js?v=7c9d579843" defer></script>
+<script src="assets/config.js?v=7c9d579843"></script>
+<script src="assets/auth.js?v=7c9d579843" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -18,6 +18,7 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 
 <p class="meta">Tutorial T21 · Day 3, hands-on session from 15:15 IST · Moderate · about 20 min · inputs taken from the finished reference run</p>
 <p class="lead">A loop that builds a convergence table from six run folders</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">A scan gives dozens of folders; collecting numbers by hand is slow and error-prone.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Collect the energies of 33 Cu runs with one shell loop and turn them into a convergence table and plot.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">A sorted k-mesh × smearing table and a safe k-mesh you can defend.</span></div></section>
 <p>Collect the energies of 33 Cu runs (k-mesh × smearing) with one shell loop, turn them into a convergence table, and read off a safe k-mesh.</p>
 
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> As soon as you run a scan you have dozens of folders. Opening each OUTCAR by hand is slow and error-prone. A three-line loop in the

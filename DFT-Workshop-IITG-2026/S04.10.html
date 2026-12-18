@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S04.10"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T22 · Choosing the PAW dataset — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=c2fb701caf">
+<link rel="stylesheet" href="assets/style.css?v=7c9d579843">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=c2fb701caf" defer></script>
-<script src="assets/config.js?v=c2fb701caf"></script>
-<script src="assets/auth.js?v=c2fb701caf" defer></script>
+<script src="assets/site.js?v=7c9d579843" defer></script>
+<script src="assets/config.js?v=7c9d579843"></script>
+<script src="assets/auth.js?v=7c9d579843" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -18,6 +18,7 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 
 <p class="meta">Tutorial T22 · Day 3, hands-on session from 15:15 IST · Advanced · about 25 min · inputs taken from the finished reference run</p>
 <p class="lead">Is the default PAW dataset good enough? Design a frozen-core test</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">Each element has several PAW datasets; whether a harder one changes your answer is a question you can test.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Repeat the copper equation of state with Cu_pv and compare a0 with the standard Cu dataset.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">The a0 difference between the two datasets and a decision on whether the standard Cu dataset is good enough.</span></div></section>
 <p>Repeat the copper equation of state with the Cu_pv dataset, which also treats the 3p semicore electrons as valence, and decide whether the default Cu dataset is good enough.</p>
 
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> Every element has several PAW datasets in the VASP library: standard, with semicore states (_pv, _sv), soft (_s) or hard (_h).

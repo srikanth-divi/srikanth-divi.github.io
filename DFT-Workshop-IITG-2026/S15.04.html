@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S15.04"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T16 · DFT+U and a battery voltage — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=c2fb701caf">
+<link rel="stylesheet" href="assets/style.css?v=7c9d579843">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=c2fb701caf" defer></script>
-<script src="assets/config.js?v=c2fb701caf"></script>
-<script src="assets/auth.js?v=c2fb701caf" defer></script>
+<script src="assets/site.js?v=7c9d579843" defer></script>
+<script src="assets/config.js?v=7c9d579843"></script>
+<script src="assets/auth.js?v=7c9d579843" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -18,6 +18,7 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 
 <p class="meta">Tutorial T16 · Day 3, hands-on session from 15:15 IST · Moderate · about 15 min · inputs in <code>WS_in/tutorials/D3/S15/S15.04/</code></p>
 <p class="lead">Average LiCoO2 voltage from total energies</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">DFT screens battery cathodes by their voltage, and the number is only right if every energy used the same settings.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Take three relaxed cells (LiCoO2, CoO2, Li), check that their protocols match, and compute the voltage by hand and by script.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">The average LiCoO2 voltage from PBE, and the reason plain PBE comes out low.</span></div></section>
 <p>Three relaxed cells, three energies, one number: the average voltage of a LiCoO₂ battery cathode from DFT, and why plain PBE gets it low.</p>
 
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> The voltage of a lithium-ion cathode is set by how strongly the host holds lithium. For the reaction

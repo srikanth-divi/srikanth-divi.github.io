@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S07.07"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T17 · Hybrid functionals and the band-gap problem — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=c2fb701caf">
+<link rel="stylesheet" href="assets/style.css?v=7c9d579843">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=c2fb701caf" defer></script>
-<script src="assets/config.js?v=c2fb701caf"></script>
-<script src="assets/auth.js?v=c2fb701caf" defer></script>
+<script src="assets/site.js?v=7c9d579843" defer></script>
+<script src="assets/config.js?v=7c9d579843"></script>
+<script src="assets/auth.js?v=7c9d579843" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -18,6 +18,7 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 
 <p class="meta">Tutorial T17 · Day 3, hands-on session from 15:15 IST · Advanced · about 20 min · inputs in <code>WS_in/tutorials/D1/S07/S07.07/</code></p>
 <p class="lead">Quantify the gap problem: PBE against experiment and a hybrid</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">PBE band gaps are systematically too small; hybrids fix this at 10–100 times the cost, so first know how large the error is.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Set the PBE gap of silicon beside experiment and a published HSE gap, and explain the missing part.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">The PBE underestimation in per cent and a physical reason for it.</span></div></section>
 <p>Put the PBE gap of silicon next to experiment and a published hybrid-functional (HSE) gap, and explain why PBE falls short.</p>
 <div class="callout have"><b>Parallel track:</b> the same exercise for gold, <a href="au.html#au-c2">how the functional changes a0, B, Ecoh and the surface energy of gold</a> (with the theory behind it and 4-core run times).</div>
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> PBE gives good structures and energy differences, but its band gaps are systematically too small. Hybrid functionals mix in a

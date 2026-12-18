@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S04.08"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T4 · Relaxation: positions and cell — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=c2fb701caf">
+<link rel="stylesheet" href="assets/style.css?v=7c9d579843">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=c2fb701caf" defer></script>
-<script src="assets/config.js?v=c2fb701caf"></script>
-<script src="assets/auth.js?v=c2fb701caf" defer></script>
+<script src="assets/site.js?v=7c9d579843" defer></script>
+<script src="assets/config.js?v=7c9d579843"></script>
+<script src="assets/auth.js?v=7c9d579843" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -18,6 +18,7 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 
 <p class="meta">Tutorial T4 · Day 1, hands-on session from 14:30 IST · Advanced · about 15 min · inputs in <code>WS_in/tutorials/D1/S04/S04.08/</code></p>
 <p class="lead">Spot the bug C: Pulay stress in a variable-cell relaxation</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">Most structures are relaxed, and cell relaxation has a trap: at a low cutoff the Pulay stress makes the cell shrink.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Relax the silicon cell with ISIF = 3 at two cutoffs and compare each relaxed volume with the E(V) minimum.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">The size of the Pulay error in per cent, which volume to trust, and the two ways to avoid the error.</span></div></section>
 <p>Let VASP relax the silicon cell (ISIF = 3) and see why a low cutoff makes it shrink: the Pulay stress, and two ways to avoid it.</p>
 
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> Most structures you compute are relaxed: VASP moves atoms (and, if asked, the cell) downhill until forces and stresses vanish.

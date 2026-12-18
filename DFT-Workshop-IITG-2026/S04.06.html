@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S04.06"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T20 · Workflows: chaining calculations — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=c2fb701caf">
+<link rel="stylesheet" href="assets/style.css?v=7c9d579843">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=c2fb701caf" defer></script>
-<script src="assets/config.js?v=c2fb701caf"></script>
-<script src="assets/auth.js?v=c2fb701caf" defer></script>
+<script src="assets/site.js?v=7c9d579843" defer></script>
+<script src="assets/config.js?v=7c9d579843"></script>
+<script src="assets/auth.js?v=7c9d579843" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -18,6 +18,7 @@ try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.document
 
 <p class="meta">Tutorial T20 · Day 3, hands-on session from 15:15 IST · Moderate · about 12 min · inputs taken from the finished reference run</p>
 <p class="lead">Plan the dependency chain: relax, static SCF, then DOS and bands</p>
+<section class="motivation" aria-label="Motivation for this tutorial"><p class="mot-h">Motivation</p><div class="mot-row mot-why"><span class="mot-k">Why</span><span class="mot-v">Real projects are chains of runs; a wrong or stale file passed between steps fails silently.</span></div><div class="mot-row mot-what"><span class="mot-k">What you will do</span><span class="mot-v">Follow an SCF → DOS → bands chain, and for each step note what it reads, what it writes and how long it takes.</span></div><div class="mot-row mot-result"><span class="mot-k">Final result</span><span class="mot-v">A dependency map of the chain, the cost of each step, and what goes wrong if the order changes.</span></div></section>
 <p>Plan and read a dependency chain: a static SCF that writes the density, then DOS and band runs that read it.</p>
 
 <h2>Why we do this</h2><div class="callout why"><b>Why:</b> Real projects are chains, not single runs. A DOS run needs the CHGCAR of an SCF run; the SCF needs the relaxed geometry. Doing the

@@ -559,3 +559,15 @@ a.guide-card b{display:block;color:var(--acc);margin-bottom:.25rem}a.guide-card 
 a.guide-card:hover{border-color:var(--acc)}
 a.guide-card.ws-off{opacity:.55}
 @media print{details.fold{break-inside:avoid}details.fold:not([open])>.fold-body{display:block}}
+/* Motivation box at the top of every tutorial: Why / What you will do / Final result, one colour each */
+.motivation{--m-why:#2f5fd0;--m-what:#0f8a7e;--m-res:#c2571a;--m-why-bg:#eef3ff;--m-what-bg:#e9f7f4;--m-res-bg:#fff2e8;--m-frame:#6c4fc4;--m-frame-bg:#f7f4ff;
+ margin:1rem 0 1.4rem;padding:.75rem .9rem .85rem;border:2px solid var(--m-frame);border-radius:var(--r-lg);background:var(--m-frame-bg)}
+.motivation .mot-h{margin:0 0 .5rem;font:700 .8rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--m-frame)}
+.mot-row{display:grid;grid-template-columns:9.5rem 1fr;gap:.7rem;align-items:baseline;padding:.45rem .7rem;margin:.35rem 0;border-radius:var(--r);border-left:5px solid}
+.mot-k{font:700 .9rem var(--f-body)}.mot-v{color:var(--ink)}
+.mot-why{background:var(--m-why-bg);border-left-color:var(--m-why)}.mot-why .mot-k{color:var(--m-why)}
+.mot-what{background:var(--m-what-bg);border-left-color:var(--m-what)}.mot-what .mot-k{color:var(--m-what)}
+.mot-result{background:var(--m-res-bg);border-left-color:var(--m-res)}.mot-result .mot-k{color:var(--m-res)}
+html[data-theme=dark] .motivation{--m-why:#8fb0ff;--m-what:#5fd3c4;--m-res:#ffad73;--m-why-bg:#16223d;--m-what-bg:#11302c;--m-res-bg:#35210f;--m-frame:#b39cff;--m-frame-bg:#1b1730}
+@media (max-width:640px){.mot-row{grid-template-columns:1fr;gap:.15rem}}
+@media print{.motivation{break-inside:avoid}}
