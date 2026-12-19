@@ -1,0 +1,112 @@
+{
+ "water": {
+  "rows": [
+   {
+    "p": "Simulated time (read so far)",
+    "v": "10.000 ps",
+    "how": "production t ≥ 4.0 ps: 6000 frames",
+    "note": ""
+   },
+   {
+    "p": "⟨T⟩",
+    "v": "325.6 ± 0.3 K",
+    "how": "OSZICAR, block error (5 blocks)",
+    "note": "Nosé–Hoover NVT"
+   },
+   {
+    "p": "σ_T (fluctuation)",
+    "v": "40.7 K",
+    "how": "canonical expectation T√(2/N_f) = 39.3 K",
+    "note": ""
+   },
+   {
+    "p": "Conserved-energy drift",
+    "v": "-0.098 meV/atom/ps",
+    "how": "linear fit, legs stitched",
+    "note": "lab limit 1.0, target 0.3 meV/atom/ps"
+   },
+   {
+    "p": "Density",
+    "v": "0.9970 g/cm³ (H2O masses); 1.1069 g/cm³ (D mass)",
+    "how": "fixed box (NVT)",
+    "note": "an INPUT, not a PBE-D3 result"
+   },
+   {
+    "p": "H-bonds per molecule",
+    "v": "3.73 ± 0.02",
+    "how": "R_OO < 3.5 Å, angle < 30°; block error",
+    "note": "each bond counted for both partners"
+   },
+   {
+    "p": "g_OO first peak",
+    "v": "r = 2.67 Å, height 3.25",
+    "how": "first minimum 3.33 Å (g = 0.46)",
+    "note": "r ≤ L/2 = 3.9 Å only"
+   },
+   {
+    "p": "g_OO peak height, block mean",
+    "v": "3.43 ± 0.06",
+    "how": "5 blocks",
+    "note": "peak of a noisy short-block histogram is biased high"
+   },
+   {
+    "p": "O–O coordination number",
+    "v": "4.36",
+    "how": "to the first minimum, 3.33 Å",
+    "note": ""
+   },
+   {
+    "p": "g_OH intermolecular peak",
+    "v": "r = 1.71 Å, height 1.70",
+    "how": "",
+    "note": ""
+   },
+   {
+    "p": "D (O), periodic box",
+    "v": "0.45 ×10⁻⁵ cm²/s",
+    "how": "MSD fit 1–3 ps",
+    "note": "D mass, 330 K; needs ≥ 4 ps production"
+   },
+   {
+    "p": "D∞ (Yeh–Hummer estimate)",
+    "v": "2.21 ×10⁻⁵ cm²/s",
+    "how": "+1.76 ×10⁻⁵ cm²/s, ξ = 2.837, η = 0.00049 Pa s assumed",
+    "note": "correction ≈ D itself in a 16-molecule box: an estimate"
+   },
+   {
+    "p": "VDOS bend band maximum",
+    "v": "1201 cm⁻¹",
+    "how": "mass-weighted VACF, Welch",
+    "note": "D mass shifts H modes by ~1/√2"
+   },
+   {
+    "p": "VDOS O–D stretch maximum",
+    "v": "2418 cm⁻¹",
+    "how": "mass-weighted VACF, Welch",
+    "note": "D mass shifts H modes by ~1/√2"
+   },
+   {
+    "p": "Molecular integrity",
+    "v": "0/600 frames with H3O+/OH−; 0 H owner changes",
+    "how": "nearest-O assignment",
+    "note": ""
+   },
+   {
+    "p": "Equilibration start, potential energy F (detected)",
+    "v": "3.97 ps",
+    "how": "max N_eff = (N−t0)/g over t0; g = 71 steps, N_eff = 85",
+    "note": "analyse.py used t ≥ 4 ps; consistent"
+   },
+   {
+    "p": "Statistical inefficiency of T (production)",
+    "v": "g = 10 steps",
+    "how": "integrated autocorrelation; N_eff = 600; block length 1200 steps",
+    "note": "blocks ≥ 5 g: block errors usable"
+   }
+  ],
+  "total_ps": 10.0,
+  "equil_ps": 4.0
+ },
+ "graphene": null,
+ "target_ps": 10.0
+}

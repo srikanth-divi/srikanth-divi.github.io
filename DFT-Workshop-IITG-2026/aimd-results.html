@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIMD results: water and graphene — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
+try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
+<script src="assets/site.js" defer></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Workshop Schedule</a><a href="tutorials.html">Tutorials</a></nav></header>
+<main id="main" tabindex="-1"><h1>AIMD results: water and graphene</h1><p class="sub">Molecular dynamics from first principles, analysed step by step</p>
+<style>
+.aimd-table td,.aimd-table th{vertical-align:top}.aimd-table td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+.aimd-table td.nyet{color:var(--mut);font-style:italic}
+.aimd-vid{max-width:100%;width:960px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.aimd3d{border:1px solid var(--line);border-radius:8px;padding:.5rem;background:var(--soft);margin:1rem 0}
+.aimd3d .v{position:relative;width:100%;height:420px;background:#fff;border-radius:6px}
+.aimd3d .fallback{padding:1rem;color:var(--mut);margin:0}
+.aimd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.aimd-log{max-height:28rem;overflow:auto;font-size:.8rem}
+</style><p class="lead">Ab initio molecular dynamics (VASP, Born–Oppenheimer, Nosé–Hoover NVT) of liquid water and of a free-standing graphene sheet: what each run shows, with its uncertainty and its limits.</p><p><a href="#water">Water</a> · <a href="#graphene">Graphene</a> · <a href="#caveats">Caveats and error budget</a></p><h2 id="water">Water: 16 H₂O (D mass), PBE-D3, 330 K</h2><h3>Video</h3><figure><video class="aimd-vid" controls muted loop playsinline preload="metadata" poster="aimd/water16_330K_poster.jpg"><source src="aimd/water16_330K.mp4" type="video/mp4">Your browser cannot play MP4: <a href="aimd/water16_330K.mp4">download the video</a>.</video><figcaption class="fnote">PBE-D3, 330 K, D mass, 16 H2O, AIMD (VASP). Shown: t = 2.00–10.00 ps of simulated time in 24 s (every 13.9 fs of simulated time shown). 3.6 MB.</figcaption></figure><h3>Interactive trajectory</h3><div class="aimd3d" data-kind="water" data-xyz="aimd/water16_330K.xyz" data-meta="aimd/water16_330K_xyz.json"><div class="v"><p class="fallback">Interactive 3D trajectory: 1851 frames, 1.9 MB, one every 4.0 fs. Loads 3Dmol.js from the internet when you press the button.</p></div><p><button type="button" class="btn load">Load the 3D trajectory</button></p><p class="ctl" hidden><button type="button" class="btn alt" data-act="play">Pause</button> <button type="button" class="btn alt" data-act="spin">Spin</button> <button type="button" class="btn alt" data-act="reset">Reset view</button></p><p class="fnote">molecules whole, O wrapped into the box.</p></div><h3>Properties</h3><table class="simple aimd-table"><tr><th>Property</th><th>Value</th><th>How / window</th><th>Caveat</th></tr><tr><td>Simulated time (read so far)</td><td>10.000 ps</td><td>production t ≥ 4.0 ps: 6000 frames</td><td></td></tr><tr><td>⟨T⟩</td><td>325.6 ± 0.3 K</td><td>OSZICAR, block error (5 blocks)</td><td>Nosé–Hoover NVT</td></tr><tr><td>σ_T (fluctuation)</td><td>40.7 K</td><td>canonical expectation T√(2/N_f) = 39.3 K</td><td></td></tr><tr><td>Conserved-energy drift</td><td>-0.098 meV/atom/ps</td><td>linear fit, legs stitched</td><td>lab limit 1.0, target 0.3 meV/atom/ps</td></tr><tr><td>Density</td><td>0.9970 g/cm³ (H2O masses); 1.1069 g/cm³ (D mass)</td><td>fixed box (NVT)</td><td>an INPUT, not a PBE-D3 result</td></tr><tr><td>H-bonds per molecule</td><td>3.73 ± 0.02</td><td>R_OO &lt; 3.5 Å, angle &lt; 30°; block error</td><td>each bond counted for both partners</td></tr><tr><td>g_OO first peak</td><td>r = 2.67 Å, height 3.25</td><td>first minimum 3.33 Å (g = 0.46)</td><td>r ≤ L/2 = 3.9 Å only</td></tr><tr><td>g_OO peak height, block mean</td><td>3.43 ± 0.06</td><td>5 blocks</td><td>peak of a noisy short-block histogram is biased high</td></tr><tr><td>O–O coordination number</td><td>4.36</td><td>to the first minimum, 3.33 Å</td><td></td></tr><tr><td>g_OH intermolecular peak</td><td>r = 1.71 Å, height 1.70</td><td></td><td></td></tr><tr><td>D (O), periodic box</td><td>0.45 ×10⁻⁵ cm²/s</td><td>MSD fit 1–3 ps</td><td>D mass, 330 K; needs ≥ 4 ps production</td></tr><tr><td>D∞ (Yeh–Hummer estimate)</td><td>2.21 ×10⁻⁵ cm²/s</td><td>+1.76 ×10⁻⁵ cm²/s, ξ = 2.837, η = 0.00049 Pa s assumed</td><td>correction ≈ D itself in a 16-molecule box: an estimate</td></tr><tr><td>VDOS bend band maximum</td><td>1201 cm⁻¹</td><td>mass-weighted VACF, Welch</td><td>D mass shifts H modes by ~1/√2</td></tr><tr><td>VDOS O–D stretch maximum</td><td>2418 cm⁻¹</td><td>mass-weighted VACF, Welch</td><td>D mass shifts H modes by ~1/√2</td></tr><tr><td>Molecular integrity</td><td>0/600 frames with H3O+/OH−; 0 H owner changes</td><td>nearest-O assignment</td><td></td></tr><tr><td>Equilibration start, potential energy F (detected)</td><td>3.97 ps</td><td>max N_eff = (N−t0)/g over t0; g = 71 steps, N_eff = 85</td><td>analyse.py used t ≥ 4 ps; consistent</td></tr><tr><td>Statistical inefficiency of T (production)</td><td>g = 10 steps</td><td>integrated autocorrelation; N_eff = 600; block length 1200 steps</td><td>blocks ≥ 5 g: block errors usable</td></tr></table><p class="fnote">± values are block-average standard errors from analyse.py (blocks of the production window). They hold only if each block is longer than the correlation time (see the statistical inefficiency row).</p><h3>Plots</h3><div class="aimd-grid"><figure class="plot"><img src="aimd/water_T_E.png" alt="Temperature and conserved energy (stitched across legs) against time." loading="lazy"><figcaption class="fnote">Temperature and conserved energy (stitched across legs) against time.</figcaption></figure><figure class="plot"><img src="aimd/water_rdf.png" alt="Radial distribution functions g_OO, g_OH, g_HH (r up to L/2 = 3.9 Å)." loading="lazy"><figcaption class="fnote">Radial distribution functions g_OO, g_OH, g_HH (r up to L/2 = 3.9 Å).</figcaption></figure><figure class="plot"><img src="aimd/water_vdos.png" alt="Vibrational density of states (D mass) from the velocity autocorrelation." loading="lazy"><figcaption class="fnote">Vibrational density of states (D mass) from the velocity autocorrelation.</figcaption></figure></div><p class="fnote">Tables (tab-separated, units in the headers): <a href="aimd/water_hbonds.tsv">hbonds.tsv</a>, <a href="aimd/water_msd_O.tsv">msd_O.tsv</a>, <a href="aimd/water_rdf.tsv">rdf.tsv</a>, <a href="aimd/water_timeseries.tsv">timeseries.tsv</a>, <a href="aimd/water_vdos.tsv">vdos.tsv</a>. Full analysis log: <a href="aimd/water_analysis_log.txt">water_analysis_log.txt</a>.</p><h2 id="graphene">Graphene: 72 C (6×6), PBE, 300 K</h2><p class='fnote'>No analysis yet for the graphene run.</p><h2 id="caveats">What these numbers can and cannot tell you</h2>
+<ul>
+<li><b>Finite size.</b> 16 water molecules in a 7.83 Å box: g(r) is resolved only to L/2 = 3.9 Å (first shell), and the
+self-diffusion coefficient of a periodic box is lower than that of bulk water. The Yeh–Hummer term
+ξ k<sub>B</sub>T/(6πηL) is of the same order as D itself here and needs a viscosity that is not known for this model,
+so D∞ is an estimate. The 6×6 graphene cell (14.8 Å) has no ripple wavelength longer than the cell.</li>
+<li><b>Deuterium mass.</b> Hydrogen carries mass 2 so that a 1 fs step is safe: the dynamics are those of heavy water
+(D₂O-like), vibrational bands of hydrogen motion sit near 1/√2 of the H₂O values, and the structure is unaffected
+only within classical mechanics.</li>
+<li><b>330 K, not 300 K.</b> PBE-based water is over-structured and too slow at 300 K; the water run uses 330 K. Every water number is
+for PBE-D3 (D3(BJ)), 330 K, D mass, and must not be compared with 300 K experiment without saying so.</li>
+<li><b>Fixed volume.</b> Both runs are NVT: the water density is an input (the H₂O number density at 0.997 g/cm³), not a
+prediction, and graphene cannot expand thermally.</li>
+<li><b>Classical nuclei.</b> No zero-point motion: amplitudes and the VDOS are classical.</li>
+<li><b>Drift and thermostat.</b> The conserved-energy drift is reported against the lab limit (1.0 meV/atom/ps, target 0.3).
+A single Nosé–Hoover thermostat may leave in-plane and out-of-plane graphene modes at different temperatures (the
+T_z/T_xy row).</li>
+<li><b>Statistics.</b> Errors are block standard errors; the equilibration start is re-checked on this page from the potential
+energy. Short runs give few independent samples: wait for the full run before quoting any value.</li>
+</ul>
+<h3>Error budget (where each uncertainty comes from)</h3>
+<table class="simple"><tr><th>Source</th><th>Enters through</th><th>Shown as</th></tr>
+<tr><td>Numerical</td><td>SCF tolerance, plane-wave cutoff, Γ-only sampling, time step</td><td>energy drift row</td></tr>
+<tr><td>Model</td><td>PBE / PBE-D3, D mass, classical nuclei, 330 K</td><td>labels and the list above (not a number)</td></tr>
+<tr><td>Finite size</td><td>16 molecules / 6×6 cell</td><td>Yeh–Hummer term; L/2 limit</td></tr>
+<tr><td>Sampling</td><td>run length, correlation time, equilibration window</td><td>± block errors; g and N_eff rows</td></tr>
+<tr><td>Reference</td><td>no experimental comparison is made on this page</td><td>—</td></tr>
+</table><p class="fnote">3Dmol.js: N. Rego, D. Koes, Bioinformatics 31, 1322 (2015). Videos rendered with matplotlib and encoded with ffmpeg (H.264).</p><script>
+(function () {
+  var SRC = "https://cdn.jsdelivr.net/npm/3dmol@2.5.5/build/3Dmol-min.js", SRI = "sha384-OsczYbldvrHgslr9fFp/i4GiLSeuw9l+QIlv99ITw8soOwXcoGeflFMLg+CU/X1d", lib = null;
+  function load() {
+    lib = lib || new Promise(function (ok, bad) {
+      var s = document.createElement("script"); s.src = SRC; s.integrity = SRI; s.crossOrigin = "anonymous";
+      s.onload = ok; s.onerror = function () { bad("3Dmol.js could not be loaded (offline?)"); }; document.head.appendChild(s);
+    });
+    return lib;
+  }
+  function edges(meta) {
+    var c = meta.cell_A, o = [0, 0, 0], L = [], P = function (i, j, k) {
+      return [i * c[0][0] + j * c[1][0] + k * c[2][0], i * c[0][1] + j * c[1][1] + k * c[2][1], i * c[0][2] + j * c[1][2] + k * c[2][2]]; };
+    var ks = meta.kind === "graphene" ? [0] : [0, 1];
+    ks.forEach(function (k) { L.push([P(0,0,k), P(1,0,k)], [P(1,0,k), P(1,1,k)], [P(1,1,k), P(0,1,k)], [P(0,1,k), P(0,0,k)]); });
+    if (meta.kind !== "graphene") [[0,0],[1,0],[1,1],[0,1]].forEach(function (q) { L.push([P(q[0],q[1],0), P(q[0],q[1],1)]); });
+    return L;
+  }
+  document.querySelectorAll(".aimd3d").forEach(function (box) {
+    var btn = box.querySelector("button.load"), v = null, anim = true, spin = false;
+    btn.addEventListener("click", function () {
+      btn.disabled = true; btn.textContent = "Loading\u2026";
+      var get = function (u, js) { return fetch(u).then(function (r) { if (!r.ok) throw ("HTTP " + r.status); return js ? r.json() : r.text(); }); };
+      Promise.all([load(), get(box.getAttribute("data-xyz"), false), get(box.getAttribute("data-meta"), true)]).then(function (res) {
+        var meta = res[2]; meta.kind = box.getAttribute("data-kind");
+        var el = box.querySelector(".v"); el.innerHTML = "";
+        v = $3Dmol.createViewer(el, { backgroundColor: "white" });
+        v.addModelsAsFrames(res[1], "xyz");
+        v.setStyle({}, { stick: { radius: 0.14 }, sphere: { scale: 0.28 } });
+        if (meta.kind === "graphene") v.setStyle({}, { stick: { radius: 0.16, color: "#555555" }, sphere: { scale: 0.22, color: "#444444" } });
+        edges(meta).forEach(function (e) { v.addLine({ start: { x: e[0][0], y: e[0][1], z: e[0][2] }, end: { x: e[1][0], y: e[1][1], z: e[1][2] }, color: "#888888" }); });
+        v.zoomTo(); v.animate({ loop: "forward", interval: 60 }); v.render();
+        btn.hidden = true; box.querySelector(".ctl").hidden = false;
+      }).catch(function (e) {
+        box.querySelector(".fallback").textContent = "The 3D trajectory could not be shown (" + e + "). It needs internet for 3Dmol.js and the page served over http(s), not opened as a local file.";
+        btn.disabled = false; btn.textContent = "Try again";
+      });
+    });
+    box.querySelectorAll(".ctl button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (!v) return;
+        var a = b.getAttribute("data-act");
+        if (a === "play") { if (anim) v.stopAnimate(); else v.animate({ loop: "forward", interval: 60 }); anim = !anim; b.textContent = anim ? "Pause" : "Play"; }
+        if (a === "spin") { spin = !spin; v.spin(spin ? "y" : false); }
+        if (a === "reset") { v.zoomTo(); v.render(); }
+      });
+    });
+  });
+})();
+</script>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>

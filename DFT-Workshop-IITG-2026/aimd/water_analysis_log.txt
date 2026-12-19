@@ -1,0 +1,43 @@
+kind water; species ['O', 'H'] [16, 32]; 48 atoms; legs read 2; frames 10000; dt(frame) 1.0 fs; total 10.000 ps; production (t >= 4.0 ps) 6000 frames
+masses (amu) from INCAR POMASS: O 16.000, H 2.000
+
+== Temperature and conserved energy ==
+<T> (t >= 4.0 ps) = 325.6 +/- 0.3 K (block error, 5 blocks); TEBEG 330 K
+sigma_T = 40.7 K; canonical expectation T*sqrt(2/N_f) = 39.3 K (N_f = 3N-3 = 141 [ASSUMPTION])
+leg	steps	fit_from_ps	drift_meV_atom_ps	<T>_K
+leg1	5000	4.00	-0.046	326.5
+leg2	5000	5.10	-0.087	325.5
+overall drift of the stitched conserved energy (t >= 4.0 ps): -0.098 meV/atom/ps (lab hard limit 1.0, target 0.3); leg offsets removed: [0.0, -0.0014] eV
+T from finite-difference velocities (COM removed) = 325.7 K (consistency with OSZICAR <T> 325.6 K; central differences under-read high-frequency motion slightly)
+per-direction kinetic T (x, y, z) = 323.7, 319.6, 313.3 K
+
+== Vibrational DOS (Fourier transform of the mass-weighted velocity autocorrelation; Welch, 2-ps Hann segments) ==
+resolution 16.7 cm^-1; Nyquist 16678 cm^-1; units: K per cm^-1 (integral = sum over atoms of m v^2/kB)
+
+== Water: density and integrity ==
+V = 480.074 A^3, L = 7.8301 A; N(H2O) = 16; number density 0.03333 A^-3; mass density 0.9970 g/cm3 with H2O masses, 1.1069 g/cm3 with the simulated masses (O 16.0, H 2.0). Fixed volume (NVT): the density is an input, not a PBE-D3 result.
+max O-H(covalent) 1.139 A; H farther than 1.25 A from every O: 0 (H x frames); frames with a non-H2O species (H3O+/OH- by nearest-O count): 0/600; H owner changes between sampled frames: 0
+
+== Water: hydrogen bonds (Luzar-Chandler geometry: R_OO < 3.5 A and angle(O_d-H, O_d...O_a) < 30 deg) ==
+<n_HB> per molecule = 3.734 +/- 0.020 (block error); every H-bond counted for both partners (2 N_HB / N)
+
+== Water: radial distribution functions (r_max = L/2 = 3.915 A; stride 10 frames) ==
+g_OO first peak r = 2.67 A, height 3.25; first minimum r = 3.33 A (g = 0.46) (interior minimum)
+n_OO(r <= 3.33 A) = 4.36; n_OO(3.3 A) = 4.27; n_OO(3.5 A) = 4.81
+g_OH intermolecular (H-bond) peak r = 1.71 A, height 1.70; g_HH intermolecular peak r = 2.27 A, height 1.65
+g_OO first-peak height over 5 blocks: 3.43 +/- 0.06
+[limit] L/2 = 3.92 A: the second O-O shell (~4.5 A in water) lies outside the box half-width; only the first shell is resolved.
+
+== Water: diffusion (O atoms, system COM removed) ==
+D_PBC (MSD fit 1-3 ps, all production) = 0.45 x 1e-5 cm^2/s
+Yeh-Hummer: D_inf = D_PBC + xi kB T/(6 pi eta L) with xi 2.837297, T 325.6 K, eta 0.00049 Pa s [ASSUMPTION], L 7.830 A -> correction 1.76 x 1e-5 cm^2/s; D_inf = 2.21 x 1e-5 cm^2/s
+[limit] the correction is of the order of D itself in a 16-molecule box; eta of PBE-D3 water with D mass is unknown (D2O is more viscous than H2O), so D_inf is an estimate, not a result. D is for D mass (D2O-like dynamics), 330 K.
+
+== Water: vibrational DOS (D mass: bands sit at ~1/sqrt(2) of H2O frequencies for H-dominated modes) ==
+band translations + librations (30-1000 cm^-1): maximum at 83 cm^-1
+band D-O-D bend (1000-1600 cm^-1): maximum at 1201 cm^-1
+band O-D stretch (1800-3000 cm^-1): maximum at 2418 cm^-1
+
+== Can show / cannot show ==
+can: first-shell structure (g_OO/g_OH/g_HH peaks, n_OO), H-bond count, D_PBC with block error, VDOS band positions, T/energy stability of the T2 protocol.
+cannot: second-shell structure (L/2 = 3.9 A), a converged or finite-size-free D, protium dynamics, the PBE-D3 density (NVT at a fixed box), 300 K behaviour (run is 330 K), IR intensities (no dipoles; the VDOS is not an IR spectrum).
