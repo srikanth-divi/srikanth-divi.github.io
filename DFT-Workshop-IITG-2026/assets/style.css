@@ -664,3 +664,25 @@ a.slides-link{display:inline-block;margin-left:.4em;font-size:.85em;font-weight:
 .sl-page{width:100%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);border-radius:4px;overflow:hidden}
 .sl-page canvas{display:block;width:100%;height:auto;pointer-events:none}
 @media print{#ws-slides{display:none!important}html[data-page="slides"] main::after{content:"The lecture slides are for viewing on the workshop website only."}}
+/* Structure Builder (builder.html) */
+.bx-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:900px){.bx-wrap{grid-template-columns:1fr}}
+.bx-edit{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.bx-hint{font-weight:400;color:var(--mut);margin-left:.5rem}
+.bx-code-in{display:block;width:100%;box-sizing:border-box;border:0;padding:.6rem .8rem;font:13.5px/1.5 var(--f-mono);background:var(--card);color:var(--ink);resize:vertical;tab-size:4}
+.bx-btns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.bx-btns button,.bx-ex button,.bx-form button{cursor:pointer;padding:.3rem .8rem;border-radius:var(--r);border:1px solid var(--acc);background:var(--acc);color:var(--on-acc)}
+.bx-reset{background:transparent!important;color:var(--acc)!important}
+.bx-btns button:disabled{opacity:.6;cursor:wait}
+.bx-status{color:var(--mut);font-size:.9rem}
+.bx-out{min-height:1.5rem;margin:.3rem 0;padding:.5rem .7rem;background:var(--soft);border-radius:var(--r);font:13px/1.45 var(--f-mono);white-space:pre-wrap}
+.bx-out:empty{display:none}.bx-out.bad{background:var(--t-bad);border:1px solid var(--t-bad-b)}
+.bx-view:not(.mol3d){height:380px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:6px;color:var(--mut)}
+.bx-info{font-size:.9rem;line-height:1.5}.bx-warn{color:var(--bad)}
+.bx-quick{border:1px solid var(--line);border-radius:var(--r);padding:.4rem .7rem;margin-bottom:.7rem;background:var(--soft)}
+.bx-quick summary{cursor:pointer;font-weight:600}
+.bx-form{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.5rem;font-size:.92rem}
+.bx-form input,.bx-form select{font:inherit}.bx-form p{flex-basis:100%;margin:.3rem 0}
+.bx-ferr{color:var(--bad)}
+.bx-ex{border:1px solid var(--line);border-radius:var(--r-lg);padding:.2rem 1rem .6rem;margin:1rem 0;background:var(--card)}
+.bx-ans pre{background:var(--soft);padding:.5rem .7rem;border-radius:var(--r);font:13px/1.45 var(--f-mono);white-space:pre-wrap}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="builder"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure Builder (ASE) — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=be1ee16ef0">
+<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
+try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
+<script src="assets/site.js?v=be1ee16ef0" defer></script>
+<script src="assets/config.js?v=be1ee16ef0"></script>
+<script src="assets/auth.js?v=be1ee16ef0" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Workshop Schedule</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd on"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Master Copper</a><a href="builder.html" class=on aria-current="page">Structure Builder (ASE)</a><a href="vasp-flow.html">How a VASP run works</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<main id="main" tabindex="-1"><h1>Structure Builder (ASE)</h1><p class="sub">Build and view crystals, surfaces and interfaces with real ASE code</p>
+<p class="lead">Build crystals, surfaces and interfaces yourself with <b>ASE</b>, the Atomic Simulation
+Environment you met in the tutorials, and see them in 3D. Everything runs inside your browser: your code is not sent
+anywhere and no lab machine is used. When a structure looks right, download it as a POSCAR for VASP.</p>
+<div class="callout insight"><p><b>First run takes a little while.</b> The first time you press <i>Run</i>, the page downloads
+Python and ASE 3.30.0 (about 30 MB, through Pyodide 0.27.7) and starts them: about 10–20 s. After that
+a run takes a second or less, and the download is cached for your next visit. A laptop or desktop browser works best.</p></div>
+
+<h2 id="how">How it works</h2>
+<ol><li>Pick an exercise below and press <i>Put this in the code box</i>, or use <i>Quick build</i>.</li>
+<li>Press <i>Run</i> (or Ctrl+Enter in the code box). Whatever your code leaves in the variable <code>atoms</code> is shown.</li>
+<li>Read the numbers under the viewer: atom count, cell and the <b>shortest distance</b>. That last number catches most
+building mistakes.</li>
+<li>Change the code and run again. Download the structure when you are happy with it.</li></ol>
+
+<h2 id="build">Build</h2>
+<div class="bx-wrap">
+<div class="bx-left">
+<details class="bx-quick"><summary>Quick build (writes the ASE code for you)</summary>
+<form class="bx-form" autocomplete="off">
+<label>Crystal <select name="kind"><option value="fcc">fcc (Cu, Ni, Ag, Au, Al)</option><option value="bcc">bcc (Fe, W, Mo)</option><option value="hcp">hcp (Mg, Ti, Zn)</option><option value="diamond">diamond (Si, Ge, C)</option><option value="rocksalt">rock salt (MgO, NaCl)</option><option value="zincblende">zinc blende (GaAs, ZnS)</option></select></label>
+<label>Element(s) <input name="el" value="Cu" size="6" pattern="[A-Z][a-z]?([A-Z][a-z]?)?" title="One element (Cu) or two for rock salt / zinc blende (MgO)"></label>
+<label>a (Å) <input name="a" value="3.615" size="6" inputmode="decimal"></label>
+<label class="bx-hcp">c (Å) <input name="c" value="" size="6" inputmode="decimal" placeholder="ideal"></label>
+<label><input type="checkbox" name="cubic" checked> cubic cell</label>
+<label>Repeat <input name="n1" value="1" size="2"> × <input name="n2" value="1" size="2"> × <input name="n3" value="1" size="2"></label>
+<label>Surface <select name="surf"><option value="">none (bulk)</option><option value="1,0,0">(100)</option>
+<option value="1,1,0">(110)</option><option value="1,1,1">(111)</option></select></label>
+<label>cells thick <input name="layers" value="2" size="2" title="ASE counts unit cells along the surface normal, not atomic layers"></label>
+<label>vacuum (Å) <input name="vac" value="10" size="3"></label>
+<p><button type="submit">Write the code and run</button> <span class="bx-ferr" role="alert"></span></p>
+</form></details>
+<div class="bx-edit"><div class="fname">Your code <span class="bx-hint">the structure must end up in <code>atoms</code></span></div>
+<textarea class="bx-code-in" spellcheck="false" aria-label="ASE Python code" rows="14"></textarea></div>
+<p class="bx-btns"><button type="button" class="bx-run">Run</button>
+<button type="button" class="bx-reset">Start again</button>
+<span class="bx-status" role="status">Python is not loaded yet: it starts when you press Run.</span></p>
+<pre class="bx-out" aria-label="Output of your code"></pre>
+</div>
+<div class="bx-right">
+<figure class="mol"><div class="bx-view"><p class="bx-empty">Your structure appears here.</p></div>
+<div class="molbtns"></div><figcaption class="bx-info"></figcaption></figure>
+<p class="bx-dl" hidden>Download: <a class="bx-dl-poscar" download="POSCAR">POSCAR</a> ·
+<a class="bx-dl-xyz" download="structure.xyz">.xyz</a> · <a class="bx-dl-cif" download="structure.cif">.cif</a></p>
+</div></div>
+
+<h2 id="exercises">Exercises</h2>
+<p>Three crystals of different elements, then one interface. Run each one, compare with the <b>Check</b> line, then do
+<b>Your turn</b> before opening the answer. The lattice constants are room-temperature experimental values; PBE gives
+slightly larger values (about 1–2 %).</p>
+<section class="bx-ex" id="ex-cu"><h3>1 · Copper: an fcc metal</h3><p>Build the conventional cubic cell of copper, then make it eight times bigger.</p><div class="file"><div class="fname">Python (ASE)</div><pre class="bx-code">from ase.build import bulk
+
+atoms = bulk(&quot;Cu&quot;, &quot;fcc&quot;, a=3.615, cubic=True)
+print(len(atoms), &quot;atoms&quot;)</pre></div><p><button type="button" class="bx-load" data-ex="ex-cu">Put this in the code box</button></p><p class="bx-check"><b>Check:</b> 4 atoms in the cubic cell. The shortest Cu–Cu distance is a/√2 ≈ 2.556 Å.</p><p><b>Your turn:</b> Make a 2×2×2 supercell. How many atoms now?</p><details class="bx-ans"><summary>Show one answer</summary><pre>atoms = atoms * (2, 2, 2)      # 4 × 8 = 32 atoms; the shortest distance does not change</pre></details></section><section class="bx-ex" id="ex-si"><h3>2 · Silicon: the diamond structure</h3><p>Build silicon in the diamond structure and find the Si–Si bond length.</p><div class="file"><div class="fname">Python (ASE)</div><pre class="bx-code">from ase.build import bulk
+
+atoms = bulk(&quot;Si&quot;, &quot;diamond&quot;, a=5.431, cubic=True)
+print(len(atoms), &quot;atoms&quot;)</pre></div><p><button type="button" class="bx-load" data-ex="ex-si">Put this in the code box</button></p><p class="bx-check"><b>Check:</b> 8 atoms in the cubic cell. Each Si has 4 neighbours at a·√3/4 ≈ 2.352 Å.</p><p><b>Your turn:</b> Build the primitive cell instead (leave out cubic=True). How many atoms, and is the bond length the same?</p><details class="bx-ans"><summary>Show one answer</summary><pre>atoms = bulk(&quot;Si&quot;, &quot;diamond&quot;, a=5.431)     # 2 atoms, same 2.352 Å bond: same crystal, smaller cell</pre></details></section><section class="bx-ex" id="ex-mgo"><h3>3 · Magnesium oxide: an ionic rock-salt crystal</h3><p>Build MgO in the rock-salt structure: two elements on two interpenetrating fcc lattices.</p><div class="file"><div class="fname">Python (ASE)</div><pre class="bx-code">from ase.build import bulk
+
+atoms = bulk(&quot;MgO&quot;, &quot;rocksalt&quot;, a=4.212, cubic=True)
+print(atoms.get_chemical_formula())</pre></div><p><button type="button" class="bx-load" data-ex="ex-mgo">Put this in the code box</button></p><p class="bx-check"><b>Check:</b> 8 atoms (Mg4O4). The shortest Mg–O distance is a/2 ≈ 2.106 Å.</p><p><b>Your turn:</b> Cut an MgO(001) slab four cubic cells thick with 10 Å of vacuum on each side. How many atomic layers is that?</p><details class="bx-ans"><summary>Show one answer</summary><pre>from ase.build import surface
+atoms = surface(atoms, (0, 0, 1), layers=4, vacuum=10)
+# layers counts unit cells along the normal: 4 cubic cells = 8 atomic layers, 32 atoms (Mg16O16)</pre></details></section><section class="bx-ex" id="ex-itf"><h3>4 · An interface: copper on nickel(111)</h3><p>Stack 3 layers of Cu(111) on 3 layers of Ni(111). The two lattices differ by about 2.6 %, so they have to be strained to share one cell. periodic=True gives each slab its full cell height, so stack puts the copper one layer spacing above the nickel and the fcc stacking (ABC|ABC) carries on across the interface.</p><div class="file"><div class="fname">Python (ASE)</div><pre class="bx-code">from ase.build import fcc111, stack
+
+ni = fcc111(&quot;Ni&quot;, size=(1, 1, 3), a=3.524, periodic=True)
+cu = fcc111(&quot;Cu&quot;, size=(1, 1, 3), a=3.615, periodic=True)
+print(&quot;mismatch:&quot;, round(100 * (3.615 - 3.524) / 3.524, 1), &quot;%&quot;)
+
+atoms = stack(ni, cu, maxstrain=None)   # maxstrain=None: accept the strain, both cells meet in the middle
+atoms.center(vacuum=10, axis=2)         # 10 Å of vacuum above and below the slab</pre></div><p><button type="button" class="bx-load" data-ex="ex-itf">Put this in the code box</button></p><p class="bx-check"><b>Check:</b> 6 atoms (Cu3Ni3) in a hexagonal cell, about 2.52 Å in plane; Ni at the bottom, Cu on top. The shortest distance is about 2.50 Å, which is also the Cu–Ni distance across the interface. If it is far shorter, layers overlap.</p><p><b>Your turn:</b> Put silver on the nickel instead: fcc111(&quot;Ag&quot;, size=(1, 1, 3), a=4.086, periodic=True). What is the mismatch now, and what does the shared cell do to the silver?</p><details class="bx-ans"><summary>Show one answer</summary><pre># mismatch = 100 * (4.086 - 3.524) / 3.524 = 15.9 %
+# The shared cell is the average: nickel is stretched by about 8 % and silver squeezed by about 7 %.
+# A real Ag/Ni interface needs a larger in-plane supercell whose sizes match (a coincidence cell).</pre></details></section>
+
+<h2 id="next">From here to VASP</h2>
+<ul><li>The POSCAR you download is ready for VASP, but it has no POTCAR, INCAR or KPOINTS: build those as in the tutorials.</li>
+<li>A slab or interface needs relaxing before you trust any energy from it; fix the bottom layers as the surface tutorials show.</li>
+<li>The same code runs unchanged on your laptop or the cluster after <code>pip install ase</code>; see the
+<a href="tools-ase.html">ASE guide</a>.</li></ul>
+<p class="fnote">Python runs in your browser through Pyodide 0.27.7 (MPL-2.0), loaded from cdn.jsdelivr.net;
+ASE 3.30.0 (LGPL-2.1) is installed from PyPI. If the page stops responding (for example an endless loop in your
+code), reload it.</p>
+<script src="assets/builder.js?v=be1ee16ef0" defer></script>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>
