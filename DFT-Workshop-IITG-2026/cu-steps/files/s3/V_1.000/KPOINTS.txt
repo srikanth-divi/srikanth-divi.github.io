@@ -1,4 +1,4 @@
-Gamma-centred mesh; use the converged mesh from pt_bulk_conv
+Gamma-centred mesh; use the converged mesh from stage 2
 0
 Gamma
 16 16 16

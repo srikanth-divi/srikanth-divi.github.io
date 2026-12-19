@@ -131,7 +131,7 @@ details.tryans .term .bar{background:#16202b}
 details.tryans pre.note{margin:0 0 .5rem;color:#8b949e;font:inherit;font-style:italic;white-space:pre-wrap}
 figure.diagram{margin:1rem 0;text-align:center}
 @media print{section.level.locked .lvl-body{display:block}.lvl-lock{display:none!important}}
-/* login, session locks, timetable (auth.js) */
+/* login, session locks, Workshop Schedule (auth.js) */
 .ws-guard main{visibility:hidden}
 main.ws-is-locked>*:not(h1):not(.sub):not(#ws-locked){display:none!important}
 .ws-user{color:var(--hdr-fg);margin-left:auto;padding:0 .4rem;font-size:.9rem}
@@ -654,3 +654,13 @@ table.codes ul{margin:0;padding-left:1rem}table.codes li{margin:.12rem 0}
 [data-theme] .vf-sum .col span{color:#1b2330}
 @media (max-width:980px){.vf-main{grid-template-columns:1fr}.vf-folder{position:static}.vf-body{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.vf *{animation:none!important;transition:none!important}.vf-dos .dosline{stroke-dashoffset:0}}
+
+/* lecture slides viewer (slides.html) and the Slides link on the Workshop Schedule */
+a.slides-link{display:inline-block;margin-left:.4em;font-size:.85em;font-weight:600;padding:.05em .55em;border:1px solid currentColor;border-radius:999px;text-decoration:none;white-space:nowrap}
+.sl-pick{display:flex;flex-wrap:wrap;gap:.4em .8em;margin:.2em 0 1em}
+.sl-pick a{padding:.2em .7em;border-radius:999px;border:1px solid var(--line,#ccc);text-decoration:none}
+.sl-pick a[aria-current]{font-weight:700;border-color:currentColor}
+.sl-pages{display:flex;flex-direction:column;gap:14px;max-width:1100px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.sl-page{width:100%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);border-radius:4px;overflow:hidden}
+.sl-page canvas{display:block;width:100%;height:auto;pointer-events:none}
+@media print{#ws-slides{display:none!important}html[data-page="slides"] main::after{content:"The lecture slides are for viewing on the workshop website only."}}

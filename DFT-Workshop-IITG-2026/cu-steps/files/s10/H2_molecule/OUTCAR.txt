@@ -9,7 +9,7 @@
 
 
  INCAR:
-   SYSTEM = D4 Pd1/Cu(111) + H
+   SYSTEM = H on Cu(111) p(3x3)
    PREC = Accurate
    ENCUT = 450
    GGA = PE
@@ -141,7 +141,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  11.97, 11.97, 11.97 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  23.94, 23.94, 23.94 a.u.
 
- SYSTEM =  D4 Pd1/Cu(111) + H                      
+ SYSTEM =  H on Cu(111) p(3x3)                      
  POSCAR =  H2 in a 15 A cubic box, H-H 0.75 A along
 
  Startparameter for this run:

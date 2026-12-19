@@ -10,7 +10,7 @@
 
 
  INCAR:
-   SYSTEM = D8 Cu fcc conventional 4-atom cell, SCF
+   SYSTEM = Cu fcc conventional 4-atom cell, SCF
    PREC = Accurate
    ENCUT = 450
    EDIFF = 1E-7
@@ -272,7 +272,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  12.80, 12.80, 12.80 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  25.61, 25.61, 25.61 a.u.
 
- SYSTEM =  D8 Cu fcc conventional 4-atom cell, SCF 
+ SYSTEM =  Cu fcc conventional 4-atom cell, SCF 
  POSCAR =  Cu fcc conventional cubic cell (4 atoms)
 
  Startparameter for this run:

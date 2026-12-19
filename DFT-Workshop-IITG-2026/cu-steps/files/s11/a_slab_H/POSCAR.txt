@@ -1,4 +1,4 @@
-H on Cu(111) p(3x3) fcc hollow, relaxed (D4 H_fcc CONTCAR); kept: Cu+H
+H on Cu(111) p(3x3) fcc hollow, relaxed (stage-10 H_fcc CONTCAR); kept: Cu+H
 1.0
   7.7128332941  0.0000000000  0.0000000000
   3.8564166470  6.6795095678  0.0000000000

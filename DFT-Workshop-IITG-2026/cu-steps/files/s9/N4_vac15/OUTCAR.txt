@@ -9,7 +9,7 @@
 
 
  INCAR:
-   SYSTEM = D3 Cu(111) p(1x1)
+   SYSTEM = Cu(111) p(1x1)
    PREC = Accurate
    ENCUT = 450
    EDIFF = 1E-7
@@ -139,7 +139,7 @@ The dynamic configuration has the point symmetry D_3d.
 
  
  
- KPOINTS: Gamma-centred 16x16x1 (D3 spec; 1 k-poin
+ KPOINTS: Gamma-centred 16x16x1 (1 k-poin
 
 Automatic generation of k-mesh.
  Grid dimensions read from file:
@@ -250,7 +250,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  11.64, 11.64, 11.71 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  23.28, 23.28, 23.42 a.u.
 
- SYSTEM =  D3 Cu(111) p(1x1)                       
+ SYSTEM =  Cu(111) p(1x1)                       
  POSCAR =  Cu(111) p(1x1) 4 layers, vacuum gap 15.0
 
  Startparameter for this run:
@@ -452,7 +452,7 @@ Coulomb truncation method
 
 
  
- k-points in units of 2pi/SCALE and weight: Gamma-centred 16x16x1 (D3 spec; 1 k-poin
+ k-points in units of 2pi/SCALE and weight: Gamma-centred 16x16x1 (1 k-poin
    0.00000000  0.00000000  0.00000000       0.004
    0.02431013 -0.01403546  0.00000000       0.023
    0.04862027 -0.02807092  0.00000000       0.023
@@ -484,7 +484,7 @@ Coulomb truncation method
   -0.14586080  0.19649646  0.00000000       0.023
   -0.14586080  0.22456739  0.00000000       0.023
  
- k-points in reciprocal lattice and weights: Gamma-centred 16x16x1 (D3 spec; 1 k-poin
+ k-points in reciprocal lattice and weights: Gamma-centred 16x16x1 (1 k-poin
    0.00000000  0.00000000  0.00000000       0.004
    0.06250000  0.00000000  0.00000000       0.023
    0.12500000  0.00000000  0.00000000       0.023

@@ -1,7 +1,7 @@
 #!/bin/bash
 # make_potcars.sh POTDIR [top folder] : write a POTCAR into every run folder that has a POTCAR.spec.
 #   POTDIR is your licensed potpaw_PBE.64 directory (it holds Au/POTCAR, Cu/POTCAR, ...).
-#   bash tools/make_potcars.sh /path/to/potpaw_PBE.64          (run from the au_inputs folder)
+#   bash make_potcars.sh /path/to/potpaw_PBE.64          (run from the cu_steps folder)
 # The same command works on Param Kamrupa and Param Utkarsh; only the POTDIR path differs.
 # Each POTCAR is built in the order of the 'datasets:' line and then checked against the POSCAR
 # species line (line 6), so a POTCAR that does not belong to its POSCAR is refused, not written.

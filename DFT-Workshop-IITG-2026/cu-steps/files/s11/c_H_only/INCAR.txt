@@ -1,4 +1,4 @@
-# D4 slab protocol: PBE, ENCUT 450, ISMEAR 1 / 0.10, ISPIN 2, dipole correction; static on the relaxed H_fcc geometry
+# slab protocol: PBE, ENCUT 450, ISMEAR 1 / 0.10, ISPIN 2, dipole correction; static on the relaxed H_fcc geometry
 PREC = Accurate
 ENCUT = 450
 GGA = PE

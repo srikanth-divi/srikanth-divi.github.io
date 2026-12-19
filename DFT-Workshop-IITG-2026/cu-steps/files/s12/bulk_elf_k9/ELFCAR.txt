@@ -1,4 +1,4 @@
-D8 Cu fcc conventional cell, ELF        
+Cu fcc conventional cell, ELF        
    1.0000000000000000     
      3.635864    0.000000    0.000000
      0.000000    3.635864    0.000000

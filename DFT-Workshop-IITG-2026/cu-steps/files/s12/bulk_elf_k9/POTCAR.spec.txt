@@ -1,0 +1,4 @@
+# POTCAR is licensed and not included. Build it here with:
+#   bash make_potcars.sh /path/to/potpaw_PBE.64 .
+library: potpaw_PBE.64
+datasets: Cu

@@ -1,0 +1,5 @@
+Gamma-centred 5x5x1 for p(3x3) (as the H_fcc relaxation)
+0
+Gamma
+5 5 1
+0 0 0

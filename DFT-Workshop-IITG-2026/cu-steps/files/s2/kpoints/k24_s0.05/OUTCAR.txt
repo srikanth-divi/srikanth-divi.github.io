@@ -9,7 +9,7 @@
 
 
  INCAR:
-   SYSTEM = D2 Cu/Pd bulk
+   SYSTEM = Cu fcc bulk
    PREC = Accurate
    ENCUT = 450
    EDIFF = 1E-7
@@ -1004,7 +1004,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  11.64, 11.64, 11.64 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  23.28, 23.28, 23.28 a.u.
 
- SYSTEM =  D2 Cu/Pd bulk                           
+ SYSTEM =  Cu fcc bulk                           
  POSCAR =  Cu fcc at a0(PBE) = 3.6358644829 A      
 
  Startparameter for this run:
@@ -3609,8 +3609,9 @@ Coulomb truncation method
       2       4.2201      2.00000
       3       4.5012      2.00000
       4       4.5240      2.00000
+      5       5.3457      2.00000
 
-········ 5777 lines not shown here: the whole file is in the stage zip ········
+········ 5776 lines not shown here: the whole file is in the stage zip ········
 
       5       5.8193      2.00000
       6       8.9620      0.00000

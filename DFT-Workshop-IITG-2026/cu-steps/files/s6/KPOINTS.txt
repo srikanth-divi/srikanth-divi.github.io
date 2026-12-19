@@ -1,4 +1,4 @@
-Cu band path L-G-X-U|K-G (same fcc path as Si), 60 points per segment
+Cu band path L-G-X-U|K-G, 60 points per segment
 60
 Line-mode
 Reciprocal

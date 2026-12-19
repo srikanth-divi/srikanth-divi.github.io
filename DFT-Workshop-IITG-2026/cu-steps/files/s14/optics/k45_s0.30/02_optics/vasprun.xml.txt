@@ -9,7 +9,7 @@
   <i name="time" type="string">20:36:39 </i>
  </generator>
  <incar>
-  <i type="string" name="SYSTEM">D8 Cu fcc bulk optics, LOPTICS</i>
+  <i type="string" name="SYSTEM">Cu fcc bulk optics, LOPTICS</i>
   <i type="int" name="ISTART">     1</i>
   <i type="string" name="PREC">Accurate</i>
   <i type="string" name="ALGO">Exact</i>
@@ -2793,8 +2793,9 @@
    <v>       0.00026337 </v>
    <v>       0.00026337 </v>
    <v>       0.00026337 </v>
+   <v>       0.00026337 </v>
 
-········ 84987 lines not shown here: the whole file is in the stage zip ········
+········ 84986 lines not shown here: the whole file is in the stage zip ········
 
        <r>    61.5023     0.8432    37.3856 </r>
        <r>    61.5265     0.8471    37.4061 </r>

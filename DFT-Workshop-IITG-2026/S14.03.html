@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="S14.03"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T15 · Reaction barriers: nudged elastic band and the climbing image — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=e011afd939">
+<link rel="stylesheet" href="assets/style.css?v=dd98446dcf">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=e011afd939" defer></script>
-<script src="assets/config.js?v=e011afd939"></script>
-<script src="assets/auth.js?v=e011afd939" defer></script>
+<script src="assets/site.js?v=dd98446dcf" defer></script>
+<script src="assets/config.js?v=dd98446dcf"></script>
+<script src="assets/auth.js?v=dd98446dcf" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
 <div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
-<nav><a href="index.html">Timetable</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (instructor only for now)</a><a href="vasp-flow.html">↳ How a VASP run works (instructor only)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<nav><a href="index.html">Workshop Schedule</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Copper, Step by Step (instructor only for now)</a><a href="vasp-flow.html">↳ How a VASP run works (instructor only)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
 <main id="main" tabindex="-1"><h1>T15 · Reaction barriers: nudged elastic band and the climbing image</h1>
 
 <p class="meta">Tutorial T15 · Day 3, hands-on session from 14:00 IST · Basic · about 10 min · inputs in <code>WS_in/tutorials/D3/S14/S14.03/</code></p>
@@ -590,11 +590,11 @@ LCHARG = .FALSE.</pre></div><p class="fnote">No POSCAR in the top folder: each i
 # tools/make_potcar.sh builds POTCAR from your own potpaw_PBE.64 copy ($POTDIR) in the order below
 # and checks each TITEL; a sha256 that differs only means your library copy is a different release.
 #
-# Cu     TITEL &#x27;PAW_PBE Cu 22Jun2005&#x27;, ENMAX 295.446 eV. Why: standard Cu set (3d10 4s1, 11 e), the set used for the completed Cu a0 reference (ch07/ref_Cu_bulk_eos_for_a0)
-# H      TITEL &#x27;PAW_PBE H 15Jun2001&#x27;, ENMAX 250.0 eV. Why: standard H set
+# Cu     TITEL &#x27;PAW_PBE Cu &lt;date&gt;&#x27;, ENMAX 295.446 eV. Why: standard Cu set (3d10 4s1, 11 e), the set used for the completed Cu a0 reference (ch07/ref_Cu_bulk_eos_for_a0)
+# H      TITEL &#x27;PAW_PBE H &lt;date&gt;&#x27;, ENMAX 250.0 eV. Why: standard H set
 library: potpaw_PBE.64
 datasets: Cu H
-titel: PAW_PBE Cu 22Jun2005 | PAW_PBE H 15Jun2001
+titel: PAW_PBE Cu &lt;date&gt; | PAW_PBE H &lt;date&gt;
 sha256: b64dae53834dc113c0e23e6a6d919c9f23446fffbe5b6a1a7c48410998f6f67d c7c1440066f80b3689496d8a45f8df6af183c40e59b514734edddfaa6840a3be</pre></div><p class="fnote">POTCAR itself is licensed and not shown: this file names the PAW datasets, in POSCAR order, and <code>make_potcars.sh</code> / <code>tools/make_potcar.sh</code> builds POTCAR from your own library.</p><div class="file k-sh "><div class="fname"><span class="fn">deps.env</span><span class="fkind">bash</span><button type="button" class="fcopy" aria-label="Copy deps.env">Copy</button></div><pre># dependencies of D5/cu111/04_neb_climb_r3 (paths relative to this folder)
 DEPENDS=&quot;../03_neb_plain&quot;
 CONTCAR_FROM=&quot;&quot;
@@ -666,9 +666,14 @@ so its top image can miss the saddle on either side. Here it overshot by 0.14 eV
 0.11 eV below a gas-like H<sub>2</sub> held about 3 Å above the surface. Measured from the gas-like start, the same kind of start as
 on Cu(111), the barrier is 0.24 eV. Pd therefore halves the barrier, from 0.48 to 0.24 eV, the role a
 single-atom alloy is designed for. Always check that two barriers share the same kind of initial state before you compare them.</p>
-<p><b>What these numbers are not.</b> They are electronic energies (E<sub>0</sub>) with no zero-point correction. A frequency run at the
-climbing image, which must show exactly one imaginary mode, has not been done yet; until it is, the saddle point is assumed, not proven.
-The Cu(111) band is sharply kinked at the climbing image, and its initial state is constrained (H<sub>2</sub> held 3.0 Å above the surface).</p>
+<p><b>Is the climbing image a saddle point?</b> A spin-polarized single point at each climbing image gives zero moment and the same
+energy (to 0.1 meV), so the non-spin-polarized runs are justified. The frequency check (H atoms displaced, slab fixed) finds the
+expected imaginary H–H stretch at both climbing images (936i and 888i cm⁻¹), but also a second imaginary mode: 302i cm⁻¹ on Cu(111),
+where H<sub>2</sub> slides along its axis, and 155i cm⁻¹ on Pd<sub>1</sub>, where it tilts. A true saddle has exactly one. So these
+barriers are upper estimates until the transition state is refined along the second mode. With zero-point energies (real modes only)
+the barriers fall to 0.43 eV (Cu) and 0.25 eV (Pd<sub>1</sub>, from bound H<sub>2</sub>);
+both are provisional for the same reason. The Cu(111) band is sharply kinked at the climbing image, and its initial state is
+constrained (H<sub>2</sub> held 3.0 Å above the surface).</p>
 <div class="callout insight"><p class="ci-tag"><span aria-hidden="true">&#128161;</span> Key insight</p><p><b>Never mix versions.</b> These runs used VASP 6.4.3; the adsorption energies of earlier tutorials used 6.5.1. Differences are
 taken only within one set.</p></div>
 
@@ -680,11 +685,13 @@ taken only within one set.</p></div>
 <h3>If your number is off</h3><div class="callout pitfall"><p class="ci-tag"><span aria-hidden="true">&#9888;</span> Common pitfalls</p><ul><li>The highest image is an end point → the end states were not relaxed, or the images were interpolated through atoms.</li>
 <li>Images bunch near one end → spring too weak or a poor starting path.</li>
 <li>The climbing image is not the highest image, or VTST does not report it "at an extrema" → the climb has not converged.</li>
-<li>Two barriers compared from different kinds of initial state → measure both from the same reference first.</li></ul>
+<li>Two barriers compared from different kinds of initial state → measure both from the same reference first.</li>
+<li>More than one imaginary frequency at the climbing image → it is not a first-order saddle; refine it (dimer, or a new band) and check again.</li></ul>
 </div>
 <details class="answer"><summary>Show the reference answer</summary><div>E(FS) − E(IS) = −132.98990935 − (−132.50340556) = −0.4865 eV (downhill). Climbing image − IS = −132.02173631 − (−132.50340556) = 0.48 eV
 on Cu(111); 0.35 eV on Pd1/Cu(111) from the bound H2*, 0.24 eV from a gas-like H2 start. The plain band&#x27;s highest image was 0.62 eV on Cu(111).
-E0 values, no ZPE; the saddle still needs a frequency check.
+E0 values. The frequency check finds two imaginary modes at each climbing image, so the saddle is not yet verified;
+ZPE-corrected (provisional): 0.43 eV (Cu), 0.25 eV (Pd1, from bound H2).
 </div></details>
 <h3>Further reading</h3><ul class="refs"><li>Henkelman, Graeme et al. (2000). <i>A climbing image nudged elastic band method for finding saddle points and minimum energy paths</i>. The Journal of Chemical Physics, 113, 9901–9904. <a href="https://doi.org/10.1063/1.1329672">doi:10.1063/1.1329672</a></li><li>Henkelman, Graeme and Jónsson, Hannes (2000). <i>Improved tangent estimate in the nudged elastic band method for finding minimum energy paths and saddle points</i>. The Journal of Chemical Physics, 113, 9978–9985. <a href="https://doi.org/10.1063/1.1323224">doi:10.1063/1.1323224</a></li><li>Hammer, B. and Nørskov, J.K. (1995). <i>Electronic factors determining the reactivity of metal surfaces</i>. Surface Science, 343, 211–220. <a href="https://doi.org/10.1016/0039-6028(96)80007-0">doi:10.1016/0039-6028(96)80007-0</a></li></ul>
 

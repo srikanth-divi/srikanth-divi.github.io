@@ -15,7 +15,7 @@
 set -o pipefail
 
 # ---- 1. compiler, MPI and libraries (as in the tested Param Kamrupa script) ----
-source /home/apps/spack/share/spack/setup-env.sh
+source ${SPACK_ROOT:-/home/apps/spack}/share/spack/setup-env.sh   # Param Kamrupa's system Spack
 spack load gcc@12.2.0/zkcsjla
 spack load nvhpc/75eg7nk
 module load mpi/openmpi-cuda              # the OpenMPI your VASP executable was built with

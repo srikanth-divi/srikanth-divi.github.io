@@ -1,6 +1,6 @@
 // Login, session locks, "finished" buttons, the time-aware front page and the instructor view.
 // The back end (a Google Apps Script web app) checks passwords and keeps progress; this file only asks it.
-// WS_CONFIG (assets/config.js, written by build_site.py) holds the back-end URL and the timetable.
+// WS_CONFIG (assets/config.js, written by build_site.py) holds the back-end URL and the Workshop Schedule.
 (function () {
   var C = window.WS_CONFIG || {};
   var KEY = "ws2026-auth";
@@ -105,7 +105,7 @@
         '<p><b>Hidden from participants.</b> Only the instructor account sees this page. Release it in the ' +
         '<a href="instructor.html#review-release">Release tab</a> of the instructor page.</p>' :
         "<p><b>&#128274; Not released yet.</b> The instructor opens this page during the workshop.</p>" +
-        '<p><a href="roadmap.html">Workshop Roadmap</a> · <a href="index.html">Back to the timetable</a></p>'), main.children[1] || null);
+        '<p><a href="roadmap.html">Workshop Roadmap</a> · <a href="index.html">Back to the Workshop Schedule</a></p>'), main.children[1] || null);
     }
   }
   document.addEventListener("click", function (e) {
@@ -242,7 +242,7 @@
       var box = el("div", { id: "ws-locked", class: "callout need" },
         "<p><b>&#128274; Not open yet.</b> This page belongs to the session <i>" + esc(S[slotOf(page)].title) + "</i>. " + why + "</p>" +
         (nxt && !b.time ? "<p>Your next page: " + link(nxt) + "</p>" : "") +
-        '<p><a href="tutorials.html">See all tutorials</a> · <a href="index.html">Back to the timetable</a></p>');
+        '<p><a href="tutorials.html">See all tutorials</a> · <a href="index.html">Back to the Workshop Schedule</a></p>');
       main.insertBefore(box, main.children[1] || null);
     }
     // 2. the "finished" box at the end of a page
@@ -262,7 +262,7 @@
         gateButton(box);
       }
     });
-    // 3. timetable marks (front page)
+    // 3. Workshop Schedule marks (front page)
     document.querySelectorAll("[data-ws-page]").forEach(function (lnk) {
       var p = lnk.getAttribute("data-ws-page");
       lnk.classList.toggle("ws-done-p", done.indexOf(p) >= 0);
@@ -314,7 +314,7 @@
     if (e.target.matches && e.target.matches("input.ready")) document.querySelectorAll(".ws-done:not(.is-done)").forEach(gateButton);
   });
 
-  // ------------------------------------------------------------ the front page: where are we in the timetable?
+  // ------------------------------------------------------------ the front page: where are we in the Workshop Schedule?
   function istNow() {
     var q = new URLSearchParams(location.search).get("now");       // e.g. ?now=2026-12-18T14:40 for a rehearsal
     if (q) return { date: q.slice(0, 10), time: q.slice(11, 16) };
@@ -415,7 +415,7 @@
     }
     if (a && a.exp > Date.now()) {
       if (a.registered === false && a.role !== "admin") return askDetails(a);
-      msg.innerHTML = "You are logged in as <b>" + esc(a.user) + "</b>. <a href=\"index.html\">Go to the timetable</a>.";
+      msg.innerHTML = "You are logged in as <b>" + esc(a.user) + "</b>. <a href=\"index.html\">Go to the Workshop Schedule</a>.";
     }
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -524,7 +524,7 @@
       menu.forEach(function (g) { g[1].forEach(function (x) { all.push(x[0]); }); });
       box.innerHTML = '<p class="fnote">A hidden tab disappears from the menus of every participant, and its page shows ' +
         "<i>Not released yet</i>. You still see it, marked <span class=\"ws-hid-key\">hidden</span>. Changes reach participants the next time " +
-        "a page of theirs loads (within a minute on an open page). The timetable is always open.</p>" +
+        "a page of theirs loads (within a minute on an open page). The Workshop Schedule is always open.</p>" +
         '<div class="rv-tools"><button type="button" class="btn" data-all="1">Release everything</button>' +
         '<button type="button" class="btn alt" data-all="0">Hide everything</button><span class="rl-msg fnote">' + esc(msg || "") + "</span></div>" +
         menu.map(function (g) {
@@ -854,6 +854,12 @@
     if (admin && (look === "classic" || look === "single")) { try { sessionStorage.setItem(LOOK, look); } catch (e) {} }
     viewBar(a);
     if (page === "instructor") { release(a); reveal(); return instructorPage(a); }
+    if (page === "slides") {               // lecture slides: assets/slides.js draws them once it has the login
+      release(a); reveal();
+      window.WSAPI = { call: call, auth: a };
+      document.dispatchEvent(new Event("ws-api-ready"));
+      return;
+    }
     if ((C.instructorOnly || []).indexOf(page) >= 0) {          // instructor-only pages: nothing for other accounts
       if (!admin) document.querySelector("main").innerHTML = "<p>This page is for the instructor account.</p>";
       release(a); reveal(); return;

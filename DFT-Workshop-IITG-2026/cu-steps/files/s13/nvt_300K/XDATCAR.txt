@@ -1,4 +1,4 @@
-D8 Cu fcc 3x3x3 supercell, NVT AIMD 300 
+Cu fcc 3x3x3 supercell, NVT AIMD 300 
             1
     10.907593    0.000000    0.000000
      0.000000   10.907593    0.000000

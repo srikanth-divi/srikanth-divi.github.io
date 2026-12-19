@@ -9,7 +9,7 @@
 
 
  INCAR:
-   SYSTEM = D8 H on Cu(111) p(3x3) fcc hollow, ELF
+   SYSTEM = H on Cu(111) p(3x3) fcc hollow, ELF
    PREC = Accurate
    ENCUT = 450
    GGA = PE
@@ -329,7 +329,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  11.64, 11.64, 11.71 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  23.28, 23.28, 23.42 a.u.
 
- SYSTEM =  D8 H on Cu(111) p(3x3) fcc hollow, ELF  
+ SYSTEM =  H on Cu(111) p(3x3) fcc hollow, ELF  
  POSCAR =  H on Cu(111) p(3x3) fcc hollow, relaxed 
 
  Startparameter for this run:

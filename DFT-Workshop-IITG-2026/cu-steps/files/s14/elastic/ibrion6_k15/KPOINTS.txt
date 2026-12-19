@@ -1,0 +1,5 @@
+Gamma-centred 15x15x15 on the 4-atom cubic cell
+0
+Gamma
+15 15 15
+0 0 0

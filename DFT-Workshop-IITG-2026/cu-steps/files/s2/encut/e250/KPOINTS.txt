@@ -1,0 +1,5 @@
+Gamma-centred 16x16x16 (the reference mesh of the a0 run)
+0
+Gamma
+16 16 16
+0 0 0

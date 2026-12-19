@@ -1,4 +1,4 @@
-# workshop protocol D4: PBE, ENCUT 450, ISMEAR 1 / 0.10 (as the a0 reference), 15 A vacuum, EDIFFG -0.02
+# workshop protocol: PBE, ENCUT 450, ISMEAR 1 / 0.10 (as the a0 reference), 15 A vacuum, EDIFFG -0.02
 PREC = Accurate
 ENCUT = 450
 GGA = PE

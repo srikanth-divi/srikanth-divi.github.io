@@ -9,7 +9,7 @@ NSW = 0
 IBRION = -1
 LWAVE = .FALSE.
 LCHARG = .FALSE.
-# slabs: NELM 300 (as D3)
+# slabs: NELM 300
 NELM = 300
 LVHAR = .TRUE.
 IDIPOL = 3

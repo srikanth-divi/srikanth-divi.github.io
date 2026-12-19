@@ -10,7 +10,7 @@
 
 
  INCAR:
-   SYSTEM = D8 isolated Cu atom in a 15x16x17 A box (cohesive energy)
+   SYSTEM = isolated Cu atom in a 15x16x17 A box (cohesive energy)
    PREC = Accurate
    ENCUT = 450
    EDIFF = 1E-6
@@ -134,7 +134,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  11.97, 11.64, 11.74 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  23.94, 23.27, 23.47 a.u.
 
- SYSTEM =  D8 isolated Cu atom in a 15x16x17 A box 
+ SYSTEM =  isolated Cu atom in a 15x16x17 A box 
  POSCAR =  Cu atom at the centre of a 15 x 16 x 17 
 
  Startparameter for this run:

@@ -10,7 +10,7 @@
 
 
  INCAR:
-   SYSTEM = D8 Cu fcc 3x3x3 supercell with one vacancy, relaxation (fixed cell)
+   SYSTEM = Cu fcc 3x3x3 supercell with one vacancy, relaxation (fixed cell)
    PREC = Accurate
    ENCUT = 450
    EDIFF = 1E-6
@@ -623,7 +623,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  12.19, 12.19, 12.19 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  24.39, 24.39, 24.39 a.u.
 
- SYSTEM =  D8 Cu fcc 3x3x3 supercell with one vacan
+ SYSTEM =  Cu fcc 3x3x3 supercell with one vacan
  POSCAR =  Cu fcc 3x3x3 supercell minus atom 1 (107
 
  Startparameter for this run:

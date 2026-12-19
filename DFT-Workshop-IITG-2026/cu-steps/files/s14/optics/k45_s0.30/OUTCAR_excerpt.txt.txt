@@ -15,7 +15,7 @@
 74762:  frequency dependent      REAL DIELECTRIC FUNCTION (independent particle, no local field effects) density-density
 75166:  frequency dependent IMAGINARY DIELECTRIC FUNCTION (independent particle, no local field effects) current-current
 75570:  frequency dependent      REAL DIELECTRIC FUNCTION (independent particle, no local field effects) current-current
-12:   SYSTEM = D8 Cu fcc bulk optics, LOPTICS
+12:   SYSTEM = Cu fcc bulk optics, LOPTICS
 14:   ENCUT = 500
 17:   ALGO = Exact
 19:   NBANDS = 24
@@ -26,7 +26,7 @@
 27:   NEDOS = 4000
 4838:   k-points           NKPTS =   2300   k-points in BZ     NKDIM =   2300   number of bands    NBANDS=     24
 4839:   number of dos      NEDOS =   4000   number of ions     NIONS =      1
-4850: SYSTEM =  D8 Cu fcc bulk optics, LOPTICS          
+4850: SYSTEM =  Cu fcc bulk optics, LOPTICS          
 4864:   ENCUT  =  500.0 eV  36.75 Ry    6.06 a.u.   4.69  4.69  4.69*2*pi/ulx,y,z
 4911:   ISMEAR =     0;   SIGMA  =   0.30  broadening in eV -4-tet -1-fermi 0-gaus
 4912:   EFERMI_NEDOS =   21; number of points for ismear=-14 and -15

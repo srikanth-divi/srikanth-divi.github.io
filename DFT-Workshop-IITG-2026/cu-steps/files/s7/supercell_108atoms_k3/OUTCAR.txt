@@ -10,7 +10,7 @@
 
 
  INCAR:
-   SYSTEM = D8 Cu fcc 3x3x3 conventional supercell (108 atoms), SCF
+   SYSTEM = Cu fcc 3x3x3 conventional supercell (108 atoms), SCF
    PREC = Accurate
    ENCUT = 450
    EDIFF = 1E-7
@@ -431,7 +431,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  12.19, 12.19, 12.19 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  24.39, 24.39, 24.39 a.u.
 
- SYSTEM =  D8 Cu fcc 3x3x3 conventional supercell (
+ SYSTEM =  Cu fcc 3x3x3 conventional supercell (
  POSCAR =  Cu fcc 3x3x3 conventional supercell, 108
 
  Startparameter for this run:

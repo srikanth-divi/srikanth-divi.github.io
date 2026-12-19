@@ -9,7 +9,7 @@
 
 
  INCAR:
-   SYSTEM = D8 Cu fcc primitive, ENCUT scan
+   SYSTEM = Cu fcc primitive, ENCUT scan
    PREC = Accurate
    ENCUT = 300
    EDIFF = 1E-7
@@ -464,7 +464,7 @@ Automatic generation of k-mesh.
    NGX,Y,Z   is equivalent  to a cutoff of  10.35, 10.35, 10.35 a.u.
    NGXF,Y,Z  is equivalent  to a cutoff of  20.69, 20.69, 20.69 a.u.
 
- SYSTEM =  D8 Cu fcc primitive, ENCUT scan         
+ SYSTEM =  Cu fcc primitive, ENCUT scan         
  POSCAR =  Cu fcc primitive at a0(PBE) = 3.63586448
 
  Startparameter for this run:
