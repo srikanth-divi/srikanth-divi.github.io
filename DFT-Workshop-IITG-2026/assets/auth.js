@@ -75,7 +75,12 @@
   // The back end sends the hidden list with every progress answer; until it arrives the build's default list holds.
   // The page design is the instructor's choice for everyone (Review > Design); the back end sends it with every answer.
   function design(d) { if (d && window.wsSetDesign) window.wsSetDesign(d); }
-  function hiddenList(a) { return Array.isArray(a && a.hidden) ? a.hidden : (C.hiddenDefault || []); }
+  function hiddenList(a) {
+    var h = Array.isArray(a && a.hidden) ? a.hidden : (C.hiddenDefault || []);
+    var known = (a && Array.isArray(a.releasable)) ? a.releasable : [];       // pages the back end can release
+    var wait = (C.needsServer || []).filter(function (p) { return known.indexOf(p) < 0 && h.indexOf(p) < 0; });
+    return h.concat(wait);                                                   // a new page stays hidden until the back end knows it
+  }
   function pidOf(href) { var m = /^([\w.\-]+)\.html(?:[#?].*)?$/.exec(href || ""); return m ? m[1] : null; }
   function release(a) {
     var only = C.instructorOnly || [], hid = hiddenList(a).concat(only);    // instructor-only pages: never in a participant's menu
