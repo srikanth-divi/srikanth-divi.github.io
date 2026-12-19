@@ -28,19 +28,24 @@ function b64bytes(s) {
 }
 
 async function fetchPdf(api, slot, status) {
-  const parts = [];
-  let n = 1, size = 0;
-  for (let i = 0; i < n; i++) {
-    status(n > 1 ? `Loading the slides… part ${i + 1} of ${n}` : "Loading the slides…");
+  // part 0 tells how many parts there are; the rest are fetched at the same time
+  const one = async (i) => {
     const r = await api.call("slides", { token: api.auth.token, slot, part: i });
     if (r.auth === false) { const e = new Error("auth"); e.auth = true; throw e; }
     if (!r.ok) throw new Error(r.error || "The server could not send the slides.");
-    n = r.parts; size = r.size;
-    parts.push(b64bytes(r.data));
-  }
+    return r;
+  };
+  status("Loading the slides… this can take up to a minute.");
+  const r0 = await one(0);
+  const n = r0.parts, size = r0.size;
+  let got = 1;
+  if (n > 1) status(`Loading the slides… part 1 of ${n} received.`);
+  const rest = await Promise.all(Array.from({ length: n - 1 }, (_, k) => one(k + 1).then((r) => {
+    got++; status(`Loading the slides… part ${got} of ${n} received.`); return r;
+  })));
   const all = new Uint8Array(size);
   let o = 0;
-  for (const p of parts) { all.set(p, o); o += p.length; }
+  for (const r of [r0, ...rest]) { const b = b64bytes(r.data); all.set(b, o); o += b.length; }
   return all;
 }
 
@@ -51,8 +56,8 @@ async function show(api) {
     return;
   }
   const meta = SL[slot];
-  say(picker(slot) + `<h2>${esc(meta.title)}</h2><p class="fnote sl-note">${meta.pages} slides. For viewing here only: ` +
-      "please do not copy or pass them on.</p><p class=\"sl-status\" role=\"status\"></p><div class=\"sl-pages\"></div>");
+  say(picker(slot) + `<h2>${esc(meta.title)}</h2><p class="fnote sl-note">${meta.pages} slides.</p>` +
+      "<p class=\"sl-status\" role=\"status\"></p><div class=\"sl-pages\"></div>");
   const st = box.querySelector(".sl-status"), host = box.querySelector(".sl-pages");
   const status = (t) => { st.textContent = t; };
   let bytes;
