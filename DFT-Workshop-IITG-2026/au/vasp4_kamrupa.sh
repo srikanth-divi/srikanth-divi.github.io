@@ -9,7 +9,7 @@
 # vasp4_kamrupa.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
 #   cd <run folder>        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
 #   sbatch vasp4.sh          (copied into the folder under that name)
-# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules; vasp_std if vasp_gam is not built), vasp_ncl when INCAR has
 # LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
 # More cores for a big cell: raise --cpus-per-task (up to the 48 cores of one node).
 set -o pipefail
@@ -43,6 +43,8 @@ done
 EXE=vasp_std
 if sed -n 3p KPOINTS | grep -qi '^g' && sed -n 4p KPOINTS | grep -Eq '^ *1 +1 +1 *$'; then EXE=vasp_gam; fi
 if grep -Eqi '^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T' INCAR; then EXE=vasp_ncl; fi
+# no vasp_gam build? vasp_std runs a Gamma-only KPOINTS correctly too (just a little slower)
+if [ "$EXE" = vasp_gam ] && [ ! -x "$VASP_DIR/bin/vasp_gam" ]; then echo "note: vasp_gam not built here; using vasp_std"; EXE=vasp_std; fi
 VASP="$VASP_DIR/bin/$EXE"
 [ -x "$VASP" ] || { echo "ERROR: $VASP not found; check VASP_DIR"; exit 1; }
 MPI="$(which mpirun)"

@@ -120,7 +120,7 @@ python tools/au_analysis_p2.py results.tsv a0.json analysis/ ." type="button">Co
 # vasp4_kamrupa.sh : run VASP in THIS folder on Param Kamrupa (1 MPI rank x 4 OpenMP threads = 4 cores).
 #   cd &lt;run folder&gt;        (it must hold INCAR, KPOINTS, POSCAR and POTCAR)
 #   sbatch vasp4.sh          (copied into the folder under that name)
-# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules), vasp_ncl when INCAR has
+# The script picks vasp_gam when KPOINTS is Gamma-only (atoms, molecules; vasp_std if vasp_gam is not built), vasp_ncl when INCAR has
 # LSORBIT = .TRUE. (spin-orbit coupling), otherwise vasp_std.
 # More cores for a big cell: raise --cpus-per-task (up to the 48 cores of one node).
 set -o pipefail
@@ -154,6 +154,8 @@ done
 EXE=vasp_std
 if sed -n 3p KPOINTS | grep -qi &#x27;^g&#x27; &amp;&amp; sed -n 4p KPOINTS | grep -Eq &#x27;^ *1 +1 +1 *$&#x27;; then EXE=vasp_gam; fi
 if grep -Eqi &#x27;^ *(LSORBIT|LNONCOLLINEAR) *= *\.?T&#x27; INCAR; then EXE=vasp_ncl; fi
+# no vasp_gam build? vasp_std runs a Gamma-only KPOINTS correctly too (just a little slower)
+if [ &quot;$EXE&quot; = vasp_gam ] &amp;&amp; [ ! -x &quot;$VASP_DIR/bin/vasp_gam&quot; ]; then echo &quot;note: vasp_gam not built here; using vasp_std&quot;; EXE=vasp_std; fi
 VASP=&quot;$VASP_DIR/bin/$EXE&quot;
 [ -x &quot;$VASP&quot; ] || { echo &quot;ERROR: $VASP not found; check VASP_DIR&quot;; exit 1; }
 MPI=&quot;$(which mpirun)&quot;
