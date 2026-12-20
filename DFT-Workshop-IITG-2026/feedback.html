@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="feedback"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop feedback — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=a24a16d3dd">
+<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
+try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
+<script src="assets/site.js?v=a24a16d3dd" defer></script>
+<script src="assets/config.js?v=a24a16d3dd"></script>
+<script src="assets/auth.js?v=a24a16d3dd" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Workshop Schedule</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Master Copper</a><a href="aimd-tutorial.html">AIMD Tutorial (water)</a><a href="builder.html">Structure Builder (ASE)</a><a href="vasp-flow.html">How a VASP run works</a><a href="vasp-dashboard.html">VASP workflow dashboard (20 stages)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div><a href="feedback.html" class=on>Feedback</a></nav></header>
+<main id="main" tabindex="-1"><h1>Workshop feedback</h1><p class="sub">Tell us what worked and what to change: your answers go to the organisers only.</p>
+<style>
+.fbk{--fb-bg:#0f172a;--fb-card:#1e293b;--fb-line:#334155;--fb-text:#f8fafc;--fb-muted:#94a3b8;--fb-y:#facc15;--fb-y2:#eab308;
+ color:var(--fb-text);background:radial-gradient(circle at top right,#1e293b,#0f172a 70%);border-radius:18px;padding:1.4rem 1.2rem 2rem;margin:1rem 0}
+.fbk *{box-sizing:border-box}
+.fbk-head{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;background:linear-gradient(135deg,#1e293b,#0f172a);
+ border:1px solid var(--fb-line);border-top:4px solid var(--fb-y);border-radius:16px;padding:1.3rem 1.5rem;margin-bottom:1.2rem}
+.fbk-head h2{margin:0;color:#fff;font-size:1.45rem}.fbk-head h2 span{color:var(--fb-y)}
+.fbk-head p{color:var(--fb-muted);margin:.35rem 0 0;font-size:.95rem}
+.fbk-badges{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.75rem}
+.fbk-badge{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);color:var(--fb-y);font-size:.78rem;font-weight:600;padding:.15rem .6rem;border-radius:999px}
+.fbk-buddy{display:flex;flex-direction:column;align-items:center;background:rgba(15,23,42,.75);border:1px solid var(--fb-line);border-radius:14px;
+ padding:.7rem 1rem;min-width:150px;text-align:center;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.fbk-buddy.pop{transform:scale(1.12)}
+.fbk-mood{font-size:.82rem;font-weight:600;color:var(--fb-y);margin-top:.2rem}
+.fbk-card{background:var(--fb-card);border:1px solid var(--fb-line);border-radius:14px;padding:1.3rem 1.5rem;margin-bottom:1.1rem}
+.fbk-card h3{font-size:1.1rem;color:var(--fb-y);margin:0 0 .2rem}
+.fbk-desc{color:var(--fb-muted);font-size:.88rem;margin:0 0 1rem}
+.fbk-q{padding:.9rem 0;border-top:1px solid rgba(51,65,85,.7)}.fbk-q:first-of-type{border-top:none;padding-top:.2rem}
+.fbk-ql{display:block;font-weight:600;font-size:.97rem;margin-bottom:.6rem;color:#f1f5f9}
+.fbk-rate{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.fbk-rb{appearance:none;background:var(--fb-bg);border:1.5px solid var(--fb-line);border-radius:10px;padding:.55rem .3rem;color:var(--fb-muted);cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;gap:.25rem;transition:all .18s ease;font:inherit}
+.fbk-rb:hover,.fbk-rb:focus-visible{border-color:var(--fb-y);color:#fff;transform:translateY(-2px)}
+.fbk-rb.on{background:rgba(250,204,21,.16);border-color:var(--fb-y);color:var(--fb-y);box-shadow:0 0 0 2px rgba(250,204,21,.25);transform:translateY(-2px)}
+.fbk-rn{font-weight:700;font-size:.95rem}.fbk-rt{font-size:.72rem;text-align:center;line-height:1.2}
+.fbk-pills{display:flex;flex-wrap:wrap;gap:.5rem}
+.fbk-pill{background:var(--fb-bg);border:1.5px solid var(--fb-line);color:#cbd5e1;padding:.45rem .9rem;border-radius:999px;font-size:.86rem;font-weight:500;cursor:pointer;
+ transition:all .16s ease;font:inherit}
+.fbk-pill:hover,.fbk-pill:focus-visible{border-color:var(--fb-y);color:#fff}
+.fbk-pill.on{background:var(--fb-y);border-color:var(--fb-y);color:#0f172a;font-weight:700}
+.fbk textarea{width:100%;min-height:85px;background:var(--fb-bg);border:1.5px solid var(--fb-line);border-radius:10px;padding:.7rem .85rem;color:#f8fafc;
+ font:inherit;font-size:.92rem;resize:vertical}
+.fbk textarea:focus{outline:none;border-color:var(--fb-y)}
+.fbk-count{color:var(--fb-muted);font-size:.75rem;text-align:right;margin-top:.2rem}
+.fbk-actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-top:1.3rem}
+.fbk-send{background:linear-gradient(135deg,#facc15,#eab308);color:#0f172a;border:none;border-radius:12px;padding:.8rem 1.5rem;font-size:1rem;font-weight:750;cursor:pointer;
+ box-shadow:0 6px 20px rgba(250,204,21,.3)}
+.fbk-send:hover{transform:translateY(-2px)}.fbk-send:disabled{opacity:.6;cursor:wait;transform:none}
+.fbk-sec{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:12px;padding:.75rem 1.1rem;font-size:.9rem;font-weight:600;cursor:pointer}
+.fbk-sec:hover{background:#334155}
+.fbk-msg{font-weight:600;color:var(--fb-y)}.fbk-msg.err{color:#fca5a5}
+.fbk-sum{margin-top:1.3rem;background:var(--fb-bg);border:2px solid var(--fb-y);border-radius:14px;padding:1.3rem}
+.fbk-sum h3{color:var(--fb-y);margin:0 0 .3rem}
+.fbk-sum pre{background:#1e293b;padding:.9rem;border-radius:8px;font-size:.84rem;color:#e2e8f0;overflow-x:auto;white-space:pre-wrap;margin-top:.7rem}
+.fbk-pop{position:fixed;pointer-events:none;z-index:9999;display:flex;flex-direction:column;align-items:center;
+ animation:fbkUp 1.35s cubic-bezier(.22,1,.36,1) forwards;will-change:transform,opacity}
+.fbk-cap{background:rgba(15,23,42,.92);color:#facc15;border:1px solid #facc15;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:2px;white-space:nowrap}
+@keyframes fbkUp{0%{opacity:0;transform:translate(-50%,0) scale(.3) rotate(-12deg)}20%{opacity:1;transform:translate(-50%,-25px) scale(1.15) rotate(8deg)}
+ 70%{opacity:1;transform:translate(-50%,-85px) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-135px) scale(.85) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.fbk-pop{display:none}.fbk-buddy,.fbk-rb,.fbk-pill{transition:none}.fbk-buddy.pop{transform:none}}
+@media (max-width:600px){.fbk{padding:1rem .6rem}.fbk-rate{gap:.3rem}.fbk-rt{font-size:.62rem}.fbk-head,.fbk-card{padding:1.1rem}}
+</style>
+<p class="lead">Five minutes, fourteen questions. Your answers go straight to the organisers and shape the next workshop.
+Only question 1 is required; skip anything you like.</p>
+<div class="fbk">
+<div class="fbk-head"><div><h2><span aria-hidden="true">&#9889;</span> DFT, VASP &amp; HPC workshop feedback</h2>
+<p>Click a rating or an answer; the spark reacts to every response.</p>
+<div class="fbk-badges"><span class="fbk-badge">DFT theory &amp; convergence</span><span class="fbk-badge">VASP inputs &amp; workflows</span>
+<span class="fbk-badge">HPC &amp; hands-on</span><span class="fbk-badge">Material &amp; delivery</span></div></div>
+<div class="fbk-buddy" id="fbk-buddy" aria-hidden="true"><div id="fbk-buddy-face"></div><div class="fbk-mood" id="fbk-mood">Ready for feedback!</div></div></div>
+<form id="fbk-form" novalidate>
+<section class="fbk-card"><h3>1. Overall experience and delivery</h3><p class="fbk-desc">Pace, explanations and structure.</p><div class="fbk-q"><span class="fbk-ql" id="fbk-l-overall">Overall, how satisfied are you with the workshop?</span><div class="fbk-rate" data-q="overall" role="group" aria-labelledby="fbk-l-overall"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-delivery">Instructor delivery, clarity of explanations and handling of questions</span><div class="fbk-rate" data-q="delivery" role="group" aria-labelledby="fbk-l-delivery"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-pace">How were the pace and the balance of theory and hands-on?</span><div class="fbk-pills" data-q="pace" role="group" aria-labelledby="fbk-l-pace"><button type="button" class="fbk-pill" aria-pressed="false" data-val="Too fast / overloaded" data-score="2">Too fast / overloaded</button><button type="button" class="fbk-pill" aria-pressed="false" data-val="Too theoretical" data-score="3">Too theoretical</button><button type="button" class="fbk-pill" aria-pressed="false" data-val="Spot-on balance" data-score="5">Spot-on balance</button><button type="button" class="fbk-pill" aria-pressed="false" data-val="Too slow" data-score="3">Too slow</button></div></div></section><section class="fbk-card"><h3>2. DFT: theory, convergence and accuracy</h3><p class="fbk-desc">Kohn–Sham ideas, k-points, cut-offs, functionals and what you can compute.</p><div class="fbk-q"><span class="fbk-ql" id="fbk-l-dft_basics">Clarity of DFT fundamentals and convergence testing (ENCUT, k-points, smearing, functionals)</span><div class="fbk-rate" data-q="dft_basics" role="group" aria-labelledby="fbk-l-dft_basics"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-dft_flows">Usefulness of the property workflows (relaxation, SCF, DOS/bands, surfaces and adsorption, AIMD)</span><div class="fbk-rate" data-q="dft_flows" role="group" aria-labelledby="fbk-l-dft_flows"></div></div></section><section class="fbk-card"><h3>3. VASP: inputs, tags and analysis</h3><p class="fbk-desc">The four input files, the tags that matter, errors and the analysis tools.</p><div class="fbk-q"><span class="fbk-ql" id="fbk-l-vasp_files">Understanding the VASP input files (POSCAR, POTCAR, KPOINTS, INCAR) and key tags (ISMEAR, IBRION, ISIF, NELM, EDIFF)</span><div class="fbk-rate" data-q="vasp_files" role="group" aria-labelledby="fbk-l-vasp_files"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-vasp_debug">Confidence in diagnosing VASP convergence errors and using post-processing tools (VESTA, VASPKIT, ASE, pymatgen)</span><div class="fbk-rate" data-q="vasp_debug" role="group" aria-labelledby="fbk-l-vasp_debug"></div></div></section><section class="fbk-card"><h3>4. HPC: running on the cluster</h3><p class="fbk-desc">Job scripts, MPI and parallel tags, and how the cluster behaved.</p><div class="fbk-q"><span class="fbk-ql" id="fbk-l-hpc_jobs">Clarity of job submission (Slurm), environment modules and VASP parallel tags (NCORE, KPAR)</span><div class="fbk-rate" data-q="hpc_jobs" role="group" aria-labelledby="fbk-l-hpc_jobs"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-hpc_access">How smooth were cluster access, queue waits and node performance during the workshop?</span><div class="fbk-rate" data-q="hpc_access" role="group" aria-labelledby="fbk-l-hpc_access"></div></div></section><section class="fbk-card"><h3>5. Hands-on sessions and material</h3><p class="fbk-desc">Live exercises, input decks, handouts and scripts.</p><div class="fbk-q"><span class="fbk-ql" id="fbk-l-labs">Quality of the hands-on exercises and the help during live runs</span><div class="fbk-rate" data-q="labs" role="group" aria-labelledby="fbk-l-labs"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-deliverables">Usefulness of the material (slides, input templates, Slurm scripts, handouts, this website)</span><div class="fbk-rate" data-q="deliverables" role="group" aria-labelledby="fbk-l-deliverables"></div></div><div class="fbk-q"><span class="fbk-ql" id="fbk-l-ready">After this workshop, how ready are you to run your own VASP jobs on a cluster?</span><div class="fbk-pills" data-q="ready" role="group" aria-labelledby="fbk-l-ready"><button type="button" class="fbk-pill" aria-pressed="false" data-val="Ready to run independently" data-score="5">Ready to run independently</button><button type="button" class="fbk-pill" aria-pressed="false" data-val="Ready with the templates" data-score="4">Ready with the templates</button><button type="button" class="fbk-pill" aria-pressed="false" data-val="Need a bit more practice" data-score="3">Need a bit more practice</button><button type="button" class="fbk-pill" aria-pressed="false" data-val="Still stuck on basics" data-score="2">Still stuck on basics</button></div></div></section><section class="fbk-card"><h3>6. Your comments (optional)</h3><p class="fbk-desc">Highlights, rough spots, and what to cover next time.</p>
+<div class="fbk-q"><label class="fbk-ql" for="fbk-best">Which lecture, demo, tutorial or handout helped you most?</label>
+<textarea id="fbk-best" maxlength="700" placeholder="e.g. the Master Copper tutorial, the convergence plots, the Slurm script walkthrough"></textarea><div class="fbk-count" id="fbk-best-n">0 / 700</div></div>
+<div class="fbk-q"><label class="fbk-ql" for="fbk-next">What was confusing, or which advanced topics should we cover next?</label>
+<textarea id="fbk-next" maxlength="700" placeholder="e.g. hybrid functionals, NEB barriers, phonons, machine-learned force fields"></textarea><div class="fbk-count" id="fbk-next-n">0 / 700</div></div>
+</section>
+<div class="fbk-actions"><button type="submit" class="fbk-send" id="fbk-send">&#9889; Send my feedback</button>
+<button type="button" class="fbk-sec" id="fbk-json">Download a copy (.json)</button>
+<button type="button" class="fbk-sec" id="fbk-csv">Download a copy (.csv)</button></div>
+<p class="fbk-msg" id="fbk-msg" role="status" aria-live="polite"></p>
+</form>
+<div class="fbk-sum" id="fbk-sum" hidden><h3>&#9889; Thank you! Your answers</h3><p class="fbk-desc">This is what was sent (one line per answer).</p><pre id="fbk-sum-pre"></pre></div>
+</div>
+<script>window.FBK_Q = {"workshop": "DFT, VASP and HPC hands-on workshop", "scale": ["Poor", "Fair", "Good", "Great", "Superb"], "ratings": [["overall", "Overall, how satisfied are you with the workshop?", "Overall"], ["delivery", "Instructor delivery, clarity of explanations and handling of questions", "Delivery"], ["dft_basics", "Clarity of DFT fundamentals and convergence testing (ENCUT, k-points, smearing, functionals)", "DFT basics"], ["dft_flows", "Usefulness of the property workflows (relaxation, SCF, DOS/bands, surfaces and adsorption, AIMD)", "DFT workflows"], ["vasp_files", "Understanding the VASP input files (POSCAR, POTCAR, KPOINTS, INCAR) and key tags (ISMEAR, IBRION, ISIF, NELM, EDIFF)", "VASP inputs"], ["vasp_debug", "Confidence in diagnosing VASP convergence errors and using post-processing tools (VESTA, VASPKIT, ASE, pymatgen)", "VASP debugging"], ["hpc_jobs", "Clarity of job submission (Slurm), environment modules and VASP parallel tags (NCORE, KPAR)", "HPC jobs"], ["hpc_access", "How smooth were cluster access, queue waits and node performance during the workshop?", "Cluster access"], ["labs", "Quality of the hands-on exercises and the help during live runs", "Hands-on"], ["deliverables", "Usefulness of the material (slides, input templates, Slurm scripts, handouts, this website)", "Material"]], "choices": [["pace", "How were the pace and the balance of theory and hands-on?", "Pace"], ["ready", "After this workshop, how ready are you to run your own VASP jobs on a cluster?", "Readiness"]]};</script>
+<script>
+(function () {
+  var Q = window.FBK_Q, PAGE = "feedback", MAXC = 2000;
+  var form = document.getElementById("fbk-form"); if (!form) return;
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // An original "spark" face (not a cartoon character): a round yellow face with a lightning bolt on top.
+  function face(s, size) {
+    s = Number(s) || 4; size = size || 56;
+    var g = '<path d="M50 2 L41 20 L49 20 L44 33 L60 14 L51 14 L56 2 Z" fill="#facc15" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>' +
+            '<circle cx="50" cy="60" r="31" fill="#facc15" stroke="#1e293b" stroke-width="2.5"/>';
+    var e;
+    if (s === 1) e = '<path d="M35 51 L43 59 M43 51 L35 59 M57 51 L65 59 M65 51 L57 59" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>' +
+                     '<path d="M38 77 Q50 67 62 77" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>';
+    else if (s === 2) e = '<circle cx="39" cy="55" r="4.2" fill="#1e293b"/><circle cx="61" cy="55" r="4.2" fill="#1e293b"/>' +
+                     '<path d="M33 46 L44 50 M67 46 L56 50" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>' +
+                     '<path d="M41 76 Q50 70 59 76" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>';
+    else if (s === 3) e = '<circle cx="39" cy="55" r="4.6" fill="#1e293b"/><circle cx="61" cy="55" r="4.6" fill="#1e293b"/>' +
+                     '<path d="M41 73 L59 73" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>';
+    else if (s === 4) e = '<circle cx="39" cy="54" r="5" fill="#1e293b"/><circle cx="40.8" cy="52.2" r="1.7" fill="#fff"/>' +
+                     '<circle cx="61" cy="54" r="5" fill="#1e293b"/><circle cx="62.8" cy="52.2" r="1.7" fill="#fff"/>' +
+                     '<path d="M38 69 Q50 81 62 69" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>';
+    else e = '<path d="M32 56 Q39 47 46 56 M54 56 Q61 47 68 56" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>' +
+             '<path d="M36 67 Q50 87 64 67 Z" fill="#1e293b"/><path d="M42 74 Q50 80 58 74 Q55 80 50 80 Q45 80 42 74 Z" fill="#f97316"/>';
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 95" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + g + e + '</svg>';
+  }
+  var MOOD = {1: "Ouch (1/5)", 2: "Hmm… (2/5)", 3: "Okay (3/5)", 4: "Happy (4/5)", 5: "Brilliant! (5/5)"};
+  var SCALE = Q.scale, ans = {};
+  var buddyFace = document.getElementById("fbk-buddy-face"), buddyText = document.getElementById("fbk-mood"), buddy = document.getElementById("fbk-buddy");
+  buddyFace.innerHTML = face(4, 66);
+  function updateBuddy(s, t) {
+    buddyFace.innerHTML = face(s, 66); buddyText.textContent = t || MOOD[s] || "";
+    buddy.classList.remove("pop"); void buddy.offsetWidth; buddy.classList.add("pop");
+  }
+  function pop(x, y, s) {
+    if (calm) return;
+    var n = s >= 5 ? 5 : s >= 4 ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("div");
+      p.className = "fbk-pop";
+      p.style.left = (x + (Math.random() - .5) * 95) + "px";
+      p.style.top = (y + (Math.random() - .5) * 24) + "px";
+      p.style.animationDelay = (i * .06) + "s";
+      p.innerHTML = face(s, s === 5 ? 52 : 44) + (i === 0 ? '<span class="fbk-cap">' + MOOD[s] + "</span>" : "");
+      document.body.appendChild(p);
+      setTimeout(function (q) { return function () { q.remove(); }; }(p), 1450);
+    }
+  }
+  function where(e, el) { var r = el.getBoundingClientRect(); return [e.clientX || r.left + r.width / 2, e.clientY || r.top]; }
+  document.querySelectorAll(".fbk-rate").forEach(function (row) {
+    var key = row.getAttribute("data-q");
+    for (var s = 1; s <= 5; s++) (function (s) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "fbk-rb"; b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", s + " of 5, " + SCALE[s - 1]);
+      b.innerHTML = face(s, 32) + '<span class="fbk-rn">' + s + '</span><span class="fbk-rt">' + SCALE[s - 1] + "</span>";
+      b.addEventListener("click", function (e) {
+        row.querySelectorAll(".fbk-rb").forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+        b.classList.add("on"); b.setAttribute("aria-pressed", "true");
+        ans[key] = s; var w = where(e, b); pop(w[0], w[1], s); updateBuddy(s);
+      });
+      row.appendChild(b);
+    })(s);
+  });
+  document.querySelectorAll(".fbk-pills").forEach(function (g) {
+    var key = g.getAttribute("data-q");
+    g.querySelectorAll(".fbk-pill").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        g.querySelectorAll(".fbk-pill").forEach(function (x) { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+        b.classList.add("on"); b.setAttribute("aria-pressed", "true");
+        ans[key] = b.getAttribute("data-val");
+        var s = Number(b.getAttribute("data-score")) || 4, w = where(e, b); pop(w[0], w[1], s); updateBuddy(s, ans[key]);
+      });
+    });
+  });
+  ["fbk-best", "fbk-next"].forEach(function (id) {
+    var t = document.getElementById(id), c = document.getElementById(id + "-n");
+    t.addEventListener("input", function () { c.textContent = t.value.length + " / " + t.maxLength; });
+    t.addEventListener("blur", function () {
+      if (t.value.trim().length > 2) { var r = t.getBoundingClientRect(); pop(r.left + r.width * .8, r.top + 10, 5); updateBuddy(5, "Thanks for the notes!"); }
+    });
+  });
+  function record() {
+    var lines = [], out = {};
+    Q.ratings.forEach(function (r) { if (ans[r[0]]) { out[r[0]] = { question: r[1], rating: ans[r[0]] }; lines.push(r[2] + ": " + ans[r[0]] + "/5"); } });
+    Q.choices.forEach(function (c) { if (ans[c[0]]) { out[c[0]] = { question: c[1], choice: ans[c[0]] }; lines.push(c[2] + ": " + ans[c[0]]); } });
+    var best = document.getElementById("fbk-best").value.trim(), next = document.getElementById("fbk-next").value.trim();
+    if (best) { out.best = { question: "Most helpful", text: best }; lines.push("Most helpful: " + best); }
+    if (next) { out.next = { question: "Confusing / cover next", text: next }; lines.push("Confusing or next: " + next); }
+    return { obj: { workshop: Q.workshop, submitted_at: new Date().toISOString(), responses: out }, comment: lines.join("\n").slice(0, MAXC) };
+  }
+  var msg = document.getElementById("fbk-msg");
+  function say(t, bad) { msg.textContent = t; msg.classList.toggle("err", !!bad); }
+  function auth() { try { return JSON.parse(localStorage.getItem("ws2026-auth") || "null"); } catch (e) { return null; } }
+  var C = window.WS_CONFIG || {}, a0 = auth();
+  if (a0 && a0.feedback && a0.feedback[PAGE]) say("You sent this form before. Sending it again replaces your earlier answers.");
+  if (a0 && a0.role === "admin") say("Instructor view: answers arrive in the Review tab of the instructor page, under “Workshop feedback”.");
+  function showSummary(rec) {
+    var box = document.getElementById("fbk-sum");
+    document.getElementById("fbk-sum-pre").textContent = rec.comment;
+    box.hidden = false; box.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!ans.overall) { say("Please rate question 1 (overall satisfaction) first.", true); document.querySelector('[data-q="overall"] .fbk-rb').focus(); return; }
+    var rec = record(), a = auth(), btn = document.getElementById("fbk-send");
+    var vote = ans.overall >= 4 ? "up" : ans.overall <= 2 ? "down" : "";
+    if (!C.backend || C.backend === "emulator" || !a || !a.token) {
+      say("This copy of the site is not connected to the organisers, so nothing was sent. Download a copy and email it to them.", true);
+      showSummary(rec); return;
+    }
+    btn.disabled = true; say("Sending…");
+    fetch(C.backend, { method: "POST", body: JSON.stringify({ action: "feedback", token: a.token, page: PAGE, vote: vote, comment: rec.comment }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        btn.disabled = false;
+        if (!r || !r.ok) {
+          var unk = r && /Unknown page/.test(r.error || "");
+          say(unk ? "The feedback form is not switched on yet at the organisers' end, so nothing was saved. Please download a copy below and email it to them."
+                  : (r && r.error) || "The server did not accept the answers. Please try again.", true);
+          showSummary(rec); return;
+        }
+        a.feedback = a.feedback || {}; a.feedback[PAGE] = { vote: vote, comment: rec.comment };
+        try { localStorage.setItem("ws2026-auth", JSON.stringify(a)); } catch (x) {}
+        say("Thank you! Your answers are saved. You can change them and send again at any time.");
+        showSummary(rec); updateBuddy(5, "Feedback saved!");
+        if (!calm) for (var i = 0; i < 6; i++) setTimeout(function () { pop(innerWidth * (.15 + Math.random() * .7), innerHeight * .55, 5); }, i * 110);
+      }, function () { btn.disabled = false; say("Could not reach the server. Check your connection and try again, or download a copy.", true); showSummary(rec); });
+  });
+  function save(name, type, text) {
+    var u = URL.createObjectURL(new Blob([text], { type: type })), l = document.createElement("a");
+    l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+  function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+  document.getElementById("fbk-json").addEventListener("click", function () { save("workshop-feedback.json", "application/json", JSON.stringify(record().obj, null, 2)); });
+  document.getElementById("fbk-csv").addEventListener("click", function () {
+    var rows = [["question key", "question", "answer"]], r = record().obj.responses;
+    Object.keys(r).forEach(function (k) { var v = r[k]; rows.push([k, v.question, v.rating != null ? v.rating : v.choice != null ? v.choice : v.text]); });
+    save("workshop-feedback.csv", "text/csv;charset=utf-8", rows.map(function (x) { return x.map(cell).join(","); }).join("\n"));
+  });
+})();
+</script>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>
