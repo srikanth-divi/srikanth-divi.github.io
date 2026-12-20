@@ -57,47 +57,18 @@ async function show(api) {
   }
   const meta = SL[slot];
   say(picker(slot) + `<h2>${esc(meta.title)}</h2><p class="fnote sl-note">${meta.pages} slides.</p>` +
-      "<p class=\"sl-status\" role=\"status\"></p><div class=\"sl-pages\"></div>");
-  const st = box.querySelector(".sl-status"), host = box.querySelector(".sl-pages");
-  const status = (t) => { st.textContent = t; };
-  let bytes;
-  try { bytes = await fetchPdf(api, slot, status); }
-  catch (e) {
-    if (e.auth) { localStorage.removeItem("ws2026-auth"); location.replace("login.html?next=" + encodeURIComponent("slides.html")); return; }
-    status(e.message === "Failed to fetch" || e.name === "AbortError" ? "Cannot reach the server. Check your internet connection and reload." : e.message);
-    return;
-  }
-  status("");
-  const doc = await pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
-  const first = await doc.getPage(1);
-  const vp1 = first.getViewport({ scale: 1 });
-  const ratio = vp1.height / vp1.width;
-  const holders = [];
-  for (let i = 1; i <= doc.numPages; i++) {
-    const h = document.createElement("div");
-    h.className = "sl-page";
-    h.style.aspectRatio = `${vp1.width} / ${vp1.height}`;
-    h.dataset.n = i;
-    h.setAttribute("aria-label", `Slide ${i} of ${doc.numPages}`);
-    host.appendChild(h);
-    holders.push(h);
-  }
-  const drawn = new Set();
-  async function draw(h) {
-    const i = +h.dataset.n;
-    if (drawn.has(i)) return;
-    drawn.add(i);
-    const page = await doc.getPage(i);
-    const w = h.clientWidth || 900, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const vp = page.getViewport({ scale: (w * dpr) / page.getViewport({ scale: 1 }).width });
-    const c = document.createElement("canvas");
-    c.width = Math.round(vp.width); c.height = Math.round(vp.height || vp.width * ratio);
-    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-    h.appendChild(c);
-  }
-  const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { draw(en.target); io.unobserve(en.target); } }),
-                                      { rootMargin: "600px 0px" });
-  holders.forEach((h) => io.observe(h));
+      "<p class=\"sl-status\" role=\"status\">Getting the slides…</p><div class=\"sl-frame\"></div>");
+  const st = box.querySelector(".sl-status"), host = box.querySelector(".sl-frame");
+  let r;
+  try { r = await api.call("slidelink", { token: api.auth.token, slot }); }
+  catch (e) { st.textContent = "Cannot reach the server. Check your internet connection and reload."; return; }
+  if (r.auth === false) { localStorage.removeItem("ws2026-auth"); location.replace("login.html?next=" + encodeURIComponent("slides.html?s=" + slot)); return; }
+  if (!r.ok) { st.textContent = r.error || "The server could not send the slides."; return; }
+  st.innerHTML = `<a class="btn" href="${esc(r.view)}" target="_blank" rel="noopener">Open the slides in Google Drive</a>`;
+  const f = document.createElement("iframe");
+  f.src = r.embed; f.title = meta.title + " (slides)"; f.loading = "lazy"; f.allow = "fullscreen";
+  f.style.cssText = "width:100%;height:80vh;border:1px solid #ccc;border-radius:6px";
+  host.appendChild(f);
 }
 
 // no right-click menu, drag or selection on the slides (a deterrent, not protection)
