@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en" class="ws-guard" data-page="aimd-tutorial"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIMD Tutorial — DFT Materials Science Workshop</title>
+<link rel="stylesheet" href="assets/style.css?v=9f8a390f85">
+<script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
+try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
+<script src="assets/site.js?v=9f8a390f85" defer></script>
+<script src="assets/config.js?v=9f8a390f85"></script>
+<script src="assets/auth.js?v=9f8a390f85" defer></script>
+<noscript><style>.ws-guard main{visibility:visible}</style></noscript>
+</head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
+<nav><a href="index.html">Workshop Schedule</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd on"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Master Copper</a><a href="aimd-tutorial.html" class=on aria-current="page">AIMD Tutorial (water)</a><a href="builder.html">Structure Builder (ASE)</a><a href="vasp-flow.html">How a VASP run works</a><a href="vasp-dashboard.html">VASP workflow dashboard (20 stages)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div></nav></header>
+<main id="main" tabindex="-1"><h1>AIMD Tutorial</h1><p class="sub">Ab initio molecular dynamics of liquid water, every step from the inputs to the analysed properties</p>
+<style>
+.cs-flow{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0 1rem;padding:0;list-style:none;counter-reset:c}
+.cs-flow li{display:flex;align-items:center}
+.cs-flow li+li:before{content:"\2192";color:var(--mut);margin-right:.35rem}
+.cs-flow a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;text-decoration:none;
+  color:var(--ink);background:var(--card);font-size:.88rem}
+.cs-flow a.done{border-color:var(--t-ok-b);background:var(--t-ok)}
+.cs-flow a.run{border-color:var(--t-warn-b);background:var(--t-warn)}
+.cs-flow a:hover{border-color:var(--acc)}
+.cs-swimwrap{overflow-x:auto;margin:.6rem 0 .3rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5rem}
+.cs-swim{display:block;min-width:900px;width:100%;height:auto;font-family:inherit}
+.cs-swim a:hover rect,.cs-swim a:focus rect{filter:brightness(.93)}
+.cs-flow.small a{font-size:.78rem;padding:.1rem .5rem}
+.cs-eq{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .9rem;margin:.5rem 0;overflow-x:auto}
+.cs-eq p{margin:.3rem 0}
+.cs-key{font-size:.82rem;color:var(--mut)}
+.cs-key span{display:inline-block;border-radius:999px;padding:0 .5rem;margin-right:.4rem}
+.cs-sec{border-top:2px solid var(--line);margin-top:2rem;padding-top:.6rem;scroll-margin-top:1rem}
+.cs-top{font-size:.82rem;float:right}
+.cs-shot{margin:1rem 0}.cs-shot img{width:100%;max-width:1000px;border:1px solid var(--line);border-radius:8px}
+.cs-shot figcaption{font-size:.9rem}
+.cs-fig img{max-width:640px;width:100%}
+.cs-status{display:inline-block;border-radius:999px;padding:0 .6rem;font-size:.8rem;margin-left:.4rem;vertical-align:middle}
+.cs-status.done{background:var(--t-ok);border:1px solid var(--t-ok-b)}.cs-status.run{background:var(--t-warn);border:1px solid var(--t-warn-b)}
+.cs-sec pre.py{max-height:22rem;overflow:auto}
+.cs-sec .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-sec .grid2>div{min-width:0}
+@media(max-width:820px){.cs-sec .grid2{grid-template-columns:minmax(0,1fr)}}.cs-sec pre{overflow-x:auto}
+</style><style>
+#cs-bar{position:sticky;top:var(--hdr,0);z-index:4;contain:inline-size;min-width:0;max-width:100%;background:var(--bg,#fff);border-bottom:1px solid var(--line);padding:.35rem 0 .2rem;margin:0 0 .6rem}
+#cs-bar ol{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.35rem;margin:0;padding:.25rem .3rem .45rem;list-style:none;scrollbar-width:thin}
+#cs-bar li{flex:0 0 auto;display:flex;align-items:center}
+#cs-bar li+li:before{content:"\2192";color:var(--mut);margin-right:.3rem}
+#cs-bar a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.18rem .65rem;text-decoration:none;color:var(--ink);
+  background:var(--card);font-size:.84rem;transition:box-shadow .2s,border-color .2s,background .2s}
+#cs-bar a.done{border-color:var(--t-ok-b);background:var(--t-ok)}
+#cs-bar a.run{border-color:var(--t-warn-b);background:var(--t-warn)}
+#cs-bar a:hover{border-color:#16a34a}
+#cs-bar a.sel{border:2px solid #16a34a;background:#d9fbe2;color:#064e1e;font-weight:700;
+  box-shadow:0 0 6px 2px rgba(255,196,0,.95),0 0 16px 6px rgba(255,170,0,.55);animation:csglow 2.2s ease-in-out infinite}
+@keyframes csglow{50%{box-shadow:0 0 9px 3px rgba(255,210,40,1),0 0 22px 9px rgba(255,170,0,.65)}}
+@media (prefers-reduced-motion:reduce){#cs-bar a.sel{animation:none}}
+html[data-theme=dark] #cs-bar a.sel{background:#0f3d22;color:#eafff0}
+.cs-barrow{display:flex;align-items:center;gap:.6rem;min-width:0}.cs-barrow ol{flex:1 1 0;min-width:0}
+#cs-all{flex:0 0 auto;font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:.15rem .5rem;cursor:pointer}
+html.cs-one section.cs-sec{display:none}
+html.cs-one section.cs-sec.cs-on{display:block;border-top:3px solid #16a34a}
+section.cs-sec{scroll-margin-top:calc(var(--hdr,0px) + 4rem)}
+.cs-pn{display:flex;justify-content:space-between;margin:1.4rem 0 .4rem;font-size:.9rem}
+.cs-concept{border:1px solid #c9b46a;background:linear-gradient(180deg,rgba(255,236,170,.25),rgba(255,255,255,0));border-radius:10px;padding:.5rem .9rem;margin:.6rem 0 .8rem}
+.cs-ctitle{font-weight:700;margin:.2rem 0 .3rem}
+.cs-concept .eqn{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,serif;font-size:1.05rem;background:var(--card);
+  border:1px solid var(--line);border-radius:6px;padding:.35rem .7rem;overflow-x:auto;white-space:nowrap}
+.cs-art img{width:100%;max-width:900px;border-radius:8px}
+.cs-topcell{margin:.6rem 0 1rem}
+.cs-dl{margin:1.2rem 0 1rem;padding:.7rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--panel,#f6f8fb)}.cs-dl h3,.cs-files h3{margin:.1rem 0 .4rem;font-size:1.05rem}.cs-dl p{margin:.3rem 0}.cs-fh{padding:0 1rem}.cs-files h3.cs-fh{padding-top:.6rem}
+.cs-files{border:1px solid var(--line);border-radius:10px;margin:.4rem 0 1rem;overflow:hidden}
+.cs-ftabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:var(--soft)}
+.cs-ftabs button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink);padding:.45rem 1rem;cursor:pointer;font-size:.9rem}
+.cs-ftabs button.on{background:var(--card);font-weight:700;box-shadow:inset 0 -3px 0 #16a34a}
+.cs-fbody,.cs-h5body{display:grid;grid-template-columns:minmax(12rem,17rem) minmax(0,1fr);min-height:22rem}
+.cs-flist,.cs-h5tree{list-style:none;margin:0;padding:.4rem;border-right:1px solid var(--line);max-height:34rem;overflow:auto;font-size:.84rem}
+.cs-flist li.dir{color:var(--mut);font-size:.76rem;margin:.5rem 0 .1rem;word-break:break-all}
+.cs-flist button,.cs-h5tree button{display:flex;justify-content:space-between;gap:.4rem;width:100%;text-align:left;border:1px solid transparent;
+  background:transparent;color:var(--ink);border-radius:5px;padding:.12rem .35rem;cursor:pointer;font-family:var(--mono,monospace);font-size:.82rem}
+.cs-flist button:hover,.cs-h5tree button:hover{border-color:var(--line)}
+.cs-flist button.on,.cs-h5tree button.on{border-color:#16a34a;background:#e7f9ec}
+html[data-theme=dark] .cs-flist button.on,html[data-theme=dark] .cs-h5tree button.on{background:#123d22}
+.cs-flist .sz,.cs-h5tree .sz{color:var(--mut);font-size:.72rem;white-space:nowrap}
+.cs-h5tree ul{list-style:none;padding-left:.8rem;margin:0}
+.cs-fview,.cs-h5out{padding:.5rem .7rem;min-width:0}
+.cs-fhead{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.4rem}
+.cs-3dbtn{font-size:.8rem;border:1px solid #16a34a;background:var(--card);color:var(--ink);border-radius:5px;padding:.1rem .5rem;cursor:pointer}
+.cs-ftext{max-height:30rem;overflow:auto;font-size:.78rem;white-space:pre;margin:0}
+.cs-fimg{max-width:100%}
+.cs-plot{width:100%;max-width:720px;height:auto;border:1px solid var(--line);border-radius:6px;margin:.3rem 0}
+.cs-heat{image-rendering:pixelated;width:100%;max-width:640px;height:auto;border:1px solid var(--line)}
+.cs-h5{border-top:2px solid var(--line);margin-top:2rem;padding-top:.6rem}
+.cs-h5 .cs-h5body{border:1px solid var(--line);border-radius:10px}
+@media(max-width:760px){.cs-fbody,.cs-h5body{grid-template-columns:minmax(0,1fr)}.cs-flist,.cs-h5tree{border-right:0;border-bottom:1px solid var(--line);max-height:14rem}}
+</style><style>
+.at-map{overflow-x:auto;margin:.6rem 0 .3rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5rem}
+.at-map svg{display:block;min-width:860px;width:100%;height:auto;font-family:inherit}
+.at-map a:hover rect,.at-map a:focus rect{filter:brightness(.93)}
+.at-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.at-hero video,.at-hero img{width:100%;border-radius:10px;border:1px solid var(--line);background:#000}
+@media(max-width:820px){.at-hero{grid-template-columns:minmax(0,1fr)}}
+.at-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin:.6rem 0}
+.at-kpis div{border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;background:var(--card)}
+.at-kpis b{display:block;font-size:1.25rem}.at-kpis span{font-size:.8rem;color:var(--mut)}
+.at-tags td:first-child{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.at-dl{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+</style>
+<p class="lead">One system, start to finish: <b>16 heavy-water molecules in a periodic box</b>, simulated with DFT forces for
+10 ps at 330 K. Each stage is one step of a real AIMD study, with the files, the command, what it printed, and the lines of the
+analysis script that produced the number. Every number comes from the workshop run, and both zips below let you repeat it.</p>
+<div class="at-dl"><a class="btn" href="aimd/water16_aimd_inputs.zip">Inputs: run it yourself (31 kB zip)</a>
+<a class="btn" href="aimd/water16_aimd_outputs_10ps.zip">Outputs of 10 ps + analysis (9 MB zip)</a>
+<a class="btn alt" href="aimd-results.html">AIMD results page (table, 3D viewer)</a></div>
+<div id="cs-flow"><h2>Workflow map</h2>
+<p>Five columns, left to right: set up, run, check, analyse, show. Click a box to open its stage (or use the bar below,
+which stays at the top while you scroll). Green: results shown; amber: running now.</p>
+<div class="at-map"><svg viewBox="0 0 1000 330" role="img" aria-label="AIMD workflow map: click a box to open its stage"><defs><marker id="atar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs><rect x="6" y="6" width="188" height="318" rx="12" fill="#0072B2" fill-opacity="0.08"/><text x="100.0" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#0072B2">Set up</text><rect x="206" y="6" width="188" height="318" rx="12" fill="#E69F00" fill-opacity="0.08"/><text x="300.0" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#E69F00">Run</text><rect x="406" y="6" width="188" height="318" rx="12" fill="#009E73" fill-opacity="0.08"/><text x="500.0" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#009E73">Check</text><rect x="606" y="6" width="188" height="318" rx="12" fill="#CC79A7" fill-opacity="0.08"/><text x="700.0" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#CC79A7">Analyse</text><rect x="806" y="6" width="188" height="318" rx="12" fill="#56B4E9" fill-opacity="0.08"/><text x="900.0" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#56B4E9">Show and extend</text><line x1="98" y1="84" x2="98" y2="92" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="98" y1="134" x2="98" y2="142" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><path d="M186,164.0 C206,164.0 194,64.0 208,64.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="298" y1="84" x2="298" y2="92" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="298" y1="134" x2="298" y2="142" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><path d="M386,164.0 C406,164.0 394,64.0 408,64.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="498" y1="84" x2="498" y2="92" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><path d="M586,114.0 C606,114.0 594,64.0 608,64.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="698" y1="84" x2="698" y2="92" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="698" y1="134" x2="698" y2="142" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="698" y1="184" x2="698" y2="192" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><path d="M786,214.0 C806,214.0 794,64.0 808,64.0" fill="none" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="898" y1="84" x2="898" y2="92" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><line x1="898" y1="134" x2="898" y2="142" stroke="#555" stroke-width="1.6" marker-end="url(#atar)"/><a href="#a0" data-s="a0"><rect x="10" y="44" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="22" y="69" font-size="14" fill="#1a1a1a"><tspan font-weight="700">0</tspan>  The system</text></a><a href="#a1" data-s="a1"><rect x="10" y="94" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="22" y="119" font-size="14" fill="#1a1a1a"><tspan font-weight="700">1</tspan>  Build the box</text></a><a href="#a2" data-s="a2"><rect x="10" y="144" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="22" y="169" font-size="14" fill="#1a1a1a"><tspan font-weight="700">2</tspan>  Inputs</text></a><a href="#a3" data-s="a3"><rect x="210" y="44" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="222" y="69" font-size="14" fill="#1a1a1a"><tspan font-weight="700">3</tspan>  Run leg 1</text></a><a href="#a4" data-s="a4"><rect x="210" y="94" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="222" y="119" font-size="14" fill="#1a1a1a"><tspan font-weight="700">4</tspan>  Restart legs</text></a><a href="#a5" data-s="a5"><rect x="210" y="144" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="222" y="169" font-size="14" fill="#1a1a1a"><tspan font-weight="700">5</tspan>  Monitor</text></a><a href="#a6" data-s="a6"><rect x="410" y="44" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="422" y="69" font-size="14" fill="#1a1a1a"><tspan font-weight="700">6</tspan>  Equilibration</text></a><a href="#a7" data-s="a7"><rect x="410" y="94" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="422" y="119" font-size="14" fill="#1a1a1a"><tspan font-weight="700">7</tspan>  Integrity</text></a><a href="#a8" data-s="a8"><rect x="610" y="44" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="622" y="69" font-size="14" fill="#1a1a1a"><tspan font-weight="700">8</tspan>  g(r)</text></a><a href="#a9" data-s="a9"><rect x="610" y="94" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="622" y="119" font-size="14" fill="#1a1a1a"><tspan font-weight="700">9</tspan>  H-bonds</text></a><a href="#a10" data-s="a10"><rect x="610" y="144" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="622" y="169" font-size="14" fill="#1a1a1a"><tspan font-weight="700">10</tspan>  Diffusion</text></a><a href="#a11" data-s="a11"><rect x="610" y="194" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="622" y="219" font-size="14" fill="#1a1a1a"><tspan font-weight="700">11</tspan>  VDOS</text></a><a href="#a12" data-s="a12"><rect x="810" y="44" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="822" y="69" font-size="14" fill="#1a1a1a"><tspan font-weight="700">12</tspan>  Video</text></a><a href="#a13" data-s="a13"><rect x="810" y="94" width="176" height="40" rx="9" fill="#fdf0d9" stroke="#b7791f" stroke-width="1.4"/><text x="822" y="119" font-size="14" fill="#1a1a1a"><tspan font-weight="700">13</tspan>  Graphene</text></a><a href="#a14" data-s="a14"><rect x="810" y="144" width="176" height="40" rx="9" fill="#e8f5ee" stroke="#1b7f4b" stroke-width="1.4"/><text x="822" y="169" font-size="14" fill="#1a1a1a"><tspan font-weight="700">14</tspan>  Can / cannot</text></a></svg></div></div>
+<nav id="cs-bar" aria-label="Stages"><div class="cs-barrow"><ol><li><a class="done" data-s="a0" href="#a0">The system</a></li><li><a class="done" data-s="a1" href="#a1">Build the box</a></li><li><a class="done" data-s="a2" href="#a2">Inputs</a></li><li><a class="done" data-s="a3" href="#a3">Run leg 1</a></li><li><a class="done" data-s="a4" href="#a4">Restart legs</a></li><li><a class="done" data-s="a5" href="#a5">Monitor</a></li><li><a class="done" data-s="a6" href="#a6">Equilibration</a></li><li><a class="done" data-s="a7" href="#a7">Integrity</a></li><li><a class="done" data-s="a8" href="#a8">g(r)</a></li><li><a class="done" data-s="a9" href="#a9">H-bonds</a></li><li><a class="done" data-s="a10" href="#a10">Diffusion</a></li><li><a class="done" data-s="a11" href="#a11">VDOS</a></li><li><a class="done" data-s="a12" href="#a12">Video</a></li><li><a class="run" data-s="a13" href="#a13">Graphene</a></li><li><a class="done" data-s="a14" href="#a14">Can / cannot</a></li></ol><button type="button" id="cs-all">Show all stages</button></div></nav>
+<section class="cs-sec" id="a0"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>0 · The system: 16 heavy-water molecules in a box<span class="cs-status done">results below</span></h2>
+<div class="at-hero"><div>
+<p>Liquid water is the classic first system for ab initio molecular dynamics (AIMD): small, familiar, and full of things to measure
+(structure, hydrogen bonds, diffusion, vibrations). Our box holds <b>16 water molecules (48 atoms)</b> in a cube of side
+<b>L = 7.830 Å</b>, so that the density is 0.997 g/cm³ (with normal H₂O masses). The forces come from DFT at every step:
+<b>PBE + D3(BJ)</b> dispersion, plane waves to 400 eV, Γ point only. The atoms move with Newton's equations, 1 fs per step,
+and a Nosé–Hoover thermostat holds the temperature at <b>330 K</b> (NVT).</p>
+<p><b>Why heavy water?</b> Every H carries the mass of deuterium (2 amu, set by <code>POMASS</code>). The O–H stretch then
+slows by about √2, so a 1 fs time step stays safe and the energy is conserved well. The structure is unchanged (masses do not
+enter the potential energy surface), but the dynamics are those of D₂O: diffusion is a little slower and the vibrational bands sit
+lower. Every number on this page is labelled <i>330 K, D mass, PBE-D3, 16 molecules</i>.</p>
+<p><b>Why 330 K and not 300 K?</b> PBE water is over-structured and too sluggish at 300 K; running a little hotter is a common,
+stated practice to bring the liquid closer to experiment at room temperature. Here it is a choice of the tutorial, not a correction.</p>
+</div><div>
+<video controls preload="none" playsinline poster="plots/aimd_tut/water16_330K_poster.jpg" src="aimd/water16_330K.mp4"></video>
+<p class="fnote">The workshop run, 4–10 ps, every molecule kept whole across the box edges; dashed lines are hydrogen bonds.
+The interactive 3D trajectory is on the <a href="aimd-results.html">AIMD results page</a>.</p>
+</div></div>
+<div class="at-kpis">
+<div><b>48 atoms</b><span>16 O + 32 H (D mass)</span></div>
+<div><b>7.830 Å</b><span>cubic box, periodic</span></div>
+<div><b>10 ps</b><span>2 legs × 5000 steps × 1 fs</span></div>
+<div><b>~2.6 h per leg</b><span>1.86 s/step on one GPU</span></div>
+<div><b>−0.098</b><span>meV/atom/ps energy drift</span></div>
+</div>
+<h3>The workflow in one line</h3>
+<p>Build a box → write INCAR/KPOINTS/POTCAR → run 5 ps → restart from CONTCAR for the next 5 ps → watch T and the conserved
+energy → cut the equilibration → check every molecule stayed intact → compute g(r), H-bonds, diffusion and vibrations with
+<code>analyse.py</code> → make a video. Each box in the map above is one stage below; every stage shows the command, the
+output it printed, and the lines of the script that did the work.</p>
+<div class="callout have"><p><b>Two zips, both from the workshop run.</b> <a href="aimd/water16_aimd_inputs.zip">Inputs (31 kB)</a>: the four leg
+folders with INCAR/KPOINTS, the starting POSCAR, <code>next_leg.sh</code> and both analysis scripts.
+<a href="aimd/water16_aimd_outputs_10ps.zip">Outputs of the first 10 ps (9 MB)</a>: OSZICAR and XDATCAR of legs 1–2, plus every table and plot shown here.
+No POTCAR (licensed): stage 2 shows how to build it. With the outputs zip you can do stages 5–12 on your laptop without running VASP.</p></div><nav class="cs-pn" aria-label="Previous and next stage"><span></span><a href="#a1">Build the box →</a></nav></section><section class="cs-sec" id="a1"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>1 · Build the box (POSCAR)<span class="cs-status done">results below</span></h2>
+<p>The starting structure must have the right density and no two atoms too close, but it does not need to look like a liquid:
+the dynamics melt it within the first picosecond. Our recipe:</p>
+<ol>
+<li>Box volume from the density: V = N·M/(N<sub>A</sub>·ρ) = 16 × 18.015 g/mol / (6.022 × 10²³ × 0.997 g/cm³) = 480.07 Å³, so L = 7.8301 Å.</li>
+<li>Oxygens on a 2 × 2 × 2 bcc lattice (16 sites, nearest O–O 3.39 Å), each moved by up to ±0.2 Å at random.</li>
+<li>Two H per O at the gas-phase geometry (O–H 0.9572 Å, H–O–H 104.52°), in a random orientation; a molecule is redrawn if any
+atom comes too close to another molecule (the final box has its closest O–O at 3.06 Å).</li>
+<li>Write POSCAR with the species in the order <b>O then H</b>, and the two H of molecule <i>m</i> at positions 2<i>m</i>, 2<i>m</i>+1
+(the analysis uses this order to tell intra- from intermolecular pairs).</li>
+</ol>
+<div class="grid2"><div><p class="fnote"><b>leg1/POSCAR (first lines)</b></p><pre>16 water (H with D mass via POMASS), L = 7.8301 A (0.997 g/cm3 H2O), bcc O start, seed 16012
+1.0
+      7.8301376379      0.0000000000      0.0000000000
+      0.0000000000      7.8301376379      0.0000000000
+      0.0000000000      0.0000000000      7.8301376379
+  O  H
+  16  32
+Direct
+    0.0729675360    0.0356225411    0.0289571981
+    0.3127092697    0.3054645800    0.3218708330
+    0.0589026425    0.0540813720    0.5428301512
+    0.3044917806    0.3060756512    0.7915944246
+  ... 48 lines of coordinates in all</pre></div>
+<div><p class="fnote"><b>Check it before you run</b></p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="head -7 leg1/POSCAR
+grep -c . leg1/POSCAR" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">head -7 leg1/POSCAR</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">grep -c . leg1/POSCAR</span></div><pre class="out">    O    H
+   16   32
+Direct
+56</pre></div></div>
+<p>Line 6–7 must read <code>O H</code> / <code>16 32</code>, in the same order as the POTCAR. 8 header lines + 48 atoms = 56 lines.</p>
+<p class="fnote">Starting from a lattice means the first few hundred femtoseconds release energy as the hydrogen-bond network forms;
+the thermostat removes it. That transient is why stage 6 throws away the start.</p></div></div><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a0">← The system</a><a href="#a2">Inputs →</a></nav></section><section class="cs-sec" id="a2"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>2 · The inputs: INCAR, KPOINTS, POTCAR<span class="cs-status done">results below</span></h2>
+<div class="grid2"><div><p class="fnote"><b>leg1/INCAR</b></p><pre>SYSTEM = 16 H2O (D mass), PBE-D3, Nose-Hoover NVT 330 K, leg1: 5000 x 1 fs (0-5 ps)
+# H carries the deuterium mass (POMASS 2.000), so a 1 fs time step is safe; the dynamics are D2O-like.
+# Label every number from this run &#x27;330 K, D mass, PBE-D3, 16 molecules&#x27;.
+# leg1 draws velocities from RANDOM_SEED at TEBEG; legs 2-4 start from the previous leg&#x27;s CONTCAR
+# (positions AND velocities): run  bash next_leg.sh &lt;k&gt;  before starting leg k.
+# Quick test: set NSW = 500 (0.5 ps) in leg1.
+PREC = Normal
+ENCUT = 400
+EDIFF = 1E-6
+ALGO = Fast
+LREAL = Auto
+MAXMIX = 40
+NELM = 100
+NELMIN = 4
+ISMEAR = 0
+SIGMA = 0.05
+ISPIN = 1
+ISYM = 0
+IVDW = 12
+POMASS = 16.000 2.000
+IBRION = 0
+ISIF = 2
+MDALGO = 2
+SMASS = 0
+TEBEG = 330
+TEEND = 330
+POTIM = 1.0
+NSW = 5000
+NBLOCK = 1
+KBLOCK = 100
+RANDOM_SEED = 330161 0 0
+LWAVE = .FALSE.
+LCHARG = .FALSE.
+</pre></div><div>
+<div><p class="fnote"><b>leg1/KPOINTS</b></p><pre>Gamma only (16 H2O, L 7.8301 A, liquid)
+0
+Gamma
+1 1 1
+0 0 0
+</pre></div>
+<p><b>POTCAR</b> (not in the zip; licensed). Build it in leg1 from the PBE library, O first, then H, matching the POSCAR:</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="cat &lt;POTCAR library&gt;/O/POTCAR &lt;POTCAR library&gt;/H/POTCAR &gt; leg1/POTCAR
+grep -c &quot;End of Dataset&quot; leg1/POTCAR   # 2: one dataset per element, O then H" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">cat &lt;POTCAR library&gt;/O/POTCAR &lt;POTCAR library&gt;/H/POTCAR &gt; leg1/POTCAR</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">grep -c &quot;End of Dataset&quot; leg1/POTCAR   # 2: one dataset per element, O then H</span></div></div></div>
+<p class="fnote">The standard O and H datasets (not O_s, O_h or H_h), in the same order as line 6 of the POSCAR.</p></div></div>
+<h3>What each tag does here</h3>
+<table class="cmp at-tags"><thead><tr><th>Tag</th><th>Why this value</th></tr></thead><tbody>
+<tr><td>IBRION = 0</td><td>Molecular dynamics (not a relaxation). <code>NSW</code> is now the number of MD steps.</td></tr>
+<tr><td>POTIM = 1.0</td><td>Time step in fs. Safe with D mass (fastest vibration, O–D stretch ≈ 2400 cm⁻¹, period ≈ 14 fs: 14 steps per period).</td></tr>
+<tr><td>NSW = 5000</td><td>5000 steps = 5 ps per leg. For a first try set 500 (0.5 ps).</td></tr>
+<tr><td>MDALGO = 2, SMASS = 0</td><td>Nosé–Hoover thermostat; SMASS = 0 picks the thermostat mass so that it oscillates with a period of 40 time steps (40 fs).</td></tr>
+<tr><td>TEBEG = TEEND = 330</td><td>Target temperature (K); leg 1 also draws the starting velocities at this temperature.</td></tr>
+<tr><td>RANDOM_SEED</td><td>Fixes the random velocities, so the run can be repeated exactly (each leg has its own seed).</td></tr>
+<tr><td>POMASS = 16.000 2.000</td><td>Masses of O and H in POTCAR order: H gets the deuterium mass.</td></tr>
+<tr><td>IVDW = 12</td><td>Grimme D3 dispersion with Becke–Johnson damping. Plain PBE water is too dense in structure and too slow; dispersion is part of the standard recipe.</td></tr>
+<tr><td>ISIF = 2, ISYM = 0</td><td>Fixed box (NVT: the density is an input), no symmetry (a liquid has none).</td></tr>
+<tr><td>EDIFF = 1E-6, NELMIN = 4</td><td>Tight SCF at every step: loose forces are the commonest cause of energy drift in AIMD.</td></tr>
+<tr><td>PREC = Normal, ENCUT = 400, LREAL = Auto, ALGO = Fast</td><td>The usual speed settings for AIMD of light elements.</td></tr>
+<tr><td>ISMEAR = 0, SIGMA = 0.05</td><td>Gaussian smearing, small width: water is an insulator.</td></tr>
+<tr><td>NBLOCK = 1, KBLOCK = 100</td><td>Write a frame to XDATCAR every step (the vibrational analysis needs every fs).</td></tr>
+<tr><td>LWAVE = LCHARG = .FALSE.</td><td>Do not write WAVECAR/CHGCAR: they are big and not needed.</td></tr>
+</tbody></table>
+<p>Legs 2–4 have the same INCAR except the comment line and <code>RANDOM_SEED</code>; their velocities come from the CONTCAR of the leg before (stage 4).</p><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a1">← Build the box</a><a href="#a3">Run leg 1 →</a></nav></section><section class="cs-sec" id="a3"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>3 · Run the first 5 ps (leg 1)<span class="cs-status done">results below</span></h2>
+<p>Download the inputs zip, copy it to the cluster, put the POTCAR in leg1 (stage 2) and the workshop job script
+(<code>run_vasp.sh</code> from the <a href="slurm.html">Slurm page</a>) in the <code>water16_aimd</code> folder. The script sees the
+Γ-only KPOINTS and runs <code>vasp_gam</code>.</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="unzip water16_aimd_inputs.zip &amp;&amp; cd water16_aimd
+cp ~/run_vasp.sh .        # the job script from the Slurm page
+cd leg1 &amp;&amp; sbatch ../run_vasp.sh
+squeue -u $USER" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">unzip water16_aimd_inputs.zip &amp;&amp; cd water16_aimd</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">cp ~/run_vasp.sh .        # the job script from the Slurm page</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">cd leg1 &amp;&amp; sbatch ../run_vasp.sh</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">squeue -u $USER</span></div></div></div>
+<p><b>How long?</b> The workshop run took <b>1.86 s per step</b> on one GPU (never more than 17 SCF iterations in a step), so a
+5000-step leg took about <b>2.6 hours</b>. On a few CPU cores expect several seconds per step: start with
+<code>NSW = 500</code> (0.5 ps) to learn the workflow, then run the full legs.</p>
+<p><b>What a leg writes.</b> <code>OSZICAR</code> (one line per step: T and the energies), <code>XDATCAR</code> (positions every
+step), <code>CONTCAR</code> (the last positions <i>and velocities</i>), <code>OUTCAR</code> and <code>vasprun.xml</code> (large;
+the analysis does not need them). 5000 steps gave a 4.3 MB OSZICAR and a 9.3 MB XDATCAR.</p>
+<div class="callout need"><p><b>One leg is not enough.</b> The first 2–4 ps are equilibration (stage 6), so a single 5 ps leg leaves
+little to average. The workshop numbers use two legs (10 ps); the run continues to 20 ps.</p></div><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a2">← Inputs</a><a href="#a4">Restart legs →</a></nav></section><section class="cs-sec" id="a4"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>4 · Continue: legs 2, 3, 4 from CONTCAR<span class="cs-status done">results below</span></h2>
+<p>Long AIMD runs are cut into <b>legs</b>: each leg is one job of 5 ps, and the next one starts exactly where the last one
+stopped. That needs the last positions <i>and velocities</i>, which VASP writes to CONTCAR (below the coordinates there is a
+block of 48 velocity lines). <code>next_leg.sh</code> copies them:</p>
+<div class="grid2"><div><p class="fnote"><b>next_leg.sh</b></p><pre>#!/bin/bash
+# next_leg.sh k : prepare leg k from leg k-1 (copies CONTCAR, which holds positions AND velocities, and POTCAR)
+set -e
+k=${1:?usage: bash next_leg.sh 2|3|4}; p=$((k-1))
+[ -s leg$p/CONTCAR ] || { echo &quot;leg$p/CONTCAR is missing or empty: finish leg$p first&quot;; exit 1; }
+grep -q &quot;Total CPU time&quot; leg$p/OUTCAR 2&gt;/dev/null || echo &quot;warning: leg$p/OUTCAR has no &#x27;Total CPU time&#x27; line; did leg$p finish?&quot;
+cp leg$p/CONTCAR leg$k/POSCAR
+cp leg$p/POTCAR leg$k/POTCAR
+echo &quot;leg$k ready: cd leg$k &amp;&amp; sbatch ../run_vasp.sh&quot;
+</pre></div><div>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="bash next_leg.sh 2
+cd leg2 &amp;&amp; sbatch ../run_vasp.sh" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">bash next_leg.sh 2</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">cd leg2 &amp;&amp; sbatch ../run_vasp.sh</span></div><pre class="out">leg2 ready: cd leg2 &amp;&amp; sbatch ../run_vasp.sh</pre></div></div>
+<p>Then <code>bash next_leg.sh 3</code> and <code>bash next_leg.sh 4</code> in turn, each after the previous leg has finished.</p>
+<p class="fnote">The Nosé thermostat's own variable is not carried over, so the conserved energy has a small step at each leg
+boundary (here 1.4 meV for the whole box between legs 1 and 2). The analysis removes those offsets before it fits the drift.</p>
+</div></div><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a3">← Run leg 1</a><a href="#a5">Monitor →</a></nav></section><section class="cs-sec" id="a5"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>5 · Watch the run: temperature and conserved energy<span class="cs-status done">results below</span></h2>
+<p>While a leg runs, read OSZICAR. Each MD step prints one line:
+<code>step T= … E= … F= … E0= … EK= … SP= … SK= …</code>. <b>T</b> is the instantaneous temperature, <b>F</b> the DFT energy,
+<b>EK</b> the kinetic energy and <b>E</b> the conserved energy of the thermostatted system (F + EK + the thermostat terms SP + SK):
+E must stay flat. A steady slope in E means the forces are not accurate enough (SCF too loose, time step too long).</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="grep -c &#x27;T=&#x27; leg1/OSZICAR                      # steps done so far
+grep &#x27;T=&#x27; leg1/OSZICAR | tail -3
+awk &#x27;/T=/{print $1, $3, $5}&#x27; leg1/OSZICAR &gt; T_E.dat   # step, T, E" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">grep -c &#x27;T=&#x27; leg1/OSZICAR                      # steps done so far</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">grep &#x27;T=&#x27; leg1/OSZICAR | tail -3</span></div><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">awk &#x27;/T=/{print $1, $3, $5}&#x27; leg1/OSZICAR &gt; T_E.dat   # step, T, E</span></div></div></div>
+<figure class="plot cs-fig"><img src="plots/aimd_tut/water_T_E.png" alt="Temperature and conserved energy over the first 10 ps (both legs). The shaded part before 4 ps is the equilibration that is thrown away." loading="lazy"><figcaption>Temperature and conserved energy over the first 10 ps (both legs). The shaded part before 4 ps is the equilibration that is thrown away.</figcaption></figure>
+<h3>The drift, as analyse.py reports it</h3>
+<pre class="out">leg	steps	fit_from_ps	drift_meV_atom_ps	&lt;T&gt;_K
+leg1	5000	4.00	-0.046	326.5
+leg2	5000	5.10	-0.087	325.5
+overall drift of the stitched conserved energy (t &gt;= 4.0 ps): -0.098 meV/atom/ps (lab hard limit 1.0, target 0.3); leg offsets removed: [0.0, -0.0014] eV</pre>
+<p>−0.098 meV/atom/ps over 6 ps is far inside the lab target of 0.3 (and the hard limit of 1.0). Over the whole production
+window the box's conserved energy changes by 48 × 0.098 × 6 ≈ 28 meV: tiny compared with its kinetic energy (≈ 2 eV).</p>
+<details><summary>The code: <code>read_oszicar()</code> in <code>analysis/analyse.py</code></summary><pre class="py">def read_oszicar(path):
+    f = opener(path)
+    if f is None:
+        return None
+    rows = []
+    with f:
+        for ln in f:
+            if &quot;T=&quot; in ln and &quot;F=&quot; in ln:
+                tok = ln.replace(&quot;=&quot;, &quot;= &quot;).split()
+                d = {}
+                for j, t in enumerate(tok):
+                    if t.endswith(&quot;=&quot;) and j + 1 &lt; len(tok):
+                        try:
+                            d[t[:-1]] = float(tok[j + 1])
+                        except ValueError:
+                            pass
+                rows.append([d.get(k, np.nan) for k in (&quot;T&quot;, &quot;E&quot;, &quot;F&quot;, &quot;E0&quot;, &quot;EK&quot;, &quot;SP&quot;, &quot;SK&quot;)])
+    return np.array(rows)</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a4">← Restart legs</a><a href="#a6">Equilibration →</a></nav></section><section class="cs-sec" id="a6"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>6 · Equilibration, averages and error bars<span class="cs-status done">results below</span></h2>
+<p>The run starts from an artificial lattice, so its first picoseconds are not the liquid at equilibrium. Look at T(t) and E(t)
+(stage 5): after the start-up transient they fluctuate around steady values. Everything before that point is cut with
+<code>--equil-ps</code>; the workshop analysis uses <b>4 ps</b> (cautious: the drift fit of leg 1 is already clean from 2 ps).</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="python3 analysis/analyse.py . --legs leg1 leg2 --equil-ps 4 --out results" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">python3 analysis/analyse.py . --legs leg1 leg2 --equil-ps 4 --out results</span></div><pre class="out">AIMD analysis of the workshop 16-water run (legs leg1 leg2)
+kind water; species [&#x27;O&#x27;, &#x27;H&#x27;] [16, 32]; 48 atoms; legs read 2; frames 10000; dt(frame) 1.0 fs; total 10.000 ps; production (t &gt;= 4.0 ps) 6000 frames
+&lt;T&gt; (t &gt;= 4.0 ps) = 325.6 +/- 0.3 K (block error, 5 blocks); TEBEG 330 K
+sigma_T = 40.7 K; canonical expectation T*sqrt(2/N_f) = 39.3 K (N_f = 3N-3 = 141 [ASSUMPTION])
+T from finite-difference velocities (COM removed) = 325.7 K (consistency with OSZICAR &lt;T&gt; 325.6 K; central differences under-read high-frequency motion slightly)
+per-direction kinetic T (x, y, z) = 323.7, 319.6, 313.3 K</pre></div></div>
+<p><b>Error bars from correlated data.</b> MD frames 1 fs apart are not independent, so the plain standard error is far too small.
+<code>analyse.py</code> uses <b>block averaging</b>: it cuts the production run into 5 blocks, averages each, and quotes the
+spread of the block means divided by √5. That is the ± in ⟨T⟩ = 325.6 ± 0.3 K and in every other number on this page.</p>
+<p><b>Is the thermostat doing its job?</b> In the canonical ensemble the temperature of N<sub>f</sub> degrees of freedom fluctuates
+by σ<sub>T</sub> = T √(2/N<sub>f</sub>). With N<sub>f</sub> = 3·48 − 3 = 141 that is 39.3 K; the run shows 40.7 K. A much smaller
+σ<sub>T</sub> would mean the thermostat is suppressing fluctuations; a much larger one, that energy is not flowing between modes.
+The three per-direction temperatures agree within a few percent.</p>
+<p class="fnote">⟨T⟩ sits 4 K below TEBEG; the temperature from finite-difference velocities (325.7 K) agrees with OSZICAR, so the offset is in the run, not in the analysis. Quote 325.6 K, not 330 K, with the results.</p>
+<details><summary>The code: <code>block_stats()</code> in <code>analysis/analyse.py</code></summary><pre class="py">def block_stats(x, nb):
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    if len(x) &lt; nb * 2:
+        return float(np.mean(x)) if len(x) else float(&quot;nan&quot;), float(&quot;nan&quot;)
+    m = len(x) // nb
+    b = x[:m * nb].reshape(nb, m).mean(axis=1)
+    return float(x.mean()), float(b.std(ddof=1) / math.sqrt(nb))</pre></details>
+<p><b>Try it:</b> rerun with <code>--equil-ps 2</code>. Do ⟨T⟩, the H-bond count or D change by more than their error bars?</p><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a5">← Monitor</a><a href="#a7">Integrity →</a></nav></section><section class="cs-sec" id="a7"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>7 · Does every molecule stay H₂O?<span class="cs-status done">results below</span></h2>
+<p>Before measuring "water", check that it stayed water. In DFT nothing stops a proton from hopping to a neighbour (forming
+H₃O⁺ + OH⁻), and a bad setup (too long a time step, a wrong mass) can tear molecules apart. <code>analyse.py</code> assigns every H
+to its nearest O in every sampled frame and counts:</p>
+<pre class="out">max O-H(covalent) 1.139 A; H farther than 1.25 A from every O: 0 (H x frames); frames with a non-H2O species (H3O+/OH- by nearest-O count): 0/600; H owner changes between sampled frames: 0</pre>
+<ul><li>the longest covalent O–D bond seen: <b>1.14 Å</b> (equilibrium ≈ 0.97 Å; a stretched but intact bond);</li>
+<li>frames where some O did not own exactly two H: <b>0 of 600</b>;</li>
+<li>H changing owner between frames (proton transfer): <b>0</b>.</li></ul>
+<p>So every molecule stayed H₂O (D₂O) for the whole production run, and the H-bond and g(r) analysis below can safely use
+the POSCAR's molecule numbering.</p>
+<details><summary>The code: the integrity check in <code>analysis/analyse.py</code></summary><pre class="py">    # covalent assignment, proton hops, H-bonds
+    nhb, ion_frames, maxoh, lost = [], 0, 0.0, 0
+    owner_prev, hops = None, 0
+    for fr in Fp:
+        d = fr[iH][:, None, :] - fr[iO][None, :, :]
+        d -= np.round(d)
+        dc = d @ cell
+        r = np.linalg.norm(dc, axis=2)                    # (nH, nO)
+        own = np.argmin(r, axis=1)
+        rmin = r[np.arange(len(iH)), own]
+        maxoh = max(maxoh, rmin.max())
+        lost += int((rmin &gt; 1.25).sum())
+        if (np.bincount(own, minlength=nO) != 2).any():
+            ion_frames += 1
+        if owner_prev is not None:
+            hops += int((own != owner_prev).sum())
+        owner_prev = own</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a6">← Equilibration</a><a href="#a8">g(r) →</a></nav></section><section class="cs-sec" id="a8"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>8 · Structure: radial distribution functions<span class="cs-status done">results below</span></h2>
+<p>The radial distribution function g(r) is the density of atoms at distance r from a given atom, divided by the average
+density: g = 1 means "no structure". Peaks are coordination shells.</p>
+<div class="cs-eq"><p>g<sub>AB</sub>(r) = ⟨ number of B in the shell [r, r + dr] around an A ⟩ / (ρ<sub>B</sub> · 4πr² dr) ·
+&nbsp;&nbsp; n<sub>c</sub> = 4πρ<sub>O</sub> ∫<sub>0</sub><sup>r<sub>min</sub></sup> g<sub>OO</sub>(r) r² dr</p></div>
+<figure class="plot cs-fig"><img src="plots/aimd_tut/water_rdf.png" alt="g_OO, g_OH and g_HH of the production run (4–10 ps), up to half the box length." loading="lazy"><figcaption>g_OO, g_OH and g_HH of the production run (4–10 ps), up to half the box length.</figcaption></figure>
+<pre class="out">g_OO first peak r = 2.67 A, height 3.25; first minimum r = 3.33 A (g = 0.46) (interior minimum)
+n_OO(r &lt;= 3.33 A) = 4.36; n_OO(3.3 A) = 4.27; n_OO(3.5 A) = 4.81
+g_OH intermolecular (H-bond) peak r = 1.71 A, height 1.70; g_HH intermolecular peak r = 2.27 A, height 1.65
+g_OO first-peak height over 5 blocks: 3.43 +/- 0.06
+[limit] L/2 = 3.92 A: the second O-O shell (~4.5 A in water) lies outside the box half-width; only the first shell is resolved.</pre>
+<table class="cmp"><tbody><tr><td>First O–O peak</td><td><b>2.67 Å, height 3.25 (block error ± 0.06)</b></td></tr><tr><td>First minimum</td><td><b>3.33 Å</b></td></tr><tr><td>O neighbours inside the minimum, n<sub>OO</sub></td><td><b>4.36 (tetrahedral water: about 4)</b></td></tr><tr><td>H-bond peak in g<sub>OH</sub> (intermolecular)</td><td><b>1.71 Å</b></td></tr></tbody></table><p class="fnote">PBE-type functionals give a higher, sharper first peak than experiment (about 2.5–2.6 in X-ray data, Skinner et al.): water is over-structured in GGA DFT. D3 and the 330 K run soften it but do not remove it.</p>
+<p><b>The box limits what you can see.</b> g(r) is only defined up to L/2 = 3.92 Å here, so the second O–O shell
+(≈ 4.5 Å in water) is outside the box. A bigger box (32 or 64 molecules) shows it, at several times the cost per step.</p>
+<details><summary>The code: <code>rdf()</code> in <code>analysis/analyse.py</code></summary><pre class="py">def rdf(cell, Fw, ia, ib, rmax, dr, exclude=None):
+    nb = int(rmax / dr)
+    h = np.zeros(nb)
+    for fr in Fw:
+        d = fr[ib][None, :, :] - fr[ia][:, None, :]
+        d -= np.round(d)
+        r = np.linalg.norm(d @ cell, axis=2)
+        if exclude is not None:
+            r = np.where(exclude, np.inf, r)
+        r = r[(r &gt; 1e-6) &amp; (r &lt; rmax)]
+        h += np.histogram(r, bins=nb, range=(0, rmax))[0]
+    V = abs(np.linalg.det(cell))
+    edges = np.arange(nb + 1) * dr
+    shell = 4 / 3 * np.pi * (edges[1:] ** 3 - edges[:-1] ** 3)
+    same = np.array_equal(ia, ib)
+    npairs = len(ia) * (len(ib) - 1) if same else len(ia) * len(ib)
+    g = h / (len(Fw) * npairs / V * shell)
+    return edges[:-1] + dr / 2, g</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a7">← Integrity</a><a href="#a9">H-bonds →</a></nav></section><section class="cs-sec" id="a9"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>9 · Hydrogen bonds per molecule<span class="cs-status done">results below</span></h2>
+<p>A hydrogen bond is counted with a purely geometric rule (Luzar and Chandler): O<sub>donor</sub>…O<sub>acceptor</sub> closer than
+<b>3.5 Å</b> and the angle between the O–H bond and the O…O line smaller than <b>30°</b>. Each bond is counted for both partners,
+so a perfect tetrahedral network gives 4 per molecule.</p>
+<figure class="plot cs-fig"><img src="plots/aimd_tut/water_hbonds.png" alt="Hydrogen bonds per molecule in every 10th frame of the production run." loading="lazy"><figcaption>Hydrogen bonds per molecule in every 10th frame of the production run.</figcaption></figure>
+<pre class="out">&lt;n_HB&gt; per molecule = 3.734 +/- 0.020 (block error); every H-bond counted for both partners (2 N_HB / N)</pre>
+<p><b>3.73 ± 0.02 H-bonds per molecule</b>: nearly tetrahedral, consistent with the over-structured first shell that g(r) showed.</p>
+<p class="fnote">The number depends on the cut-offs: try 3.3 Å or 35° in the code and see how far it moves. Always quote the criterion
+with the number.</p>
+<details><summary>The code: the H-bond count in <code>analysis/analyse.py</code></summary><pre class="py">        dOO = fr[iO][None, :, :] - fr[iO][:, None, :]
+        dOO -= np.round(dOO)
+        vOO = dOO @ cell                                  # vOO[d, a] = O_a - O_d
+        rOO = np.linalg.norm(vOO, axis=2)
+        cnt = 0
+        for h in range(len(iH)):
+            od = own[h]
+            vOH = dc[h, od]                               # O_d -&gt; H (dc = H - O)
+            cand = np.where((rOO[od] &lt; 3.5) &amp; (np.arange(nO) != od))[0]
+            if len(cand):
+                v = vOO[od, cand]
+                cosang = (v @ vOH) / (np.linalg.norm(v, axis=1) * np.linalg.norm(vOH))
+                cnt += int((cosang &gt; math.cos(math.radians(30))).sum())</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a8">← g(r)</a><a href="#a10">Diffusion →</a></nav></section><section class="cs-sec" id="a10"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>10 · Diffusion: MSD and the finite-box correction<span class="cs-status done">results below</span></h2>
+<p>Molecules wander. Their mean-square displacement grows linearly in time once they have left their first cage, and the slope
+gives the self-diffusion coefficient (Einstein relation):</p>
+<div class="cs-eq"><p>MSD(t) = ⟨ |r(t<sub>0</sub> + t) − r(t<sub>0</sub>)|² ⟩ → 6 D t &nbsp;&nbsp;·&nbsp;&nbsp;
+D<sub>∞</sub> = D<sub>PBC</sub> + ξ k<sub>B</sub>T / (6π η L), &nbsp;ξ = 2.837297</p></div>
+<figure class="plot cs-fig"><img src="plots/aimd_tut/water_msd.png" alt="MSD of the 16 oxygens (unwrapped positions, centre-of-mass drift removed) with the 1–3 ps linear fit." loading="lazy"><figcaption>MSD of the 16 oxygens (unwrapped positions, centre-of-mass drift removed) with the 1–3 ps linear fit.</figcaption></figure>
+<pre class="out">D_PBC (MSD fit 1-3 ps, all production) = 0.45 x 1e-5 cm^2/s
+Yeh-Hummer: D_inf = D_PBC + xi kB T/(6 pi eta L) with xi 2.837297, T 325.6 K, eta 0.00049 Pa s [ASSUMPTION], L 7.830 A -&gt; correction 1.76 x 1e-5 cm^2/s; D_inf = 2.21 x 1e-5 cm^2/s
+[limit] the correction is of the order of D itself in a 16-molecule box; eta of PBE-D3 water with D mass is unknown (D2O is more viscous than H2O), so D_inf is an estimate, not a result. D is for D mass (D2O-like dynamics), 330 K.</pre>
+<p><b>Three things make this number fragile, and the page says so:</b></p>
+<ol><li><b>The box is tiny.</b> In a periodic box a molecule drags its own images along; the Yeh–Hummer term corrects for this,
+and here the correction (1.76) is four times D itself. The viscosity η it needs is <i>assumed</i> (0.49 mPa·s), not computed.</li>
+<li><b>6 ps is short.</b> The fit window is 1–3 ps, and only 16 molecules contribute: the statistical error is large.</li>
+<li><b>D mass.</b> Heavy water diffuses more slowly than H₂O, and this is PBE-D3 at 330 K.</li></ol>
+<p>So: D<sub>PBC</sub> = 0.45 × 10⁻⁵ cm²/s is a property of this run; D<sub>∞</sub> ≈ 2.2 × 10⁻⁵ cm²/s is an estimate with a
+stated assumption, to be compared with experiment only loosely (H₂O at 298 K: 2.3 × 10⁻⁵ cm²/s).</p>
+<details><summary>The code: <code>msd_fft()</code> in <code>analysis/analyse.py</code> (fast MSD for all time origins)</summary><pre class="py">def msd_fft(r):
+    &quot;&quot;&quot;r: (n, ...) unwrapped positions; returns MSD(lag) averaged over all trailing entries (one Cartesian component each).&quot;&quot;&quot;
+    n = r.shape[0]
+    x = r.reshape(n, -1)
+    D = x ** 2
+    D = np.vstack([D, np.zeros((1, x.shape[1]))])
+    Q = 2 * D.sum(axis=0)
+    S1 = np.zeros((n, x.shape[1]))
+    for m in range(n):
+        Q = Q - D[m - 1] - D[n - m]
+        S1[m] = Q / (n - m)
+    F = np.fft.rfft(x, n=2 * n, axis=0)
+    S2 = np.fft.irfft(F * np.conj(F), axis=0)[:n] / (n - np.arange(n))[:, None]
+    return (S1 - 2 * S2).mean(axis=1)                   # per component; x3 for 3D, x2 for 2D</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a9">← H-bonds</a><a href="#a11">VDOS →</a></nav></section><section class="cs-sec" id="a11"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>11 · Vibrations: the vibrational density of states<span class="cs-status done">results below</span></h2>
+<p>The vibrational density of states is the Fourier transform of the velocity autocorrelation function, weighted by mass. Every
+peak is a motion of the liquid. It needs velocities every time step, which is why <code>NBLOCK = 1</code>.</p>
+<div class="cs-eq"><p>VDOS(ν) ∝ Σ<sub>i</sub> m<sub>i</sub> | ∫ v<sub>i</sub>(t) e<sup>−2πiνt</sup> dt |² &nbsp;&nbsp;
+(velocities from the positions by central differences; 2 ps Hann-windowed segments, resolution 16.7 cm⁻¹)</p></div>
+<figure class="plot cs-fig"><img src="plots/aimd_tut/water_vdos.png" alt="Vibrational density of states of the production run, with the three bands marked." loading="lazy"><figcaption>Vibrational density of states of the production run, with the three bands marked.</figcaption></figure>
+<pre class="out">band translations + librations (30-1000 cm^-1): maximum at 83 cm^-1
+band D-O-D bend (1000-1600 cm^-1): maximum at 1201 cm^-1
+band O-D stretch (1800-3000 cm^-1): maximum at 2418 cm^-1</pre>
+<table class="cmp"><tbody><tr><td>Translations and librations (hindered rotations)</td><td><b>83 cm⁻¹ (maximum of the band 30–1000)</b></td></tr><tr><td>D–O–D bend</td><td><b>1201 cm⁻¹</b></td></tr><tr><td>O–D stretch</td><td><b>2418 cm⁻¹</b></td></tr></tbody></table><p class="fnote">With D mass the H-dominated bands sit at about 1/√2 of their H₂O values: the bend of liquid D₂O is near 1210 cm⁻¹ and the stretch near 2500 cm⁻¹ in IR spectra. The stretch sits a little low, the usual red shift of GGA water (H-bonds too strong).</p>
+<p class="fnote">A VDOS is not an IR spectrum: IR intensities need dipoles (Wannier centres or Born charges), which this run does not compute.
+The peak positions can be compared; the heights cannot.</p>
+<details><summary>The code: <code>vdos()</code> in <code>analysis/analyse.py</code></summary><pre class="py">def vdos(v, masses, dt_fs, seg_frames):
+    &quot;&quot;&quot;v: (n, N, 3) velocities A/fs; returns freq (cm^-1), mass-weighted power per direction (n_f, 3), normalised so that
+    the integral over frequency of the sum over directions = 2 &lt;KE&gt;/kB (i.e. N_dof * T in K) per frame.&quot;&quot;&quot;
+    n = v.shape[0]
+    seg = min(seg_frames, n)
+    step = max(seg // 2, 1)
+    win = np.hanning(seg)
+    acc, cnt = None, 0
+    for s0 in range(0, n - seg + 1, step):
+        x = v[s0:s0 + seg] * win[:, None, None]
+        P = (np.abs(np.fft.rfft(x, axis=0)) ** 2 * masses[None, :, None]).sum(axis=1)
+        acc = P if acc is None else acc + P
+        cnt += 1
+    f_fs = np.fft.rfftfreq(seg, d=dt_fs)                 # 1/fs
+    nu = f_fs / C_CM_PER_FS                              # cm^-1
+    # central-difference velocity attenuates by sinc(omega dt); undo it where it is &gt; 0.2
+    wdt = 2 * np.pi * f_fs * dt_fs
+    sinc = np.where(wdt &gt; 0, np.sin(wdt) / np.where(wdt &gt; 0, wdt, 1), 1.0)
+    corr = np.where(sinc &gt; 0.2, 1 / sinc ** 2, np.nan)
+    P = acc / cnt * corr[:, None]
+    ke = (masses[None, :, None] * v ** 2).sum(axis=(1,)).mean(axis=0) * AMU_A2_FS2_TO_EV / KB   # sum m v^2 / kB per dir (K)
+    dnu = nu[1] - nu[0]
+    for k in range(3):
+        tot = np.nansum(P[:, k]) * dnu
+        if tot &gt; 0:
+            P[:, k] *= ke[k] / tot
+    return nu, P</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a10">← Diffusion</a><a href="#a12">Video →</a></nav></section><section class="cs-sec" id="a12"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>12 · Video and 3D trajectory<span class="cs-status done">results below</span></h2>
+<p><code>make_videos.py</code> turns the XDATCAR files into an MP4 (every molecule drawn whole across the periodic edges,
+H-bonds dashed, the box turning slowly) and a downsampled multi-frame XYZ for an interactive 3D viewer.</p>
+<div class="term"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">MobaXterm — Param Kamrupa</span><button class="copy" data-copy="python3 analysis/make_videos.py . --kind water --legs leg1 leg2 --skip-ps 4 --out media" type="button">Copy</button></div><div class="body"><div class="cmd"><span class="prompt">[your_username@login water16_aimd]$ </span><span class="c">python3 analysis/make_videos.py . --kind water --legs leg1 leg2 --skip-ps 4 --out media</span></div><pre class="out">media/water16_330K.mp4, _poster.jpg, .xyz, _xyz.json</pre></div></div>
+<p>It needs numpy and matplotlib, and ffmpeg for the MP4 (without ffmpeg it writes an animated WebP instead). The video in stage 0
+and the 3D viewer on the <a href="aimd-results.html">AIMD results page</a> were made this way.</p>
+<details><summary>The whole script: <code>analysis/make_videos.py</code></summary><pre class="py">#!/usr/bin/env python3
+&quot;&quot;&quot;Trajectory videos and a 3Dmol.js multi-frame XYZ from VASP XDATCAR files (one or several legs).
+
+  python make_videos.py &lt;job_dir&gt; --kind water|graphene [--legs leg1 leg2 ...] [--skip-ps 0] [--out DIR]
+                        [--duration 24] [--fps 24] [--max-mb 6] [--xyz-max-mb 2] [--ffmpeg PATH] [--dt-fs 1.0]
+
+water    : PBC-wrapped box with every molecule kept whole (each H drawn next to its nearest O, minimum image),
+           H-bonds dashed (R_OO &lt; 3.5 A, angle(O-H, O...O) &lt; 30 deg), slow rotation (one turn per video).
+graphene : one video with a top view (colour = height) and a rotating side view (z exaggerated x5, labelled).
+xyz      : downsampled multi-frame XYZ (&lt;= --xyz-max-mb) + &lt;stem&gt;_xyz.json (cell, frame times) for the page viewer.
+
+Outputs (in --out): &lt;stem&gt;.mp4 (H.264, yuv420p, faststart, 1280x720) or, with no ffmpeg, &lt;stem&gt;.webp (animated),
+&lt;stem&gt;_poster.jpg, &lt;stem&gt;.xyz, &lt;stem&gt;_xyz.json, media_manifest_&lt;stem&gt;.json. Nothing written contains host names or
+paths: the label is fixed text and frames carry only t (ps).
+Reads only; the job folder is never written. numpy + matplotlib (+ Pillow for poster/WebP); ffmpeg for MP4.
+&quot;&quot;&quot;
+import argparse
+import gzip
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+import numpy as np
+
+LABELS = {&quot;water&quot;: &quot;PBE-D3, 330 K, D mass, 16 H2O, AIMD (VASP)&quot;,
+          &quot;graphene&quot;: &quot;PBE, 300 K, 72 C graphene, AIMD (VASP)&quot;}
+W, H, DPI = 1280, 720, 100
+Z_EXAG = 5.0
+
+
+# ------------------------------------------------------------------------------------------------ reading
+def _open(path):
+    if os.path.exists(path):
+        return open(path, &quot;rt&quot;)
+    if os.path.exists(path + &quot;.gz&quot;):
+        return gzip.open(path + &quot;.gz&quot;, &quot;rt&quot;)
+    return None
+
+
+def read_xdatcar(path):
+    &quot;&quot;&quot;(cell 3x3 A, species, counts, frac[nf, nat, 3]); a truncated last frame (growing file) is dropped.&quot;&quot;&quot;
+    f = _open(path)
+    if f is None:
+        return None
+    with f:
+        lines = f.read().splitlines()
+    scale = float(lines[1].split()[0])
+    cell = np.array([[float(x) for x in lines[i].split()[:3]] for i in (2, 3, 4)]) * scale
+    species = lines[5].split()
+    counts = [int(x) for x in lines[6].split()]
+    nat = sum(counts)
+    starts = [i for i, ln in enumerate(lines) if &quot;configuration&quot; in ln]
+    keep = [i for i in starts if i + nat &lt; len(lines) + 0 and len(lines[i + nat].split()) &gt;= 3]
+    if not keep:
+        return cell, species, counts, np.zeros((0, nat, 3))
+    txt = &quot; &quot;.join(&quot; &quot;.join(lines[i + 1:i + 1 + nat]) for i in keep)
+    arr = np.array(txt.split(), dtype=float)
+    ncol = arr.size // (len(keep) * nat)
+    fr = arr.reshape(len(keep), nat, ncol)[:, :, :3]
+    return cell, species, counts, fr
+
+
+def read_dt(job, leg):
+    try:
+        tags = {}
+        with open(os.path.join(job, leg, &quot;INCAR&quot;)) as f:
+            for ln in f:
+                ln = ln.split(&quot;#&quot;)[0].split(&quot;!&quot;)[0]
+                if &quot;=&quot; in ln:
+                    k, v = ln.split(&quot;=&quot;, 1)
+                    tags[k.strip().upper()] = v.strip()
+        return float(tags.get(&quot;POTIM&quot;, &quot;1&quot;)) * int(tags.get(&quot;NBLOCK&quot;, &quot;1&quot;))
+    except OSError:
+        return None
+
+
+def load_legs(job, legs):
+    cell = species = counts = None
+    parts, used = [], []
+    for leg in legs:
+        x = read_xdatcar(os.path.join(job, leg, &quot;XDATCAR&quot;))
+        if x is None or len(x[3]) == 0:
+            break
+        c, sp, cn, fr = x
+        if cell is None:
+            cell, species, counts = c, sp, cn
+        elif not np.allclose(c, cell, atol=1e-6) or sp != species or cn != counts:
+            sys.exit(f&quot;{leg}: cell or species differ from the first leg&quot;)
+        if parts:
+            d = fr[0] - parts[-1][-1]
+            d -= np.round(d)
+            if np.abs(d @ cell).max() &lt; 1e-5:
+                fr = fr[1:]                                   # restart frame duplicates the previous leg&#x27;s last frame
+        parts.append(fr)
+        used.append(leg)
+    if not parts:
+        sys.exit(&quot;no XDATCAR frames found&quot;)
+    return cell, species, counts, np.concatenate(parts), used
+
+
+def unwrap(F, cell):
+    d = np.diff(F, axis=0)
+    d -= np.round(d)
+    return np.concatenate([F[:1], F[:1] + np.cumsum(d, axis=0)]) @ cell
+
+
+def interp(U, x):
+    &quot;&quot;&quot;Linear interpolation of the unwrapped trajectory at fractional frame indices x.&quot;&quot;&quot;
+    i0 = np.clip(np.floor(x).astype(int), 0, len(U) - 1)
+    i1 = np.clip(i0 + 1, 0, len(U) - 1)
+    w = (x - i0)[:, None, None]
+    return U[i0] * (1 - w) + U[i1] * w
+
+
+# ------------------------------------------------------------------------------------------------ geometry helpers
+def rot(phi, tilt):
+    cz, sz = math.cos(phi), math.sin(phi)
+    cx, sx = math.cos(tilt), math.sin(tilt)
+    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    return Rx @ Rz
+
+
+def water_display(r, cell):
+    &quot;&quot;&quot;r: unwrapped Cartesian (nat, 3) with O first (16) then H. Returns whole-molecule wrapped coordinates,
+    the owner O of each H and the H-bond segments (H -&gt; acceptor O image).&quot;&quot;&quot;
+    inv = np.linalg.inv(cell)
+    nO = 16
+    O, Hh = r[:nO], r[nO:]
+    fO = O @ inv
+    Ow = (fO - np.floor(fO)) @ cell
+    d = (Hh[:, None, :] - O[None, :, :]) @ inv
+    d -= np.round(d)
+    dc = d @ cell
+    dist = np.linalg.norm(dc, axis=2)
+    own = dist.argmin(axis=1)
+    Hw = Ow[own] + dc[np.arange(len(Hh)), own]
+    # H-bonds (Luzar-Chandler geometry), drawn from the donor H to the acceptor-O image nearest to it
+    hb = []
+    for k in range(len(Hh)):
+        dn = own[k]
+        voo = (O - O[dn]) @ inv
+        voo -= np.round(voo)
+        voo = voo @ cell
+        roo = np.linalg.norm(voo, axis=1)
+        voh = Hw[k] - Ow[dn]
+        cosang = (voo @ voh) / (np.maximum(roo, 1e-9) * np.linalg.norm(voh))
+        for a in np.where((roo &lt; 3.5) &amp; (roo &gt; 0.1) &amp; (cosang &gt; math.cos(math.radians(30))))[0]:
+            hb.append((Hw[k], Ow[dn] + voo[a]))
+    return Ow, Hw, own, hb
+
+
+# ------------------------------------------------------------------------------------------------ renderers
+class WaterRenderer:
+    def __init__(self, cell, label, plt, dt=1.0):
+        from matplotlib.collections import LineCollection
+        self.cell, self.L = cell, cell[0, 0]
+        self.fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
+        self.fig.patch.set_facecolor(&quot;white&quot;)
+        self.ax = self.fig.add_axes([0.18, 0.02, 0.64, 0.9])
+        ax = self.ax
+        ax.set_xlim(-0.95 * self.L, 0.95 * self.L)
+        ax.set_ylim(-0.95 * self.L * 0.9, 0.95 * self.L * 0.9)
+        ax.set_aspect(&quot;equal&quot;)
+        ax.axis(&quot;off&quot;)
+        self.nl = 4
+        self.box = LineCollection([], colors=&quot;#888888&quot;, linewidths=1.0, zorder=0)
+        ax.add_collection(self.box)
+        self.hbl = LineCollection([], colors=&quot;#3b8fd6&quot;, linewidths=1.2, linestyles=(0, (2, 2)), zorder=1, alpha=0.9)
+        ax.add_collection(self.hbl)
+        self.bonds, self.atoms = [], []
+        for k in range(self.nl):
+            bl = LineCollection([], colors=&quot;#555555&quot;, linewidths=3.0, zorder=2 + 2 * k)
+            ax.add_collection(bl)
+            sc = ax.scatter([], [], s=[], zorder=3 + 2 * k, edgecolors=&quot;#333333&quot;, linewidths=0.8)
+            self.bonds.append(bl)
+            self.atoms.append(sc)
+        self.fig.text(0.02, 0.95, label, fontsize=17, weight=&quot;bold&quot;, color=&quot;#1f2a2a&quot;)
+        self.tt = self.fig.text(0.98, 0.95, &quot;&quot;, fontsize=17, ha=&quot;right&quot;, color=&quot;#1f2a2a&quot;, family=&quot;monospace&quot;)
+        self.hbt = self.fig.text(0.98, 0.90, &quot;&quot;, fontsize=12, ha=&quot;right&quot;, color=&quot;#3b8fd6&quot;)
+        self.fig.text(0.02, 0.88, &quot;O red, D (hydrogen with deuterium mass) white\nmolecules kept whole across the periodic box\n&quot;
+                      f&quot;box edge {self.L:.2f} \u00c5 (grey)\ndashed: H-bonds (R$_{{OO}}$ &lt; 3.5 \u00c5, angle &lt; 30\u00b0)&quot;,
+                      fontsize=11, va=&quot;top&quot;, color=&quot;#444444&quot;)
+        self.fig.text(0.02, 0.03, f&quot;Fixed volume (NVT), {dt:g} fs between stored frames; frames sampled along the run, slow rotation for depth.&quot;,
+                      fontsize=10, color=&quot;#666666&quot;)
+
+    def draw(self, r, t_ps, phi):
+        L = self.L
+        Ow, Hw, own, hb = water_display(r, self.cell)
+        c0 = np.array([L / 2] * 3)
+        R = rot(phi, math.radians(-62))
+        P = lambda x: (np.asarray(x) - c0) @ R.T                     # noqa: E731
+        persp = lambda p: p[..., :2] * (3.2 * L / (3.2 * L - p[..., 2:3]))   # noqa: E731
+        corners = np.array([[i, j, k] for i in (0, 1) for j in (0, 1) for k in (0, 1)], float) * L
+        edges = [(a, b) for a in range(8) for b in range(a + 1, 8) if np.abs(corners[a] - corners[b]).sum() == L]
+        cp = persp(P(corners))
+        self.box.set_segments([[cp[a], cp[b]] for a, b in edges])
+        if hb:
+            hs = np.array(hb)
+            hp = persp(P(hs.reshape(-1, 3))).reshape(-1, 2, 2)
+            self.hbl.set_segments(list(hp))
+        else:
+            self.hbl.set_segments([])
+        X = np.concatenate([Ow, Hw])
+        p = P(X)
+        xy = persp(p)
+        z = p[:, 2]
+        f = 3.2 * L / (3.2 * L - z)
+        is_o = np.arange(len(X)) &lt; 16
+        size = np.where(is_o, 520.0, 190.0) * f ** 2
+        col = np.where(is_o[:, None], np.array([[0.84, 0.15, 0.16, 1.0]]), np.array([[0.97, 0.97, 0.97, 1.0]]))
+        # bonds O-H (H index k -&gt; owner O)
+        bz = (z[16:] + z[own]) / 2
+        edges_z = np.quantile(z, np.linspace(0, 1, self.nl + 1))
+        edges_z[-1] += 1e-6
+        edges_z[0] -= 1e-6
+        for k in range(self.nl):
+            lo, hi = edges_z[k], edges_z[k + 1]
+            m = (z &gt;= lo) &amp; (z &lt; hi)
+            idx = np.where(m)[0]
+            idx = idx[np.argsort(z[idx])]
+            self.atoms[k].set_offsets(xy[idx] if len(idx) else np.zeros((0, 2)))
+            self.atoms[k].set_sizes(size[idx])
+            self.atoms[k].set_facecolors(col[idx])
+            mb = (bz &gt;= lo) &amp; (bz &lt; hi)
+            hk = np.where(mb)[0]
+            self.bonds[k].set_segments([[xy[16 + h], xy[own[h]]] for h in hk])
+            self.bonds[k].set_linewidths([3.0 * ((f[16 + h] + f[own[h]]) / 2) for h in hk])
+        self.tt.set_text(f&quot;t = {t_ps:6.3f} ps&quot;)
+        self.hbt.set_text(f&quot;H-bonds per molecule (this frame): {2 * len(hb) / 16:.2f}&quot;)
+
+
+class GrapheneRenderer:
+    def __init__(self, cell, label, bonds, plt):
+        from matplotlib.collections import LineCollection
+        import matplotlib as mpl
+        self.cell, self.bi, self.bj = cell, bonds[0], bonds[1]
+        self.fig = plt.figure(figsize=(W / DPI, H / DPI), dpi=DPI)
+        self.fig.patch.set_facecolor(&quot;white&quot;)
+        self.cmap = mpl.colormaps[&quot;coolwarm&quot;]
+        self.hmax = 0.5
+        a, b = cell[0, :2], cell[1, :2]
+        corners = np.array([[0, 0], a, a + b, b, [0, 0]])
+        # top view
+        self.ax1 = self.fig.add_axes([0.02, 0.08, 0.44, 0.78])
+        ax = self.ax1
+        allc = np.vstack([corners])
+        ax.set_xlim(allc[:, 0].min() - 1.5, allc[:, 0].max() + 1.5)
+        ax.set_ylim(allc[:, 1].min() - 1.5, allc[:, 1].max() + 1.5)
+        ax.set_aspect(&quot;equal&quot;)
+        ax.axis(&quot;off&quot;)
+        ax.plot(corners[:, 0], corners[:, 1], color=&quot;#888888&quot;, lw=1.0)
+        self.tb = LineCollection([], colors=&quot;#666666&quot;, linewidths=1.6)
+        ax.add_collection(self.tb)
+        self.ts = ax.scatter([], [], s=70, edgecolors=&quot;#333333&quot;, linewidths=0.5, zorder=3)
+        ax.set_title(&quot;top view (one periodic cell; colour = height h)&quot;, fontsize=12, color=&quot;#333333&quot;)
+        # side view
+        self.ax2 = self.fig.add_axes([0.50, 0.25, 0.48, 0.5])
+        ax = self.ax2
+        ext = np.linalg.norm(a + b) * 0.62 + 1.0
+        ax.set_xlim(-ext, ext)
+        ax.set_ylim(-Z_EXAG * 0.75, Z_EXAG * 0.75)
+        ax.set_aspect(&quot;equal&quot;)
+        for s in (&quot;top&quot;, &quot;right&quot;):
+            ax.spines[s].set_visible(False)
+        ax.set_xlabel(&quot;in-plane distance (\u00c5), view direction rotating&quot;, fontsize=11)
+        ax.set_ylabel(f&quot;h (\u00c5), drawn \u00d7{Z_EXAG:g}&quot;, fontsize=11)
+        yt = np.array([-0.6, -0.3, 0, 0.3, 0.6])
+        ax.set_yticks(yt * Z_EXAG)
+        ax.set_yticklabels([f&quot;{v:+.1f}&quot; for v in yt])
+        ax.set_title(f&quot;side view: heights exaggerated \u00d7{Z_EXAG:g} (labels give true h)&quot;, fontsize=12, color=&quot;#b4531a&quot;)
+        self.sb = LineCollection([], colors=&quot;#777777&quot;, linewidths=0.8, zorder=1, alpha=0.35)
+        ax.add_collection(self.sb)
+        self.ss = ax.scatter([], [], s=40, edgecolors=&quot;#333333&quot;, linewidths=0.4, zorder=2)
+        self.fig.text(0.02, 0.95, label, fontsize=17, weight=&quot;bold&quot;, color=&quot;#1f2a2a&quot;)
+        self.tt = self.fig.text(0.98, 0.95, &quot;&quot;, fontsize=17, ha=&quot;right&quot;, color=&quot;#1f2a2a&quot;, family=&quot;monospace&quot;)
+        self.ht = self.fig.text(0.98, 0.90, &quot;&quot;, fontsize=12, ha=&quot;right&quot;, color=&quot;#b4531a&quot;)
+        cax = self.fig.add_axes([0.62, 0.12, 0.25, 0.025])
+        mpl.colorbar.ColorbarBase(cax, cmap=self.cmap, norm=mpl.colors.Normalize(-self.hmax, self.hmax), orientation=&quot;horizontal&quot;)
+        cax.set_xlabel(&quot;h (\u00c5, true scale)&quot;, fontsize=10)
+        self.fig.text(0.02, 0.03, &quot;6\u00d76 cell, fixed (NVT); centre-of-mass drift removed; h = z \u2212 mean z of the frame.&quot;,
+                      fontsize=10, color=&quot;#666666&quot;)
+
+    def draw(self, r, t_ps, phi):
+        cell, inv = self.cell, np.linalg.inv(self.cell)
+        r = r - r.mean(axis=0) + (cell[0] + cell[1]) / 2 * np.array([1, 1, 0])
+        h = r[:, 2] - r[:, 2].mean()
+        f = r @ inv
+        f[:, :2] -= np.floor(f[:, :2])
+        rw = f @ cell
+        cols = self.cmap(np.clip((h / self.hmax + 1) / 2, 0, 1))
+        d = (rw[self.bj] - rw[self.bi]) @ inv
+        d[:, :2] -= np.round(d[:, :2])
+        dc = d @ cell
+        self.tb.set_segments(np.stack([rw[self.bi, :2], rw[self.bi, :2] + dc[:, :2]], axis=1))
+        self.ts.set_offsets(rw[:, :2])
+        self.ts.set_facecolors(cols)
+        # side view of the wrapped cell, rotated about z; depth-sorted
+        c = (cell[0] + cell[1])[:2] / 2
+        u = np.array([math.cos(phi), math.sin(phi)])
+        v = np.array([-math.sin(phi), math.cos(phi)])
+        x = (rw[:, :2] - c) @ u
+        depth = (rw[:, :2] - c) @ v
+        o = np.argsort(-depth)
+        self.ss.set_offsets(np.column_stack([x[o], Z_EXAG * h[o]]))
+        self.ss.set_facecolors(cols[o])
+        direct = np.abs(d[:, :2] - ((rw[self.bj] - rw[self.bi]) @ inv)[:, :2]).max(axis=1) &lt; 1e-6   # bonds inside the cell
+        self.sb.set_segments([[(x[i], Z_EXAG * h[i]), (x[j], Z_EXAG * h[j])] for i, j, ok in zip(self.bi, self.bj, direct) if ok])
+        self.tt.set_text(f&quot;t = {t_ps:6.3f} ps&quot;)
+        self.ht.set_text(f&quot;h_rms (this frame) = {np.sqrt((h ** 2).mean()):.3f} \u00c5&quot;)
+
+
+def graphene_bonds(F0, cell, rc=1.7):
+    d = F0[None, :, :] - F0[:, None, :]
+    d -= np.round(d)
+    dist = np.linalg.norm(d @ cell, axis=2)
+    i, j = np.where(np.triu(dist &lt; rc, 1))
+    return i, j
+
+
+# ------------------------------------------------------------------------------------------------ encoders
+def find_ffmpeg(arg):
+    for c in (arg, os.environ.get(&quot;FFMPEG&quot;), shutil.which(&quot;ffmpeg&quot;)):
+        if c and os.path.exists(c):
+            return c
+    return None
+
+
+def encode_ladder(ff, src, dst, label, max_bytes, crfs=(23, 26, 29, 32, 35)):
+    for crf in crfs:
+        cmd = [ff, &quot;-y&quot;, &quot;-loglevel&quot;, &quot;error&quot;, &quot;-i&quot;, src, &quot;-map_metadata&quot;, &quot;-1&quot;, &quot;-c:v&quot;, &quot;libx264&quot;, &quot;-preset&quot;, &quot;slow&quot;,
+               &quot;-crf&quot;, str(crf), &quot;-pix_fmt&quot;, &quot;yuv420p&quot;, &quot;-profile:v&quot;, &quot;high&quot;, &quot;-movflags&quot;, &quot;+faststart&quot;,
+               &quot;-metadata&quot;, f&quot;title={label}&quot;, &quot;-an&quot;, dst]
+        subprocess.run(cmd, check=True)
+        if os.path.getsize(dst) &lt;= max_bytes:
+            return crf
+    return crfs[-1]
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, &quot;rb&quot;) as f:
+        for chunk in iter(lambda: f.read(1 &lt;&lt; 20), b&quot;&quot;):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------ XYZ
+def write_xyz(path, Uw, syms, times, max_bytes, comment):
+    def frame(k):
+        lines = [str(len(syms)), f&quot;t={times[k]:.3f} ps; {comment}&quot;]
+        lines += [f&quot;{s} {x:.3f} {y:.3f} {z:.3f}&quot; for s, (x, y, z) in zip(syms, Uw[k])]
+        return &quot;\n&quot;.join(lines) + &quot;\n&quot;
+    per = len(frame(0).encode())
+    nmax = max(2, int(0.97 * max_bytes // per))
+    idx = np.unique(np.linspace(0, len(Uw) - 1, min(len(Uw), nmax)).round().astype(int))
+    with open(path, &quot;w&quot;, newline=&quot;\n&quot;) as f:
+        for k in idx:
+            f.write(frame(k))
+    return idx
+
+
+# ------------------------------------------------------------------------------------------------ main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split(&quot;\n&quot;)[0])
+    ap.add_argument(&quot;job_dir&quot;)
+    ap.add_argument(&quot;--kind&quot;, required=True, choices=[&quot;water&quot;, &quot;graphene&quot;])
+    ap.add_argument(&quot;--legs&quot;, nargs=&quot;+&quot;, default=[&quot;leg1&quot;, &quot;leg2&quot;, &quot;leg3&quot;, &quot;leg4&quot;])
+    ap.add_argument(&quot;--skip-ps&quot;, type=float, default=0.0, help=&quot;drop the first ps (equilibration), e.g. 2&quot;)
+    ap.add_argument(&quot;--window-ps&quot;, type=float, default=None,
+                    help=&quot;show only this many ps after --skip-ps (a real-motion clip instead of a time-lapse of the whole run)&quot;)
+    ap.add_argument(&quot;--out&quot;, default=&quot;media&quot;)
+    ap.add_argument(&quot;--stem&quot;, default=None)
+    ap.add_argument(&quot;--duration&quot;, type=float, default=24.0, help=&quot;video length (s), 20-30 requested&quot;)
+    ap.add_argument(&quot;--fps&quot;, type=int, default=24)
+    ap.add_argument(&quot;--max-mb&quot;, type=float, default=6.0)
+    ap.add_argument(&quot;--xyz-max-mb&quot;, type=float, default=2.0)
+    ap.add_argument(&quot;--ffmpeg&quot;, default=None)
+    ap.add_argument(&quot;--dt-fs&quot;, type=float, default=None, help=&quot;fs between XDATCAR frames (default POTIM*NBLOCK of the first leg)&quot;)
+    a = ap.parse_args()
+
+    import matplotlib
+    matplotlib.use(&quot;Agg&quot;)
+    import matplotlib.pyplot as plt
+    plt.rcParams[&quot;font.family&quot;] = &quot;DejaVu Sans&quot;
+
+    t0 = time.time()
+    job = os.path.abspath(a.job_dir)
+    os.makedirs(a.out, exist_ok=True)
+    stem = a.stem or (&quot;water16_330K&quot; if a.kind == &quot;water&quot; else &quot;graphene72_300K&quot;)
+    label = LABELS[a.kind]
+    cell, species, counts, F, legs = load_legs(job, a.legs)
+    dt = a.dt_fs or read_dt(job, legs[0]) or 1.0
+    syms = [s for s, c in zip(species, counts) for _ in range(c)]
+    if a.kind == &quot;water&quot; and (species != [&quot;O&quot;, &quot;H&quot;] or counts != [16, 32]):
+        sys.exit(f&quot;water renderer expects O16 H32, got {species} {counts}&quot;)
+    U = unwrap(F, cell)
+    if a.kind == &quot;graphene&quot;:
+        masses = np.ones(len(syms))
+    else:
+        masses = np.array([16.0 if s == &quot;O&quot; else 2.0 for s in syms])
+    com = (U * masses[None, :, None]).sum(axis=1) / masses.sum()
+    U = U - (com - com[:1])[:, None, :]                                          # system COM fixed at its start
+    times = np.arange(len(U)) * dt / 1000.0
+    i0 = int(np.searchsorted(times, a.skip_ps))
+    if len(U) - i0 &lt; 2:
+        sys.exit(f&quot;only {len(U) - i0} frames after --skip-ps {a.skip_ps}&quot;)
+    U, times = U[i0:], times[i0:]
+    if a.window_ps:
+        m = times &lt;= times[0] + a.window_ps + 1e-9
+        U, times = U[m], times[m]
+    print(f&quot;[read] legs {legs}; {len(F)} frames, dt {dt} fs; shown {times[0]:.3f}-{times[-1]:.3f} ps ({len(U)} frames)&quot;)
+
+    nvid = int(round(a.duration * a.fps))
+    x = np.linspace(0, len(U) - 1, nvid)
+    note = (&quot;interpolated between stored frames (trajectory shorter than the video)&quot; if len(U) &lt; nvid
+            else f&quot;every {((len(U) - 1) / (nvid - 1)) * dt:.1f} fs of simulated time shown&quot;)
+    print(f&quot;[video] {nvid} frames at {a.fps} fps; {note}&quot;)
+
+    if a.kind == &quot;water&quot;:
+        R = WaterRenderer(cell, label, plt, dt)
+    else:
+        bi, bj = graphene_bonds(F[0], cell)
+        R = GrapheneRenderer(cell, label, (bi, bj), plt)
+    ff = find_ffmpeg(a.ffmpeg)
+    tmpdir = tempfile.mkdtemp(prefix=&quot;aimdvid_&quot;)
+    poster = os.path.join(a.out, f&quot;{stem}_poster.jpg&quot;)
+    pil_frames = []
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+    raw = os.path.join(tmpdir, &quot;master.mp4&quot;)
+    proc = None
+    if ff:
+        proc = subprocess.Popen([ff, &quot;-y&quot;, &quot;-loglevel&quot;, &quot;error&quot;, &quot;-f&quot;, &quot;rawvideo&quot;, &quot;-pix_fmt&quot;, &quot;rgba&quot;, &quot;-s&quot;, f&quot;{W}x{H}&quot;,
+                                 &quot;-r&quot;, str(a.fps), &quot;-i&quot;, &quot;-&quot;, &quot;-c:v&quot;, &quot;libx264&quot;, &quot;-preset&quot;, &quot;veryfast&quot;, &quot;-crf&quot;, &quot;12&quot;,
+                                 &quot;-pix_fmt&quot;, &quot;yuv444p&quot;, raw], stdin=subprocess.PIPE)
+    tr = time.time()
+    for k in range(nvid):
+        r = interp(U, x[k:k + 1])[0]
+        tps = float(np.interp(x[k], np.arange(len(times)), times))
+        R.draw(r, tps, 2 * math.pi * k / nvid)
+        R.fig.canvas.draw()
+        buf = np.asarray(R.fig.canvas.buffer_rgba())
+        if buf.shape[:2] != (H, W):
+            sys.exit(f&quot;canvas is {buf.shape[1]}x{buf.shape[0]}, expected {W}x{H}&quot;)
+        if proc:
+            proc.stdin.write(buf.tobytes())
+        elif Image is not None:
+            pil_frames.append(Image.fromarray(buf[:, :, :3].copy()).resize((W // 2, H // 2)))
+        if k == nvid // 2 and Image is not None:
+            Image.fromarray(buf[:, :, :3].copy()).save(poster, quality=85)
+    t_render = time.time() - tr
+    outputs = {}
+    if proc:
+        proc.stdin.close()
+        if proc.wait() != 0:
+            sys.exit(&quot;ffmpeg failed while rendering&quot;)
+        mp4 = os.path.join(a.out, f&quot;{stem}.mp4&quot;)
+        crf = encode_ladder(ff, raw, mp4, label, a.max_mb * 1e6)
+        outputs[&quot;video&quot;] = dict(file=os.path.basename(mp4), codec=&quot;H.264 (libx264), yuv420p, faststart&quot;, crf=crf)
+    else:
+        print(&quot;[note] ffmpeg not found: writing an animated WebP instead of MP4 (640x360)&quot;)
+        webp = os.path.join(a.out, f&quot;{stem}.webp&quot;)
+        pil_frames[0].save(webp, save_all=True, append_images=pil_frames[1:], duration=int(1000 / a.fps), loop=0, quality=60)
+        outputs[&quot;video&quot;] = dict(file=os.path.basename(webp), codec=&quot;animated WebP (no ffmpeg found)&quot;)
+    shutil.rmtree(tmpdir, ignore_errors=True)
+    vpath = os.path.join(a.out, outputs[&quot;video&quot;][&quot;file&quot;])
+    outputs[&quot;video&quot;].update(bytes=os.path.getsize(vpath), sha256=sha256(vpath))
+
+    # XYZ for 3Dmol: water wrapped with whole molecules; graphene in-plane wrapped, true heights
+    Uw = np.empty_like(U)
+    for k in range(len(U)):
+        if a.kind == &quot;water&quot;:
+            Ow, Hw, _, _ = water_display(U[k], cell)
+            Uw[k] = np.concatenate([Ow, Hw])
+        else:
+            f = U[k] @ np.linalg.inv(cell)
+            f[:, :2] -= np.floor(f[:, :2])
+            rr = f @ cell
+            rr[:, 2] -= rr[:, 2].mean()
+            Uw[k] = rr
+    xyz = os.path.join(a.out, f&quot;{stem}.xyz&quot;)
+    comment = label + (&quot;; H atoms carry the D mass&quot; if a.kind == &quot;water&quot; else &quot;&quot;)
+    idx = write_xyz(xyz, Uw, syms, times, a.xyz_max_mb * 1e6, comment)
+    meta = dict(label=label, cell_A=np.round(cell, 4).tolist(), n_frames=int(len(idx)), t_ps=np.round(times[idx], 3).tolist(),
+                stride_fs=float(round((idx[1] - idx[0]) * dt, 3)) if len(idx) &gt; 1 else None,
+                note=(&quot;molecules whole, O wrapped into the box&quot; if a.kind == &quot;water&quot; else &quot;in-plane wrapped; z = height about the frame mean (true scale)&quot;))
+    with open(os.path.join(a.out, f&quot;{stem}_xyz.json&quot;), &quot;w&quot;, newline=&quot;\n&quot;) as f:
+        json.dump(meta, f)
+    outputs[&quot;xyz&quot;] = dict(file=os.path.basename(xyz), bytes=os.path.getsize(xyz), frames=int(len(idx)), sha256=sha256(xyz))
+    if os.path.exists(poster):
+        outputs[&quot;poster&quot;] = dict(file=os.path.basename(poster), bytes=os.path.getsize(poster))
+    man = dict(kind=a.kind, label=label, legs_read=len(legs), frames_read=int(len(F)), dt_fs=dt,
+               shown_ps=[round(float(times[0]), 3), round(float(times[-1]), 3)], skip_ps=a.skip_ps, window_ps=a.window_ps,
+               video_frames=nvid, fps=a.fps, duration_s=round(nvid / a.fps, 2), size_px=[W, H], sampling=note,
+               outputs=outputs, render_s=round(t_render, 1), total_s=round(time.time() - t0, 1),
+               made_by=&quot;make_videos.py (matplotlib Agg + ffmpeg libx264)&quot;)
+    with open(os.path.join(a.out, f&quot;media_manifest_{stem}.json&quot;), &quot;w&quot;, newline=&quot;\n&quot;) as f:
+        json.dump(man, f, indent=1)
+    print(json.dumps(man, indent=1))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></details>
+<details><summary>The whole script: <code>analysis/analyse.py</code></summary><pre class="py">#!/usr/bin/env python3
+&quot;&quot;&quot;AIMD analysis for the workshop water and graphene runs. numpy only (matplotlib used for PNGs if present; ASE not needed).
+
+Reads, from a job folder, the legs&#x27; XDATCAR + OSZICAR (plain or .gz) and leg1/INCAR (POTIM, NBLOCK, TEBEG, POMASS),
+concatenates the legs into one trajectory and writes text tables + summary.txt into &lt;out&gt;.
+
+  python3 analyse.py &lt;job_dir&gt; [--legs leg1 leg2 leg3 leg4] [--equil-ps 2.0] [--out DIR] [--kind auto|water|graphene]
+                     [--eta 0.49e-3] [--stride-g 10] [--nblocks 5]
+
+Common   : T(t), E_conserved(t) (OSZICAR E = F + EK + SP + SK for Nose), drift per leg and overall (meV/atom/ps),
+           &lt;T&gt; with block error and the canonical sigma_T check, velocity autocorrelation -&gt; vibrational DOS (cm^-1).
+Water    : g_OO, g_OH, g_HH (all pairs and intermolecular), first-shell coordination, H-bond count (Luzar-Chandler geometry),
+           MSD(O) -&gt; D with block errors and the Yeh-Hummer finite-size term, density, molecular integrity / proton hops.
+Graphene : C-C bond-length distribution, out-of-plane height (ripple) distribution and RMS, in-plane and out-of-plane MSD,
+           per-atom mean-square displacement &lt;u^2&gt; about the mean position, per-direction kinetic temperature
+           (equipartition check of the single Nose thermostat), phonon DOS (total, in-plane, out-of-plane),
+           Kekule (sqrt3 x sqrt3 bond-order) check: Delta_K(t), colour-mean bond lengths, random-colouring null, verdict
+           (added 2026-12-19; kekule_timeseries.tsv, kekule.png/.pdf).
+Every number printed is a property of THIS trajectory ([TOOL] when quoted); the summary lists what it can and cannot show.
+&quot;&quot;&quot;
+import argparse
+import gzip
+import math
+import os
+import sys
+
+import numpy as np
+
+KB = 8.617333262e-5          # eV/K
+AMU_A2_FS2_TO_EV = 103.642697  # 1 amu A^2 fs^-2 in eV
+C_CM_PER_FS = 2.99792458e-5  # speed of light in cm/fs
+DEFAULT_MASS = {&quot;H&quot;: 1.000, &quot;O&quot;: 16.000, &quot;C&quot;: 12.011}   # POTCAR POMASS defaults [ASSUMPTION for H/O/C PBE.64 sets]
+YH_XI = 2.837297             # Yeh-Hummer constant for a cubic box
+
+
+def opener(path):
+    if os.path.exists(path):
+        return open(path, &quot;rt&quot;)
+    if os.path.exists(path + &quot;.gz&quot;):
+        return gzip.open(path + &quot;.gz&quot;, &quot;rt&quot;)
+    return None
+
+
+def read_incar(path):
+    tags = {}
+    with open(path) as f:
+        for ln in f:
+            ln = ln.split(&quot;#&quot;)[0].split(&quot;!&quot;)[0]
+            if &quot;=&quot; in ln:
+                k, v = ln.split(&quot;=&quot;, 1)
+                tags[k.strip().upper()] = v.strip()
+    return tags
+
+
+def read_xdatcar(path):
+    f = opener(path)
+    if f is None:
+        return None
+    with f:
+        lines = f.read().splitlines()
+    scale = float(lines[1].split()[0])
+    cell = np.array([[float(x) for x in lines[i].split()[:3]] for i in (2, 3, 4)]) * scale
+    species = lines[5].split()
+    counts = [int(x) for x in lines[6].split()]
+    nat = sum(counts)
+    frames, i = [], 7
+    while i &lt; len(lines):
+        if &quot;configuration&quot; in lines[i]:
+            blk = lines[i + 1:i + 1 + nat]
+            if len(blk) &lt; nat:
+                break                                   # truncated last frame (killed run)
+            frames.append([[float(x) for x in b.split()[:3]] for b in blk])
+            i += nat + 1
+        else:
+            i += 1                                      # variable-cell header lines (not expected: fixed cell)
+    return cell, species, counts, np.array(frames)
+
+
+def read_oszicar(path):
+    f = opener(path)
+    if f is None:
+        return None
+    rows = []
+    with f:
+        for ln in f:
+            if &quot;T=&quot; in ln and &quot;F=&quot; in ln:
+                tok = ln.replace(&quot;=&quot;, &quot;= &quot;).split()
+                d = {}
+                for j, t in enumerate(tok):
+                    if t.endswith(&quot;=&quot;) and j + 1 &lt; len(tok):
+                        try:
+                            d[t[:-1]] = float(tok[j + 1])
+                        except ValueError:
+                            pass
+                rows.append([d.get(k, np.nan) for k in (&quot;T&quot;, &quot;E&quot;, &quot;F&quot;, &quot;E0&quot;, &quot;EK&quot;, &quot;SP&quot;, &quot;SK&quot;)])
+    return np.array(rows)
+
+
+def block_stats(x, nb):
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    if len(x) &lt; nb * 2:
+        return float(np.mean(x)) if len(x) else float(&quot;nan&quot;), float(&quot;nan&quot;)
+    m = len(x) // nb
+    b = x[:m * nb].reshape(nb, m).mean(axis=1)
+    return float(x.mean()), float(b.std(ddof=1) / math.sqrt(nb))
+
+
+def linfit(t, y):
+    A = np.vstack([t, np.ones_like(t)]).T
+    s, c = np.linalg.lstsq(A, y, rcond=None)[0]
+    return s, c
+
+
+def msd_fft(r):
+    &quot;&quot;&quot;r: (n, ...) unwrapped positions; returns MSD(lag) averaged over all trailing entries (one Cartesian component each).&quot;&quot;&quot;
+    n = r.shape[0]
+    x = r.reshape(n, -1)
+    D = x ** 2
+    D = np.vstack([D, np.zeros((1, x.shape[1]))])
+    Q = 2 * D.sum(axis=0)
+    S1 = np.zeros((n, x.shape[1]))
+    for m in range(n):
+        Q = Q - D[m - 1] - D[n - m]
+        S1[m] = Q / (n - m)
+    F = np.fft.rfft(x, n=2 * n, axis=0)
+    S2 = np.fft.irfft(F * np.conj(F), axis=0)[:n] / (n - np.arange(n))[:, None]
+    return (S1 - 2 * S2).mean(axis=1)                   # per component; x3 for 3D, x2 for 2D
+
+
+def vdos(v, masses, dt_fs, seg_frames):
+    &quot;&quot;&quot;v: (n, N, 3) velocities A/fs; returns freq (cm^-1), mass-weighted power per direction (n_f, 3), normalised so that
+    the integral over frequency of the sum over directions = 2 &lt;KE&gt;/kB (i.e. N_dof * T in K) per frame.&quot;&quot;&quot;
+    n = v.shape[0]
+    seg = min(seg_frames, n)
+    step = max(seg // 2, 1)
+    win = np.hanning(seg)
+    acc, cnt = None, 0
+    for s0 in range(0, n - seg + 1, step):
+        x = v[s0:s0 + seg] * win[:, None, None]
+        P = (np.abs(np.fft.rfft(x, axis=0)) ** 2 * masses[None, :, None]).sum(axis=1)
+        acc = P if acc is None else acc + P
+        cnt += 1
+    f_fs = np.fft.rfftfreq(seg, d=dt_fs)                 # 1/fs
+    nu = f_fs / C_CM_PER_FS                              # cm^-1
+    # central-difference velocity attenuates by sinc(omega dt); undo it where it is &gt; 0.2
+    wdt = 2 * np.pi * f_fs * dt_fs
+    sinc = np.where(wdt &gt; 0, np.sin(wdt) / np.where(wdt &gt; 0, wdt, 1), 1.0)
+    corr = np.where(sinc &gt; 0.2, 1 / sinc ** 2, np.nan)
+    P = acc / cnt * corr[:, None]
+    ke = (masses[None, :, None] * v ** 2).sum(axis=(1,)).mean(axis=0) * AMU_A2_FS2_TO_EV / KB   # sum m v^2 / kB per dir (K)
+    dnu = nu[1] - nu[0]
+    for k in range(3):
+        tot = np.nansum(P[:, k]) * dnu
+        if tot &gt; 0:
+            P[:, k] *= ke[k] / tot
+    return nu, P
+
+
+def band_peak(nu, y, lo, hi):
+    m = (nu &gt;= lo) &amp; (nu &lt;= hi) &amp; np.isfinite(y)
+    if not m.any():
+        return float(&quot;nan&quot;)
+    return float(nu[m][np.argmax(y[m])])
+
+
+def write_tsv(path, header, cols):
+    with open(path, &quot;w&quot;, newline=&quot;\n&quot;) as f:
+        f.write(&quot;\t&quot;.join(header) + &quot;\n&quot;)
+        for row in zip(*cols):
+            f.write(&quot;\t&quot;.join(f&quot;{x:.6g}&quot; for x in row) + &quot;\n&quot;)
+
+
+# ----------------------------------------------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&quot;job_dir&quot;)
+    ap.add_argument(&quot;--legs&quot;, nargs=&quot;+&quot;, default=[&quot;leg1&quot;, &quot;leg2&quot;, &quot;leg3&quot;, &quot;leg4&quot;])
+    ap.add_argument(&quot;--equil-ps&quot;, type=float, default=2.0)
+    ap.add_argument(&quot;--out&quot;, default=None)
+    ap.add_argument(&quot;--kind&quot;, default=&quot;auto&quot;, choices=[&quot;auto&quot;, &quot;water&quot;, &quot;graphene&quot;])
+    ap.add_argument(&quot;--eta&quot;, type=float, default=0.49e-3,
+                    help=&quot;shear viscosity (Pa s) for Yeh-Hummer; default = H2O near 330 K [ASSUMPTION]; PBE-D3/D2O value unknown&quot;)
+    ap.add_argument(&quot;--stride-g&quot;, type=int, default=10, help=&quot;frame stride for g(r) and H-bond counting&quot;)
+    ap.add_argument(&quot;--nblocks&quot;, type=int, default=5)
+    a = ap.parse_args()
+
+    job = os.path.abspath(a.job_dir)
+    out = a.out or os.path.join(os.getcwd(), &quot;out_&quot; + os.path.basename(job.rstrip(&quot;/\\&quot;)))
+    os.makedirs(out, exist_ok=True)
+    S = []                                               # summary lines
+
+    def say(s=&quot;&quot;):
+        print(s)
+        S.append(s)
+
+    inc = read_incar(os.path.join(job, a.legs[0], &quot;INCAR&quot;))
+    potim = float(inc.get(&quot;POTIM&quot;, &quot;1.0&quot;))
+    nblock = int(inc.get(&quot;NBLOCK&quot;, &quot;1&quot;))
+    tebeg = float(inc.get(&quot;TEBEG&quot;, &quot;nan&quot;))
+    dt = potim * nblock                                  # fs between stored frames
+    # ------------------------------------------------ read legs
+    cell = species = counts = None
+    F_all, O_all, leg_of = [], [], []
+    for li, leg in enumerate(a.legs):
+        p = os.path.join(job, leg)
+        x = read_xdatcar(os.path.join(p, &quot;XDATCAR&quot;))
+        o = read_oszicar(os.path.join(p, &quot;OSZICAR&quot;))
+        if x is None or o is None or len(o) == 0:
+            say(f&quot;[note] {leg}: no XDATCAR/OSZICAR (not run yet or not finished): stopped reading here&quot;)
+            break
+        c, sp, cn, fr = x
+        if cell is None:
+            cell, species, counts = c, sp, cn
+        elif not np.allclose(c, cell, atol=1e-6) or sp != species or cn != counts:
+            sys.exit(f&quot;{leg}: cell or species differ from {a.legs[0]}&quot;)
+        n = min(len(fr), len(o) // nblock if nblock &gt; 1 else len(o))
+        if len(fr) != (len(o) if nblock == 1 else len(o) // nblock):
+            say(f&quot;[warn] {leg}: XDATCAR frames {len(fr)} vs OSZICAR steps {len(o)} (NBLOCK {nblock}); using {n} frames&quot;)
+        fr = fr[:n]
+        if F_all:
+            d = fr[0] - F_all[-1][-1]
+            d -= np.round(d)
+            if np.abs(d @ cell).max() &lt; 1e-5:
+                say(f&quot;[note] {leg}: first frame duplicates the last frame of the previous leg: dropped&quot;)
+                fr = fr[1:]
+                o = o[1:]
+        F_all.append(fr)
+        O_all.append(o[:len(fr) * nblock])
+        leg_of += [li] * len(fr)
+    if not F_all:
+        sys.exit(&quot;no leg data found&quot;)
+    F = np.concatenate(F_all)
+    osz = np.concatenate(O_all)
+    leg_of = np.array(leg_of)
+    nat = sum(counts)
+    syms = [s for s, c in zip(species, counts) for _ in range(c)]
+    pm = inc.get(&quot;POMASS&quot;)
+    if pm:
+        mlist = [float(x) for x in pm.split()]
+        masses = np.array([mlist[species.index(s)] for s in syms])
+    else:
+        masses = np.array([DEFAULT_MASS[s] for s in syms])
+    kind = a.kind
+    if kind == &quot;auto&quot;:
+        kind = &quot;graphene&quot; if set(species) == {&quot;C&quot;} else (&quot;water&quot; if set(species) == {&quot;O&quot;, &quot;H&quot;} else &quot;other&quot;)
+    nfr = len(F)
+    t = np.arange(nfr) * dt / 1000.0                      # ps
+    prod = t &gt;= a.equil_ps
+    say(f&quot;AIMD analysis of {job}&quot;)
+    say(f&quot;kind {kind}; species {species} {counts}; {nat} atoms; legs read {len(F_all)}; frames {nfr}; dt(frame) {dt} fs; &quot;
+        f&quot;total {t[-1] + dt / 1000:.3f} ps; production (t &gt;= {a.equil_ps} ps) {prod.sum()} frames&quot;)
+    say(f&quot;masses (amu) from {&#x27;INCAR POMASS&#x27; if pm else &#x27;defaults&#x27;}: &quot; + &quot;, &quot;.join(f&quot;{s} {masses[syms.index(s)]:.3f}&quot; for s in species))
+    if prod.sum() &lt; 200:
+        say(&quot;[warn] fewer than 200 production frames: statistics below are not meaningful&quot;)
+
+    # ------------------------------------------------ T and E, drift
+    tO = np.arange(len(osz)) * potim / 1000.0
+    T, E = osz[:, 0], osz[:, 1]
+    leg_step = np.repeat(leg_of, nblock)[:len(osz)] if nblock &gt; 1 else leg_of[:len(osz)]
+    say(&quot;\n== Temperature and conserved energy ==&quot;)
+    Ec = E.copy()
+    for li in range(1, len(F_all)):                       # stitch: remove the offset at each leg boundary (Nose state reset)
+        m = leg_step == li
+        if m.any():
+            i0 = np.argmax(m)
+            Ec[m] += Ec[i0 - 1] - E[i0]
+    pO = tO &gt;= a.equil_ps
+    Tm, Te = block_stats(T[pO], a.nblocks)
+    nf = 3 * nat - 3
+    say(f&quot;&lt;T&gt; (t &gt;= {a.equil_ps} ps) = {Tm:.1f} +/- {Te:.1f} K (block error, {a.nblocks} blocks); TEBEG {tebeg:.0f} K&quot;)
+    say(f&quot;sigma_T = {T[pO].std():.1f} K; canonical expectation T*sqrt(2/N_f) = {tebeg * math.sqrt(2 / nf):.1f} K (N_f = 3N-3 = {nf} [ASSUMPTION])&quot;)
+    say(&quot;leg\tsteps\tfit_from_ps\tdrift_meV_atom_ps\t&lt;T&gt;_K&quot;)
+    for li in range(len(F_all)):
+        m = leg_step == li
+        tl = tO[m]
+        skip = a.equil_ps if li == 0 else tl[0] + 0.1
+        mm = m &amp; (tO &gt;= skip)
+        if mm.sum() &gt; 20:
+            s, _ = linfit(tO[mm], E[mm])
+            say(f&quot;{a.legs[li]}\t{m.sum()}\t{skip:.2f}\t{s / nat * 1000:.3f}\t{T[m].mean():.1f}&quot;)
+        else:
+            say(f&quot;{a.legs[li]}\t{m.sum()}\t{skip:.2f}\tNA\t{T[m].mean():.1f}&quot;)
+    if pO.sum() &gt; 20:
+        s, _ = linfit(tO[pO], Ec[pO])
+        say(f&quot;overall drift of the stitched conserved energy (t &gt;= {a.equil_ps} ps): {s / nat * 1000:.3f} meV/atom/ps &quot;
+            f&quot;(lab hard limit 1.0, target 0.3); leg offsets removed: {np.round([Ec[np.argmax(leg_step == li)] - E[np.argmax(leg_step == li)] for li in range(len(F_all))], 4).tolist()} eV&quot;)
+    write_tsv(os.path.join(out, &quot;timeseries.tsv&quot;), [&quot;t_ps&quot;, &quot;T_K&quot;, &quot;E_conserved_eV&quot;, &quot;E_stitched_eV&quot;, &quot;F_eV&quot;, &quot;EK_eV&quot;],
+              [tO, T, E, Ec, osz[:, 2], osz[:, 4]])
+
+    # ------------------------------------------------ unwrap, velocities
+    dF = np.diff(F, axis=0)
+    dF -= np.round(dF)
+    U = np.concatenate([F[:1], F[:1] + np.cumsum(dF, axis=0)]) @ cell          # unwrapped Cartesian (A)
+    com = (U * masses[None, :, None]).sum(axis=1) / masses.sum()
+    Uc = U - com[:, None, :]                                                   # COM motion removed
+    V = np.zeros_like(Uc)
+    V[1:-1] = (Uc[2:] - Uc[:-2]) / (2 * dt)
+    vmask = np.zeros(nfr, bool)
+    vmask[1:-1] = True
+    vmask &amp;= prod
+    # a frame pair straddling a leg boundary is fine (positions are continuous; the restart carries velocities)
+    Vp = V[vmask]
+    Tfd = (masses[None, :, None] * Vp ** 2).sum(axis=(1, 2)) * AMU_A2_FS2_TO_EV / (nf * KB)
+    say(f&quot;T from finite-difference velocities (COM removed) = {Tfd.mean():.1f} K (consistency with OSZICAR &lt;T&gt; {Tm:.1f} K; &quot;
+        f&quot;central differences under-read high-frequency motion slightly)&quot;)
+    Tdir = (masses[None, :, None] * Vp ** 2).mean(axis=(0, 1)) * AMU_A2_FS2_TO_EV / KB
+    say(f&quot;per-direction kinetic T (x, y, z) = {Tdir[0]:.1f}, {Tdir[1]:.1f}, {Tdir[2]:.1f} K&quot;)
+
+    # ------------------------------------------------ VDOS
+    say(&quot;\n== Vibrational DOS (Fourier transform of the mass-weighted velocity autocorrelation; Welch, 2-ps Hann segments) ==&quot;)
+    nu, P = vdos(Vp, masses, dt, int(round(2000 / dt)))
+    write_tsv(os.path.join(out, &quot;vdos.tsv&quot;), [&quot;nu_cm-1&quot;, &quot;dos_x&quot;, &quot;dos_y&quot;, &quot;dos_z&quot;, &quot;dos_total&quot;],
+              [nu, P[:, 0], P[:, 1], P[:, 2], np.nansum(P, axis=1)])
+    say(f&quot;resolution {nu[1] - nu[0]:.1f} cm^-1; Nyquist {nu[-1]:.0f} cm^-1; units: K per cm^-1 (integral = sum over atoms of m v^2/kB)&quot;)
+    tot = np.nansum(P, axis=1)
+
+    if kind == &quot;water&quot;:
+        water(a, S, say, out, cell, F, U, Uc, t, prod, masses, syms, species, counts, nat, tebeg, Tm, nu, tot, dt)
+    elif kind == &quot;graphene&quot;:
+        graphene(a, S, say, out, cell, F, U, Uc, t, prod, masses, syms, nat, nu, P, Tdir, dt)
+    else:
+        say(&quot;unknown system kind: only the common block was computed&quot;)
+
+    with open(os.path.join(out, &quot;summary.txt&quot;), &quot;w&quot;, newline=&quot;\n&quot;) as f:
+        f.write(&quot;\n&quot;.join(S) + &quot;\n&quot;)
+    try:
+        plots(out, kind)
+    except Exception as e:                               # plots are optional
+        print(f&quot;[note] no plots ({e.__class__.__name__}: {e})&quot;)
+    print(f&quot;\nwritten: {out}&quot;)
+
+
+# ----------------------------------------------------------------------------------------------------------------- water
+def rdf(cell, Fw, ia, ib, rmax, dr, exclude=None):
+    nb = int(rmax / dr)
+    h = np.zeros(nb)
+    for fr in Fw:
+        d = fr[ib][None, :, :] - fr[ia][:, None, :]
+        d -= np.round(d)
+        r = np.linalg.norm(d @ cell, axis=2)
+        if exclude is not None:
+            r = np.where(exclude, np.inf, r)
+        r = r[(r &gt; 1e-6) &amp; (r &lt; rmax)]
+        h += np.histogram(r, bins=nb, range=(0, rmax))[0]
+    V = abs(np.linalg.det(cell))
+    edges = np.arange(nb + 1) * dr
+    shell = 4 / 3 * np.pi * (edges[1:] ** 3 - edges[:-1] ** 3)
+    same = np.array_equal(ia, ib)
+    npairs = len(ia) * (len(ib) - 1) if same else len(ia) * len(ib)
+    g = h / (len(Fw) * npairs / V * shell)
+    return edges[:-1] + dr / 2, g
+
+
+def water(a, S, say, out, cell, F, U, Uc, t, prod, masses, syms, species, counts, nat, tebeg, Tm, nu, tot, dt):
+    iO = np.array([i for i, s in enumerate(syms) if s == &quot;O&quot;])
+    iH = np.array([i for i, s in enumerate(syms) if s == &quot;H&quot;])
+    nO = len(iO)
+    L = float(np.min(np.linalg.norm(cell, axis=1)))
+    V = abs(np.linalg.det(cell))
+    rmax = L / 2
+    say(&quot;\n== Water: density and integrity ==&quot;)
+    mO = masses[iO[0]]
+    mH = masses[iH[0]]
+    rho_sim = (nO * (mO + 2 * mH)) / 6.02214076e23 / (V * 1e-24)
+    rho_h2o = (nO * 18.015) / 6.02214076e23 / (V * 1e-24)
+    say(f&quot;V = {V:.3f} A^3, L = {L:.4f} A; N(H2O) = {nO}; number density {nO / V:.5f} A^-3; mass density {rho_h2o:.4f} g/cm3 with H2O masses, &quot;
+        f&quot;{rho_sim:.4f} g/cm3 with the simulated masses (O {mO}, H {mH}). Fixed volume (NVT): the density is an input, not a PBE-D3 result.&quot;)
+    Fp = F[prod][::a.stride_g]
+    tp = t[prod][::a.stride_g]
+    # covalent assignment, proton hops, H-bonds
+    nhb, ion_frames, maxoh, lost = [], 0, 0.0, 0
+    owner_prev, hops = None, 0
+    for fr in Fp:
+        d = fr[iH][:, None, :] - fr[iO][None, :, :]
+        d -= np.round(d)
+        dc = d @ cell
+        r = np.linalg.norm(dc, axis=2)                    # (nH, nO)
+        own = np.argmin(r, axis=1)
+        rmin = r[np.arange(len(iH)), own]
+        maxoh = max(maxoh, rmin.max())
+        lost += int((rmin &gt; 1.25).sum())
+        if (np.bincount(own, minlength=nO) != 2).any():
+            ion_frames += 1
+        if owner_prev is not None:
+            hops += int((own != owner_prev).sum())
+        owner_prev = own
+        dOO = fr[iO][None, :, :] - fr[iO][:, None, :]
+        dOO -= np.round(dOO)
+        vOO = dOO @ cell                                  # vOO[d, a] = O_a - O_d
+        rOO = np.linalg.norm(vOO, axis=2)
+        cnt = 0
+        for h in range(len(iH)):
+            od = own[h]
+            vOH = dc[h, od]                               # O_d -&gt; H (dc = H - O)
+            cand = np.where((rOO[od] &lt; 3.5) &amp; (np.arange(nO) != od))[0]
+            if len(cand):
+                v = vOO[od, cand]
+                cosang = (v @ vOH) / (np.linalg.norm(v, axis=1) * np.linalg.norm(vOH))
+                cnt += int((cosang &gt; math.cos(math.radians(30))).sum())
+        nhb.append(cnt)
+    nhb = np.array(nhb, float)
+    hb_m, hb_e = block_stats(2 * nhb / nO, a.nblocks)
+    say(f&quot;max O-H(covalent) {maxoh:.3f} A; H farther than 1.25 A from every O: {lost} (H x frames); frames with a non-H2O species &quot;
+        f&quot;(H3O+/OH- by nearest-O count): {ion_frames}/{len(Fp)}; H owner changes between sampled frames: {hops}&quot;)
+    say(&quot;\n== Water: hydrogen bonds (Luzar-Chandler geometry: R_OO &lt; 3.5 A and angle(O_d-H, O_d...O_a) &lt; 30 deg) ==&quot;)
+    say(f&quot;&lt;n_HB&gt; per molecule = {hb_m:.3f} +/- {hb_e:.3f} (block error); every H-bond counted for both partners (2 N_HB / N)&quot;)
+    write_tsv(os.path.join(out, &quot;hbonds.tsv&quot;), [&quot;t_ps&quot;, &quot;N_HB&quot;, &quot;nHB_per_molecule&quot;], [tp, nhb, 2 * nhb / nO])
+
+    say(f&quot;\n== Water: radial distribution functions (r_max = L/2 = {rmax:.3f} A; stride {a.stride_g} frames) ==&quot;)
+    dr = 0.02
+    intraOH = np.zeros((nO, len(iH)), bool)
+    for m in range(nO):
+        intraOH[m, 2 * m:2 * m + 2] = True               # POSCAR order: H 2m, 2m+1 belong to O m (as built; proton hops ignored here)
+    intraHH = np.zeros((len(iH), len(iH)), bool)
+    for m in range(nO):
+        intraHH[2 * m:2 * m + 2, 2 * m:2 * m + 2] = True
+    r, gOO = rdf(cell, Fp, iO, iO, rmax, dr)
+    _, gOH = rdf(cell, Fp, iO, iH, rmax, dr)
+    _, gOHi = rdf(cell, Fp, iO, iH, rmax, dr, exclude=intraOH)
+    _, gHH = rdf(cell, Fp, iH, iH, rmax, dr)
+    _, gHHi = rdf(cell, Fp, iH, iH, rmax, dr, exclude=intraHH)
+    write_tsv(os.path.join(out, &quot;rdf.tsv&quot;), [&quot;r_A&quot;, &quot;g_OO&quot;, &quot;g_OH_all&quot;, &quot;g_OH_inter&quot;, &quot;g_HH_all&quot;, &quot;g_HH_inter&quot;],
+              [r, gOO, gOH, gOHi, gHH, gHHi])
+    rhoO = nO / V
+
+    def peak(g, lo, hi):
+        m = (r &gt;= lo) &amp; (r &lt;= hi)
+        k = np.argmax(g[m])
+        return r[m][k], g[m][k]
+
+    def minimum(g, lo, hi):
+        m = (r &gt;= lo) &amp; (r &lt;= hi)
+        k = np.argmin(g[m])
+        interior = 0 &lt; k &lt; m.sum() - 1
+        return r[m][k], g[m][k], interior
+
+    def ncoord(g, rc):
+        m = r &lt;= rc
+        return float(4 * np.pi * rhoO * np.sum(g[m] * r[m] ** 2) * dr)
+
+    p1 = peak(gOO, 2.4, 3.2)
+    mn = minimum(gOO, 3.0, rmax - dr)
+    say(f&quot;g_OO first peak r = {p1[0]:.2f} A, height {p1[1]:.2f}; first minimum r = {mn[0]:.2f} A (g = {mn[1]:.2f}) &quot;
+        f&quot;{&#x27;(interior minimum)&#x27; if mn[2] else &#x27;[NOT resolved inside L/2: the minimum search hit the edge]&#x27;}&quot;)
+    rc = mn[0] if mn[2] else 3.3
+    say(f&quot;n_OO(r &lt;= {rc:.2f} A) = {ncoord(gOO, rc):.2f}; n_OO(3.3 A) = {ncoord(gOO, 3.3):.2f}; n_OO(3.5 A) = {ncoord(gOO, min(3.5, rmax - dr)):.2f}&quot;)
+    pOH = peak(gOHi, 1.4, 2.4)
+    pHH = peak(gHHi, 1.9, 3.0)
+    say(f&quot;g_OH intermolecular (H-bond) peak r = {pOH[0]:.2f} A, height {pOH[1]:.2f}; g_HH intermolecular peak r = {pHH[0]:.2f} A, height {pHH[1]:.2f}&quot;)
+    # block errors of the g_OO peak height
+    nb = a.nblocks
+    if len(Fp) &gt;= 5 * nb:
+        hb = []
+        for b in np.array_split(np.arange(len(Fp)), nb):
+            _, gb = rdf(cell, Fp[b], iO, iO, rmax, dr)
+            hb.append(peak(gb, 2.4, 3.2)[1])
+        say(f&quot;g_OO first-peak height over {nb} blocks: {np.mean(hb):.2f} +/- {np.std(hb, ddof=1) / math.sqrt(nb):.2f}&quot;)
+    say(f&quot;[limit] L/2 = {rmax:.2f} A: the second O-O shell (~4.5 A in water) lies outside the box half-width; only the first shell is resolved.&quot;)
+
+    say(&quot;\n== Water: diffusion (O atoms, system COM removed) ==&quot;)
+    Up = Uc[prod][:, iO, :]
+    n = len(Up)
+    msd = msd_fft(Up) * 3
+    lag = np.arange(n) * dt / 1000.0
+    nmax = min(n - 1, int(round(5.0 / (dt / 1000.0))))
+    write_tsv(os.path.join(out, &quot;msd_O.tsv&quot;), [&quot;lag_ps&quot;, &quot;MSD_A2&quot;], [lag[:nmax + 1], msd[:nmax + 1]])
+    fw = (lag &gt;= 1.0) &amp; (lag &lt;= 3.0)
+    if fw.sum() &gt; 10 and lag[-1] &gt; 4:
+        s, _ = linfit(lag[fw], msd[fw])
+        D = s / 6 * 1e-4                                 # A^2/ps -&gt; cm^2/s
+        Db = []
+        for b in np.array_split(np.arange(n), 3):
+            if len(b) * dt / 1000 &lt; 4:
+                continue
+            mb = msd_fft(Up[b]) * 3
+            lb = np.arange(len(b)) * dt / 1000.0
+            w = (lb &gt;= 1.0) &amp; (lb &lt;= 2.5)
+            Db.append(linfit(lb[w], mb[w])[0] / 6 * 1e-4)
+        say(f&quot;D_PBC (MSD fit 1-3 ps, all production) = {D * 1e5:.2f} x 1e-5 cm^2/s&quot;)
+        if len(Db) &gt;= 2:
+            say(f&quot;block D (3 blocks, fit 1-2.5 ps): {&#x27;, &#x27;.join(f&#x27;{x * 1e5:.2f}&#x27; for x in Db)} -&gt; {np.mean(Db) * 1e5:.2f} +/- &quot;
+                f&quot;{np.std(Db, ddof=1) / math.sqrt(len(Db)) * 1e5:.2f} x 1e-5 cm^2/s&quot;)
+        T = Tm if np.isfinite(Tm) else tebeg
+        dD = YH_XI * 1.380649e-23 * T / (6 * np.pi * a.eta * L * 1e-10) * 1e4      # m^2/s -&gt; cm^2/s
+        say(f&quot;Yeh-Hummer: D_inf = D_PBC + xi kB T/(6 pi eta L) with xi {YH_XI}, T {T:.1f} K, eta {a.eta:.3g} Pa s [ASSUMPTION], &quot;
+            f&quot;L {L:.3f} A -&gt; correction {dD * 1e5:.2f} x 1e-5 cm^2/s; D_inf = {(D + dD) * 1e5:.2f} x 1e-5 cm^2/s&quot;)
+        say(&quot;[limit] the correction is of the order of D itself in a 16-molecule box; eta of PBE-D3 water with D mass is unknown &quot;
+            &quot;(D2O is more viscous than H2O), so D_inf is an estimate, not a result. D is for D mass (D2O-like dynamics), 330 K.&quot;)
+    else:
+        say(&quot;production too short for a 1-3 ps MSD fit&quot;)
+
+    say(&quot;\n== Water: vibrational DOS (D mass: bands sit at ~1/sqrt(2) of H2O frequencies for H-dominated modes) ==&quot;)
+    for lo, hi, name in ((30, 1000, &quot;translations + librations&quot;), (1000, 1600, &quot;D-O-D bend&quot;), (1800, 3000, &quot;O-D stretch&quot;)):
+        say(f&quot;band {name} ({lo}-{hi} cm^-1): maximum at {band_peak(nu, tot, lo, hi):.0f} cm^-1&quot;)
+    say(&quot;\n== Can show / cannot show ==&quot;)
+    say(&quot;can: first-shell structure (g_OO/g_OH/g_HH peaks, n_OO), H-bond count, D_PBC with block error, VDOS band positions, &quot;
+        &quot;T/energy stability of the T2 protocol.&quot;)
+    say(&quot;cannot: second-shell structure (L/2 = 3.9 A), a converged or finite-size-free D, protium dynamics, the PBE-D3 density &quot;
+        &quot;(NVT at a fixed box), 300 K behaviour (run is 330 K), IR intensities (no dipoles; the VDOS is not an IR spectrum).&quot;)
+
+
+# ----------------------------------------------------------------------------------------------------------------- graphene
+def graphene(a, S, say, out, cell, F, U, Uc, t, prod, masses, syms, nat, nu, P, Tdir, dt):
+    say(&quot;\n== Graphene: bonds ==&quot;)
+    f0 = F[0]
+    d = f0[None, :, :] - f0[:, None, :]
+    d -= np.round(d)
+    r0 = np.linalg.norm(d @ cell, axis=2)
+    np.fill_diagonal(r0, np.inf)
+    nbr = r0 &lt; 1.7
+    cn = nbr.sum(axis=1)
+    if not (cn == 3).all():
+        say(f&quot;[warn] first frame coordination not 3 everywhere: {np.bincount(cn).tolist()}&quot;)
+    bi, bj = np.where(np.triu(nbr))
+    say(f&quot;{len(bi)} C-C bonds from the first frame (cutoff 1.7 A); expected 3N/2 = {3 * nat // 2}&quot;)
+    Fp = F[prod]
+    db = Fp[:, bj, :] - Fp[:, bi, :]
+    db -= np.round(db)
+    bl = np.linalg.norm(db @ cell, axis=2)               # (n, nbond)
+    m, e = block_stats(bl.mean(axis=1), a.nblocks)
+    say(f&quot;&lt;d_CC&gt; = {m:.4f} +/- {e:.4f} A (block error); distribution std {bl.std():.4f} A; min {bl.min():.3f}, max {bl.max():.3f} A&quot;)
+    say(f&quot;bonds outside 1.30-1.60 A at any production frame: {int(((bl &lt; 1.30) | (bl &gt; 1.60)).sum())} (bond x frame); &quot;
+        f&quot;broken bonds (&gt; 1.8 A): {int((bl &gt; 1.8).sum())}&quot;)
+    h, edges = np.histogram(bl, bins=150, range=(1.25, 1.65), density=True)
+    write_tsv(os.path.join(out, &quot;bond_length_hist.tsv&quot;), [&quot;d_CC_A&quot;, &quot;pdf_per_A&quot;], [edges[:-1] + np.diff(edges) / 2, h])
+    say(f&quot;static flat-sheet d_CC at the PBE a0 used: {np.linalg.norm(cell[0]) / 6 / math.sqrt(3):.4f} A (projected in-plane length is shorter than the true bond when the sheet ripples)&quot;)
+
+    kekule(a, say, out, cell, F, t, prod, bi, bj)
+
+    say(&quot;\n== Graphene: out-of-plane heights (ripples) ==&quot;)
+    z = Uc[prod][:, :, 2]
+    hgt = z - z.mean(axis=1, keepdims=True)
+    rms = np.sqrt((hgt ** 2).mean(axis=1))
+    m, e = block_stats(rms, a.nblocks)
+    say(f&quot;RMS height &lt;h_rms&gt; = {m:.4f} +/- {e:.4f} A (block error); max |h| = {np.abs(hgt).max():.3f} A; &quot;
+        f&quot;peak-to-valley (mean over frames) = {(hgt.max(axis=1) - hgt.min(axis=1)).mean():.3f} A&quot;)
+    hh, he = np.histogram(hgt, bins=120, range=(-0.6, 0.6), density=True)
+    write_tsv(os.path.join(out, &quot;height_hist.tsv&quot;), [&quot;h_A&quot;, &quot;pdf_per_A&quot;], [he[:-1] + np.diff(he) / 2, hh])
+    write_tsv(os.path.join(out, &quot;h_rms_timeseries.tsv&quot;), [&quot;t_ps&quot;, &quot;h_rms_A&quot;], [t[prod], rms])
+    say(&quot;[limit] a 6x6 cell (14.8 A) admits no flexural wave longer than 14.8 A; ripple amplitudes of large sheets are larger &quot;
+        &quot;(2D membrane: &lt;h^2&gt; grows with size). The flat start needs ~ps to populate flexural modes: compare h_rms per block.&quot;)
+
+    say(&quot;\n== Graphene: displacements ==&quot;)
+    Up = Uc[prod]
+    n = len(Up)
+    msd_xy = msd_fft(Up[:, :, :2]) * 2
+    msd_z = msd_fft(Up[:, :, 2:3])
+    lag = np.arange(n) * dt / 1000.0
+    nmax = min(n - 1, int(round(5.0 / (dt / 1000.0))))
+    write_tsv(os.path.join(out, &quot;msd.tsv&quot;), [&quot;lag_ps&quot;, &quot;MSD_inplane_A2&quot;, &quot;MSD_outofplane_A2&quot;],
+              [lag[:nmax + 1], msd_xy[:nmax + 1], msd_z[:nmax + 1]])
+    say(f&quot;MSD at lag 1 ps / {lag[nmax]:.1f} ps: in-plane {msd_xy[min(nmax, int(1000 / dt))]:.4f} / {msd_xy[nmax]:.4f} A^2; &quot;
+        f&quot;out-of-plane {msd_z[min(nmax, int(1000 / dt))]:.4f} / {msd_z[nmax]:.4f} A^2 (a solid: MSD saturates; no diffusion expected)&quot;)
+    u = Up - Up.mean(axis=0, keepdims=True)
+    u2xy = (u[:, :, :2] ** 2).sum(axis=2).mean(axis=0)
+    u2z = (u[:, :, 2] ** 2).mean(axis=0)
+    say(f&quot;&lt;u^2&gt; about the mean position (per atom, averaged over atoms): in-plane {u2xy.mean():.4f} A^2 (range {u2xy.min():.4f}-{u2xy.max():.4f}), &quot;
+        f&quot;out-of-plane {u2z.mean():.4f} A^2 (range {u2z.min():.4f}-{u2z.max():.4f}); ratio z/(xy/2) = {u2z.mean() / (u2xy.mean() / 2):.2f}&quot;)
+    write_tsv(os.path.join(out, &quot;u2_per_atom.tsv&quot;), [&quot;atom&quot;, &quot;u2_inplane_A2&quot;, &quot;u2_outofplane_A2&quot;],
+              [np.arange(1, nat + 1), u2xy, u2z])
+
+    say(&quot;\n== Graphene: equipartition check of the thermostat ==&quot;)
+    txy = (Tdir[0] + Tdir[1]) / 2
+    flag = &quot;OK&quot; if abs(Tdir[2] / txy - 1) &lt; 0.1 else &quot;FLAG: in-plane and out-of-plane modes not equilibrated (single Nose-Hoover on a near-harmonic solid)&quot;
+    say(f&quot;T_xy = {txy:.1f} K, T_z = {Tdir[2]:.1f} K, ratio {Tdir[2] / txy:.3f} -&gt; {flag}&quot;)
+
+    say(&quot;\n== Graphene: phonon DOS ==&quot;)
+    inpl = P[:, 0] + P[:, 1]
+    outp = P[:, 2]
+    say(f&quot;in-plane maximum above 1000 cm^-1: {band_peak(nu, inpl, 1000, 2000):.0f} cm^-1 (optical LO/TO region); &quot;
+        f&quot;out-of-plane maximum: {band_peak(nu, outp, 300, 1200):.0f} cm^-1 (ZO region); highest in-plane band edge where DOS &gt; 5 % of max: &quot;
+        f&quot;{nu[np.where(np.nan_to_num(inpl) &gt; 0.05 * np.nanmax(inpl))[0].max()]:.0f} cm^-1&quot;)
+    say(&quot;[limit] q-points restricted to the 6x6 grid of the supercell; classical occupation (no zero-point motion); &quot;
+        f&quot;resolution {nu[1] - nu[0]:.1f} cm^-1.&quot;)
+    say(&quot;\n== Can show / cannot show ==&quot;)
+    say(&quot;can: thermal C-C bond distribution, thermal ripple amplitude of a 6x6 cell, &lt;u^2&gt;, phonon-band positions, energy drift.&quot;)
+    say(&quot;cannot: ripple statistics of a large sheet, thermal expansion (fixed cell, NVT), quantum (zero-point) amplitudes, &quot;
+        &quot;Raman/IR intensities, effects of a substrate or D3.&quot;)
+
+
+# ----------------------------------------------------------------------------------------------------------------- Kekule
+# sqrt3 x sqrt3 bond-order (Kekule) check for graphene. A 6x6 cell run Gamma-only folds K and
+# K&#x27; onto Gamma; the electrons may then favour a spurious Kekule bond texture (wave vector K - K&#x27;). The bond-length field at
+# that wave vector has 6 real degrees of freedom per 9 bonds, spanned by three orthogonal complex channels:
+#   Kek-O  : colour c = (s_A + j) mod 3 (each colour class a perfect matching; the other two classes form isolated
+#            hexagons = &quot;benzene rings&quot;); this is Delta_K below (primary).
+#   Kek-Y_A: c = s_A (all three bonds of 1/3 of the A atoms equal -&gt; Y-shaped motifs), Kek-Y_B: c = (s_A - j) mod 3.
+# s_A = (n1 + n2) mod 3 of the A atom&#x27;s primitive-cell index (zone-corner phase e^{iK.r}), j = bond direction 0, 1, 2.
+# Delta(t) = (1/N_b) sum_b d_b(t) exp(2 pi i c_b / 3) (A). A uniform or a uniaxial (q = 0) strain gives Delta = 0 exactly
+# because every colour class holds N_b/9 bonds of each direction (asserted).
+OMEGA3 = np.exp(2j * np.pi / 3)
+
+
+def kekule_colours(cell, f0, bi, bj):
+    &quot;&quot;&quot;Colour every bond of the first frame for the three sqrt3 x sqrt3 channels. Raises ValueError if the geometry is
+    not a clean commensurate honeycomb (then the check is reported as NOT RUN).&quot;&quot;&quot;
+    nat = len(f0)
+    nb = len(bi)
+    d = f0[bj] - f0[bi]
+    d -= np.round(d)
+    v = d @ cell
+    if nb * 2 != 3 * nat:
+        raise ValueError(f&quot;{nb} bonds for {nat} atoms (expected 3N/2)&quot;)
+    adj = [[] for _ in range(nat)]
+    for b, (i, k) in enumerate(zip(bi, bj)):
+        adj[i].append(b)
+        adj[k].append(b)
+    if any(len(x) != 3 for x in adj):
+        raise ValueError(&quot;first-frame coordination not 3 everywhere&quot;)
+    side = -np.ones(nat, int)                            # bipartition A (0) / B (1) by breadth-first search
+    side[0] = 0
+    queue = [0]
+    while queue:
+        i = queue.pop()
+        for b in adj[i]:
+            k = bj[b] if bi[b] == i else bi[b]
+            if side[k] &lt; 0:
+                side[k] = 1 - side[i]
+                queue.append(k)
+            elif side[k] == side[i]:
+                raise ValueError(&quot;bond graph is not bipartite&quot;)
+    if (side &lt; 0).any():
+        raise ValueError(&quot;bond graph is not connected&quot;)
+    bA = np.where(side[bi] == 0, bi, bj)                 # A end of every bond
+    sgn = np.where(side[bi] == 0, 1.0, -1.0)
+    vAB = v * sgn[:, None]                               # bond vector A -&gt; B
+    iA = np.where(side == 0)[0]
+    dA = f0[iA] - f0[0]
+    dA -= np.round(dA)
+    vA = dA @ cell                                       # A-A vectors from atom 0 (min image)
+    lA = np.linalg.norm(vA, axis=1)
+    nn2 = vA[(lA &gt; 1e-3) &amp; (lA &lt; 1.2 * lA[lA &gt; 1e-3].min())]   # second neighbours = primitive translations
+    Ms = []
+    for k in (0, 1):                                     # supercell size from the translation parallel to each cell vector
+        ck = cell[k]
+        cosk = nn2 @ ck / (np.linalg.norm(nn2, axis=1) * np.linalg.norm(ck))
+        if cosk.max() &lt; 0.99:
+            raise ValueError(f&quot;no primitive translation parallel to cell vector {k} (not a honeycomb supercell)&quot;)
+        x = np.linalg.norm(ck) / np.linalg.norm(nn2[np.argmax(cosk)])
+        if abs(x - round(x)) &gt; 0.25:                     # loose: frame 1 carries thermal noise; integrality re-checked below
+            raise ValueError(f&quot;cell vector {k} is {x:.3f} primitive lengths (not an integer supercell)&quot;)
+        Ms.append(int(round(x)))
+    if Ms[0] % 3 or Ms[1] % 3:
+        raise ValueError(f&quot;supercell {Ms[0]}x{Ms[1]}: not a multiple of 3, the sqrt3 x sqrt3 texture is incommensurate&quot;)
+    P = np.vstack([cell[0] / Ms[0], cell[1] / Ms[1]])    # primitive vectors (2 x 3)
+    n = np.linalg.lstsq(P.T, (dA @ cell).T, rcond=None)[0].T   # (nA, 2) lattice indices relative to atom 0
+    if np.abs(n - np.round(n)).max() &gt; 0.2:
+        raise ValueError(f&quot;A sites are off the lattice by up to {np.abs(n - np.round(n)).max():.2f} primitive vectors&quot;)
+    n = np.round(n).astype(int)
+    kappa = 1 if P[0] @ P[1] &lt; 0 else -1                 # 120 deg basis: n1 + n2; 60 deg basis: n1 - n2 (zone corner)
+    sA = np.zeros(nat, int)
+    sA[iA] = (n[:, 0] + kappa * n[:, 1]) % 3
+    ref = np.array([vAB[b] for b in adj[0]])             # the three bond directions at atom 0 (an A atom)
+    cosj = (vAB @ ref.T) / np.outer(np.linalg.norm(vAB, axis=1), np.linalg.norm(ref, axis=1))
+    j = np.argmax(cosj, axis=1)
+    if cosj.max(axis=1).min() &lt; 0.8:
+        raise ValueError(&quot;a bond direction does not match any of the three honeycomb directions&quot;)
+    s = sA[bA]
+    cands = {&quot;+&quot;: (s + j) % 3, &quot;-&quot;: (s - j) % 3}
+
+    def per_atom(c):
+        return np.array([sorted(c[adj[i]]) for i in range(nat)])
+
+    proper = [k for k, c in cands.items() if (per_atom(c) == [0, 1, 2]).all()]
+    if len(proper) != 1:
+        raise ValueError(f&quot;no unique proper 3-edge colouring found ({proper})&quot;)
+    cO = cands[proper[0]]
+    cYB = cands[&quot;-&quot; if proper[0] == &quot;+&quot; else &quot;+&quot;]
+    cYA = s.copy()
+    pa = per_atom(cYA)
+    if not ((pa[side == 0][:, 0] == pa[side == 0][:, 2]).all() and (pa[side == 1] == [0, 1, 2]).all()):
+        raise ValueError(&quot;Y_A colouring inconsistent&quot;)
+    pb = per_atom(cYB)
+    if not ((pb[side == 1][:, 0] == pb[side == 1][:, 2]).all() and (pb[side == 0] == [0, 1, 2]).all()):
+        raise ValueError(&quot;Y_B colouring inconsistent&quot;)
+    for name, c in ((&quot;Kek-O&quot;, cO), (&quot;Kek-Y_A&quot;, cYA), (&quot;Kek-Y_B&quot;, cYB)):
+        cnt = np.bincount(c, minlength=3)
+        if not (cnt == nb // 3).all():
+            raise ValueError(f&quot;{name}: colour counts {cnt.tolist()}, expected {nb // 3} each&quot;)
+        cj = np.bincount(3 * c + j, minlength=9)
+        if not (cj == nb // 9).all():
+            raise ValueError(f&quot;{name}: colour x direction counts {cj.tolist()}, expected {nb // 9} each&quot;)
+    for c0 in range(3):                                  # Kek-O: removing one colour class leaves isolated hexagons
+        keep = np.where(cO != c0)[0]
+        lab = np.arange(nat)
+
+        def root(x):
+            while lab[x] != x:
+                lab[x] = lab[lab[x]]
+                x = lab[x]
+            return x
+        for b in keep:
+            ra, rb = root(bi[b]), root(bj[b])
+            if ra != rb:
+                lab[ra] = rb
+        sizes = np.bincount([root(x) for x in range(nat)])
+        sizes = sizes[sizes &gt; 0]
+        if not (sizes == 6).all():
+            raise ValueError(f&quot;Kek-O colour {c0}: complement components {sorted(set(sizes.tolist()))}, expected rings of 6&quot;)
+    return {&quot;O&quot;: cO, &quot;YA&quot;: cYA, &quot;YB&quot;: cYB}, j, Ms
+
+
+def kekule(a, say, out, cell, F, t, prod, bi, bj, n_null=20, seed=20261219):
+    say(&quot;\n== Graphene: Kekule (sqrt3 x sqrt3 bond-order) check ==&quot;)
+    try:
+        cols, jdir, Ms = kekule_colours(cell, F[0], bi, bj)
+    except ValueError as e:
+        say(f&quot;Kekule check NOT RUN: {e}&quot;)
+        say(&quot;VERDICT Kekule: NOT RUN - do not report bond-length/phonon results without a 3x3x1 k-point check&quot;)
+        return
+    nb = len(bi)
+    say(f&quot;supercell {Ms[0]}x{Ms[1]}; {nb} bonds from frame 1 (ideal geometry); colours asserted: {nb // 3} bonds per colour and &quot;
+        f&quot;{nb // 9} per colour x direction in each channel; Kek-O complements = isolated 6-rings&quot;)
+    db = F[:, bj, :] - F[:, bi, :]
+    db -= np.round(db)
+    L = np.linalg.norm(db @ cell, axis=2)                # (nfr, nb) minimum-image bond lengths, all frames (A)
+    W = {k: OMEGA3 ** c for k, c in cols.items()}
+    Dl = {k: L @ w / nb for k, w in W.items()}           # complex Delta(t) per channel
+    dcol = np.stack([L[:, cols[&quot;O&quot;] == c].mean(axis=1) for c in range(3)], axis=1)
+    rng = np.random.default_rng(seed)
+    Wn = np.stack([OMEGA3 ** rng.permutation(cols[&quot;O&quot;]) for _ in range(n_null)], axis=1)   # random colourings, 36/36/36
+    Dn = np.abs(L @ Wn / nb)                             # (nfr, n_null)
+    write_tsv(os.path.join(out, &quot;kekule_timeseries.tsv&quot;),
+              [&quot;t_ps&quot;, &quot;ReDelta_K_A&quot;, &quot;ImDelta_K_A&quot;, &quot;absDelta_K_A&quot;, &quot;d_colour0_A&quot;, &quot;d_colour1_A&quot;, &quot;d_colour2_A&quot;,
+               &quot;absDelta_YA_A&quot;, &quot;absDelta_YB_A&quot;, &quot;absDelta_null0_A&quot;, &quot;absDelta_null_mean_A&quot;],
+              [t, Dl[&quot;O&quot;].real, Dl[&quot;O&quot;].imag, np.abs(Dl[&quot;O&quot;]), dcol[:, 0], dcol[:, 1], dcol[:, 2],
+               np.abs(Dl[&quot;YA&quot;]), np.abs(Dl[&quot;YB&quot;]), Dn[:, 0], Dn.mean(axis=1)])
+    npr = int(prod.sum())
+    nbk = max(a.nblocks, 20) if npr &gt;= 50 * max(a.nblocks, 20) else a.nblocks
+    if npr &lt; 2 * nbk:
+        say(f&quot;[warn] {npr} production frames: too few for the Kekule statistics (time series written)&quot;)
+        say(&quot;VERDICT Kekule: NOT RUN - do not report bond-length/phonon results without a 3x3x1 k-point check&quot;)
+        return
+    Lp = L[prod]
+    sig_d = float(Lp.std(axis=1).mean())                 # per-frame spread of bond lengths, averaged
+    floor = sig_d / math.sqrt(nb / 3)
+    expect = sig_d * math.sqrt(math.pi) / (2 * math.sqrt(nb))   # &lt;|Delta|&gt; for independent Gaussian bond noise
+    null_per = Dn[prod].mean(axis=0)                     # &lt;|Delta_null|&gt; per random colouring
+    nm, nsd = float(null_per.mean()), float(null_per.std(ddof=1))
+    say(f&quot;production t &gt;= {a.equil_ps} ps: {npr} frames, {nbk} blocks; per-frame bond spread sigma_d = {sig_d:.4f} A; &quot;
+        f&quot;noise floor sigma_d/sqrt(N_b/3) = {floor:.4f} A; independent-noise expectation of &lt;|Delta|&gt; = &quot;
+        f&quot;sigma_d sqrt(pi)/(2 sqrt(N_b)) = {expect:.4f} A&quot;)
+    say(f&quot;null baseline ({n_null} random 36/36/36 colourings, seed {seed}): &lt;|Delta_null|&gt; = {nm:.5f} A, spread over colourings &quot;
+        f&quot;{nsd:.5f} A&quot;)
+    say(&quot;[note] the random-colouring null is NOT an unbiased null for the Kekule channels: with uncorrelated atomic noise each &quot;
+        &quot;atom projects with weight |sum_j w^c_j e_j|^2 = 4.5 (Kek-O; every atom has one bond of each colour), 2.25 (Y_A, Y_B) &quot;
+        &quot;vs ~3 (random), i.e. &lt;|Delta|&gt; ratios 1.22 / 0.87 with NO texture. z_excess is therefore information only. The &quot;
+        &quot;verdict uses (i) the static test |&lt;Delta&gt;| (time-averaged complex order parameter, zero for any disordered state by the &quot;
+        &quot;Z3 symmetry) and (ii) the shape test R = &lt;|Delta|&gt;^2/&lt;|Delta|^2&gt;, = pi/4 = 0.785 for Z3-symmetric Gaussian disorder of &quot;
+        &quot;any variance, &gt; pi/4 for an ordered amplitude (also when the phase hops between the three Kekule minima).&quot;)
+    say(&quot;channel\t&lt;|Delta|&gt;_A\tblock_err_A\texcess_over_null_A\tz_excess(info)\t|&lt;Delta&gt;|_static_A\tstatic_err_A\tz_static\t&quot;
+        &quot;R_shape\tR_err\tz_shape\t&lt;|Delta|&gt; 1st/2nd half&quot;)
+    flags = {}
+    nbk_idx = np.array_split(np.arange(npr), nbk)
+    for k, lab in ((&quot;O&quot;, &quot;Kek-O (Delta_K)&quot;), (&quot;YA&quot;, &quot;Kek-Y_A&quot;), (&quot;YB&quot;, &quot;Kek-Y_B&quot;)):
+        D = Dl[k][prod]
+        x = np.abs(D)
+        m, e = block_stats(x, nbk)
+        z1 = (m - nm) / math.sqrt(e ** 2 + nsd ** 2)
+        Dbar = D.mean()
+        bre = np.array([D[b].real.mean() for b in nbk_idx])
+        bim = np.array([D[b].imag.mean() for b in nbk_idx])
+        es = math.sqrt((bre.var(ddof=1) + bim.var(ddof=1)) / nbk)
+        z2 = abs(Dbar) / es if es &gt; 0 else float(&quot;inf&quot;)
+        R = float(x.mean() ** 2 / (x ** 2).mean())
+        Rb = np.array([x[b].mean() ** 2 / (x[b] ** 2).mean() for b in nbk_idx])
+        eR = float(Rb.std(ddof=1) / math.sqrt(nbk))
+        z3 = (R - math.pi / 4) / eR if eR &gt; 0 else float(&quot;inf&quot;)
+        h = npr // 2
+        say(f&quot;{lab}\t{m:.5f}\t{e:.5f}\t{m - nm:+.5f}\t{z1:.1f}\t{abs(Dbar):.5f}\t{es:.5f}\t{z2:.1f}\t{R:.4f}\t{eR:.4f}\t{z3:.1f}\t&quot;
+            f&quot;{x[:h].mean():.5f}/{x[h:].mean():.5f}&quot;)
+        flags[k] = (z3 &gt; 3, z2 &gt; 3, m, Dbar)
+    dc = dcol[prod]
+    dmean = dc.mean()
+    parts = []
+    for c in range(3):
+        mc, ec = block_stats(dc[:, c] - dc.mean(axis=1), nbk)
+        parts.append(f&quot;colour {c}: {dc[:, c].mean():.4f} A (dev {mc:+.5f} +/- {ec:.5f})&quot;)
+    say(&quot;Kek-O colour-mean bond lengths over production: &quot; + &quot;; &quot;.join(parts))
+    Dbar = flags[&quot;O&quot;][3]
+    amp = [2 * (Dbar * OMEGA3 ** (-c)).real for c in range(3)]
+    say(f&quot;static Kek-O amplitudes reconstructed from &lt;Delta_K&gt;: delta_c = 2 Re(&lt;Delta_K&gt; w^-c) = &quot;
+        f&quot;{amp[0]:+.5f}, {amp[1]:+.5f}, {amp[2]:+.5f} A (mean bond {dmean:.4f} A); |&lt;Delta_K&gt;| = {abs(Dbar):.5f} A&quot;)
+    hit = [k for k, f in flags.items() if f[0] or f[1]]
+    if not hit:
+        say(&quot;VERDICT Kekule: no Kekule texture (all three sqrt3 x sqrt3 channels: static component and amplitude-shape test &quot;
+            &quot;within 3 sigma of the disordered expectation)&quot;)
+    else:
+        say(&quot;VERDICT Kekule: KEKULE TEXTURE DETECTED - do not report bond-length/phonon results without a 3x3x1 k-point check&quot;)
+        for k in hit:
+            z3f, z2f, m, Db = flags[k]
+            kind = (&quot;static texture (time-averaged complex order parameter non-zero)&quot; if z2f else
+                    &quot;ordered amplitude without a static mean (phase hopping between Kekule minima, or non-Gaussian &quot;
+                    &quot;fluctuations; the k-point check decides)&quot;)
+            say(f&quot;  channel {k}: &lt;|Delta|&gt; {m:.5f} A, |&lt;Delta&gt;| {abs(Db):.5f} A -&gt; {kind}&quot;)
+    say(f&quot;[info] Kek-O &lt;|Delta|&gt; / null = {flags[&#x27;O&#x27;][2] / nm:.3f} (1.22 expected for uncorrelated atomic noise without &quot;
+        &quot;texture; a much larger ratio with no static or shape signal means a soft, strongly fluctuating Kekule mode)&quot;)
+    say(&quot;[limit] Gamma-only electrons in a 6x6 cell sample K exactly; this check tests the ionic bond texture only, not the &quot;
+        &quot;electronic gap. Null = random colourings of the same bonds (same noise, no K-point phase).&quot;)
+
+
+def plots(out, kind):
+    import matplotlib
+    matplotlib.use(&quot;Agg&quot;)
+    import matplotlib.pyplot as plt
+    ts = np.loadtxt(os.path.join(out, &quot;timeseries.tsv&quot;), skiprows=1)
+    fig, ax = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
+    ax[0].plot(ts[:, 0], ts[:, 1], lw=0.5)
+    ax[0].set_ylabel(&quot;T (K)&quot;)
+    ax[1].plot(ts[:, 0], ts[:, 3] - ts[0, 3], lw=0.5)
+    ax[1].set_ylabel(&quot;E_cons stitched - E0 (eV)&quot;)
+    ax[1].set_xlabel(&quot;t (ps)&quot;)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, &quot;T_E.png&quot;), dpi=150)
+    vd = np.loadtxt(os.path.join(out, &quot;vdos.tsv&quot;), skiprows=1)
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    ax.plot(vd[:, 0], vd[:, 4], lw=0.8)
+    ax.set_xlim(0, 3200 if kind == &quot;water&quot; else 2000)
+    ax.set_xlabel(&quot;wavenumber (cm$^{-1}$)&quot;)
+    ax.set_ylabel(&quot;VDOS (arb.)&quot;)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, &quot;vdos.png&quot;), dpi=150)
+    if kind == &quot;water&quot;:
+        g = np.loadtxt(os.path.join(out, &quot;rdf.tsv&quot;), skiprows=1)
+        fig, ax = plt.subplots(figsize=(6, 4))
+        for k, lab in ((1, &quot;O-O&quot;), (3, &quot;O-H inter&quot;), (5, &quot;H-H inter&quot;)):
+            ax.plot(g[:, 0], g[:, k], label=lab)
+        ax.set_xlabel(&quot;r (A)&quot;)
+        ax.set_ylabel(&quot;g(r)&quot;)
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(os.path.join(out, &quot;rdf.png&quot;), dpi=150)
+    if kind == &quot;graphene&quot;:
+        h = np.loadtxt(os.path.join(out, &quot;height_hist.tsv&quot;), skiprows=1)
+        b = np.loadtxt(os.path.join(out, &quot;bond_length_hist.tsv&quot;), skiprows=1)
+        fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
+        ax[0].plot(b[:, 0], b[:, 1])
+        ax[0].set_xlabel(&quot;d_CC (A)&quot;)
+        ax[1].plot(h[:, 0], h[:, 1])
+        ax[1].set_xlabel(&quot;height h (A)&quot;)
+        fig.tight_layout()
+        fig.savefig(os.path.join(out, &quot;bonds_heights.png&quot;), dpi=150)
+        kp = os.path.join(out, &quot;kekule_timeseries.tsv&quot;)
+        if os.path.exists(kp):
+            k = np.loadtxt(kp, skiprows=1, ndmin=2)
+            fig, ax = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
+            ax[0].plot(k[:, 0], k[:, 3], lw=0.3, label=&quot;|Delta_K| (Kek-O)&quot;)
+            ax[0].plot(k[:, 0], k[:, 10], lw=0.3, label=&quot;|Delta| null (mean of random colourings)&quot;)
+            ax[0].set_ylabel(&quot;|Delta| (A)&quot;)
+            ax[0].legend(fontsize=7)
+            for c in range(3):
+                ax[1].plot(k[:, 0], k[:, 4 + c] - k[:, 4:7].mean(axis=1), lw=0.3, label=f&quot;colour {c}&quot;)
+            ax[1].set_ylabel(&quot;colour-mean d_CC - mean (A)&quot;)
+            ax[1].set_xlabel(&quot;t (ps)&quot;)
+            ax[1].legend(fontsize=7)
+            fig.tight_layout()
+            fig.savefig(os.path.join(out, &quot;kekule.png&quot;), dpi=600)
+            fig.savefig(os.path.join(out, &quot;kekule.pdf&quot;))
+    plt.close(&quot;all&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></details><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a11">← VDOS</a><a href="#a13">Graphene →</a></nav></section><section class="cs-sec" id="a13"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>13 · A second system: a graphene sheet at 300 K<span class="cs-status run">in progress</span></h2>
+<div class="callout need"><p><b>Being run now.</b> The graphene run is on the workshop machines; its numbers, plots and zips will be
+added here when the first 10 ps are analysed. Nothing is shown until then.</p></div>
+<p>The same workflow on a solid: a free-standing graphene sheet of <b>72 carbon atoms</b> (a 6 × 6 cell of the 2-atom unit cell) with 16 Å of vacuum above it, PBE (no D3: a single sheet has no neighbour to bind to), Γ point, Nosé–Hoover
+NVT at <b>300 K</b>, legs of 5 ps like the water run, every step written. A 6 × 6 cell is chosen because it folds the K point of graphene's
+Brillouin zone onto Γ, so a Γ-only calculation still sees the Dirac point.</p>
+<p>The same <code>analyse.py</code> (with <code>--kind graphene</code>) gives what matters for a sheet instead of a liquid:</p>
+<ul><li>the C–C bond-length distribution;</li>
+<li>ripples: the out-of-plane height distribution, its RMS and peak-to-valley;</li>
+<li>in-plane and out-of-plane MSD and the per-atom ⟨u²⟩ (a solid does not diffuse; the MSD must level off);</li>
+<li>the per-direction kinetic temperature: a single Nosé–Hoover thermostat can fail to heat the stiff in-plane and soft
+out-of-plane motions equally, and this check shows whether it did;</li>
+<li>the phonon density of states, in-plane and out-of-plane;</li>
+<li>a <b>Kekulé check</b>: whether the bonds settle into a √3 × √3 long–short pattern (bond alternation) or stay uniform, compared
+with random colourings of the same bonds.</li></ul><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a12">← Video</a><a href="#a14">Can / cannot →</a></nav></section><section class="cs-sec" id="a14"><a class="cs-top" href="#cs-flow">↑ workflow</a><h2>14 · What these numbers can and cannot tell you<span class="cs-status done">results below</span></h2>
+<p>Every <code>summary.txt</code> ends with this list. It is part of the result.</p>
+<pre class="out">can: first-shell structure (g_OO/g_OH/g_HH peaks, n_OO), H-bond count, D_PBC with block error, VDOS band positions, T/energy stability of the T2 protocol.
+cannot: second-shell structure (L/2 = 3.9 A), a converged or finite-size-free D, protium dynamics, the PBE-D3 density (NVT at a fixed box), 300 K behaviour (run is 330 K), IR intensities (no dipoles; the VDOS is not an IR spectrum).</pre>
+<h3>Extend it</h3>
+<ul><li>Run legs 3–4 (to 20 ps) and repeat the analysis: which error bars shrink by √2, and which do not?</li>
+<li>Analyse leg 1 alone (<code>--legs leg1</code>): why is D the most fragile number?</li>
+<li>Change <code>POMASS</code> back to 1.000 for H (protium) and halve <code>POTIM</code> to 0.5 fs: compare the VDOS.</li>
+<li>Remove <code>IVDW</code> (plain PBE): does g<sub>OO</sub> sharpen and D drop?</li>
+<li>Build a 32-molecule box (L = 9.865 Å for the same density) to see the second shell and halve the Yeh–Hummer correction.</li></ul>
+<p>For the theory behind every step (integrators, thermostats, ensembles, machine-learned force fields), see the Day 3 AIMD lecture;
+for the full table of results and the 3D viewer, see the <a href="aimd-results.html">AIMD results page</a>.</p><nav class="cs-pn" aria-label="Previous and next stage"><a href="#a13">← Graphene</a><span></span></nav></section>
+<section class="callout" id="at-refs"><h2>References</h2><ul><li>J. P. Perdew, K. Burke, M. Ernzerhof, Phys. Rev. Lett. 77, 3865 (1996): PBE.</li><li>S. Grimme, J. Antony, S. Ehrlich, H. Krieg, J. Chem. Phys. 132, 154104 (2010); S. Grimme, S. Ehrlich, L. Goerigk, J. Comput. Chem. 32, 1456 (2011): D3 and its Becke–Johnson damping.</li><li>S. Nosé, J. Chem. Phys. 81, 511 (1984); W. G. Hoover, Phys. Rev. A 31, 1695 (1985): the thermostat.</li><li>H. Flyvbjerg, H. G. Petersen, J. Chem. Phys. 91, 461 (1989): block averaging of correlated data.</li><li>A. Luzar, D. Chandler, Nature 379, 55 (1996): the geometric H-bond criterion.</li><li>I.-C. Yeh, G. Hummer, J. Phys. Chem. B 108, 15873 (2004): the finite-box correction to D.</li><li>M. J. Gillan, D. Alfè, A. Michaelides, J. Chem. Phys. 144, 130901 (2016): what DFT gets right and wrong about water.</li><li>L. B. Skinner et al., J. Chem. Phys. 138, 074506 (2013): the experimental O–O g(r) of water.</li></ul><p class="fnote">Software: VASP 6.5.1; analysis with Python 3, numpy and matplotlib; videos with ffmpeg.</p></section>
+<script src="assets/cu-steps.js?v=9f8a390f85" defer></script>
+</main>
+<footer>Built from the workshop's run-ready inputs and finished reference runs (VASP 6.5.1, PBE PAW).
+POTCAR files are licensed by VASP Software GmbH and are never included: each folder carries a POTCAR.spec, and you build POTCAR from your own licensed library.</footer>
+</body></html>
