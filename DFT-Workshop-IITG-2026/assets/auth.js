@@ -10,6 +10,8 @@
 
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
   function put(a) { localStorage.setItem(KEY, JSON.stringify(a)); }
+  function dropKeys() { try { ["2.0"].forEach(function (v) { sessionStorage.removeItem("ws2026-hubkey-" + v); }); } catch (e) {} }   // keys of encrypted versions
+  function forget() { localStorage.removeItem(KEY); dropKeys(); }
   function reveal() { root.classList.remove("ws-guard"); }
   function el(tag, attrs, html) {
     var e = document.createElement(tag);
@@ -388,7 +390,7 @@
     function goOn(role) {
       var next = new URLSearchParams(location.search).get("next") || "";
       var now = new URLSearchParams(location.search).get("now") || "";
-      location.href = (/^[\w.\-]+\.html(#[\w.\-]*)?$/.test(next) && next !== "login.html" ? next : (role === "admin" ? "instructor.html" : "index.html")) +
+      location.href = (/^(hub2\/)?[\w.\-]+\.html(#[\w.\-]*)?$/.test(next) && next !== "login.html" ? next : (role === "admin" ? "instructor.html" : "index.html")) +
         (NOW_RE.test(now) ? "?now=" + encodeURIComponent(now) : "");
     }
     // first login: the registration form, shown once, before any other page
@@ -411,7 +413,7 @@
         if (d.designation !== "Others") d.designation_other = "";
         gm.textContent = "Saving…";
         call("register", { token: a.token, details: d }).then(function (r) {
-          if (r.auth === false) { localStorage.removeItem(KEY); location.reload(); return; }
+          if (r.auth === false) { forget(); location.reload(); return; }
           if (!r.ok) { gm.textContent = r.error || "Could not save. Try again."; return; }
           a.registered = true; put(a); goOn(a.role);
         }, function () { gm.textContent = "Cannot reach the server. Check your internet connection and try again."; });
@@ -427,7 +429,7 @@
       msg.textContent = "Checking…";
       call("login", { user: f.user.value, password: f.password.value }).then(function (r) {
         if (!r.ok) { msg.textContent = r.error || "Login failed."; return; }
-        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view, design: r.design };
+        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view, design: r.design, versions: r.versions };
         design(r.design);
         put(a2);
         if (r.registered === false && r.role !== "admin") return askDetails(a2);    // older back ends send no flag: no form
@@ -505,6 +507,7 @@
           'The same table is the <i>Summary</i> sheet of the Google Sheet.</p><div class="scroll"><table class="simple dash">' + head + rows +
           '</table></div><p class="fnote">' + key + "</p>" + feedbackTable(r);
         if (Array.isArray(r.hidden)) { a.hidden = r.hidden; put(a); release(a); }
+        if (Array.isArray(r.hubs)) { a.versions = r.hubs; put(a); hubLinks(a); }
         if (r.design) design(r.design);
         reviewTabs(out, r, progress, T, a);
       });
@@ -515,7 +518,7 @@
 
   // ------------------------------------------------------------ instructor page: the Review tab (progress, comments, registrations)
   var RV = { tab: "progress", page: "", vote: "", q: "", rq: "" };
-  (function () { var m = /^#review-(progress|comments|registrations|release|design)$/.exec(location.hash); if (m) RV.tab = m[1]; })();
+  (function () { var m = /^#review-(progress|comments|registrations|release|versions|design)$/.exec(location.hash); if (m) RV.tab = m[1]; })();
   function releasePanel(box, r, a, count) {    // one switch per menu tab and sub-tab: released to participants or hidden
     var menu = C.menu || [];
     if (!Array.isArray(r.hidden)) {
@@ -557,6 +560,44 @@
           }, function () { draw("Could not reach the server. Try again."); });
         });
       });
+    }
+    draw("");
+  }
+  function versionsPanel(box, r, a, count) {   // which version of the site each participant may open
+    if (!r.access) {
+      box.innerHTML = '<p class="callout need">The back end in use does not know about versions yet. Paste the new Code.gs into the Apps Script ' +
+        "editor and deploy it again (Deploy → Manage deployments → Edit → New version).</p>";
+      return;
+    }
+    var hubs = r.hubs || ["1.0"], acc = r.access, sel = {};
+    var nameOf = {}; (r.registrations || []).forEach(function (g) { nameOf[g.user] = g.name; });
+    function draw(msg) {
+      var us = Object.keys(acc);
+      box.innerHTML = '<p class="fnote">Tick the versions each participant may open. Their user name and password stay the same for every version. ' +
+        "Your instructor account always has every version. A participant sees the change the next time a page loads.</p>" +
+        '<div class="rv-tools">' + hubs.map(function (h) {
+          return '<button type="button" class="btn" data-h="' + esc(h) + '" data-on="1">Give ' + esc(h) + ' to selected</button><button type="button" class="btn alt" data-h="' + esc(h) + '" data-on="0">Remove ' + esc(h) + "</button>";
+        }).join("") + '<span class="rl-msg fnote" role="status">' + esc(msg || "") + "</span></div>" +
+        '<div class="scroll"><table class="simple rl"><tr><th><label><input type="checkbox" class="vs-all"> Select all</label></th><th>Name</th>' +
+        hubs.map(function (h) { return "<th>DFT Hub " + esc(h) + "</th>"; }).join("") + "</tr>" + us.map(function (u) {
+          return '<tr><td><label><input type="checkbox" class="vs-u" value="' + esc(u) + '"' + (sel[u] ? " checked" : "") + "> " + esc(u) + "</label></td><td>" + esc(nameOf[u] || "") + "</td>" +
+            hubs.map(function (h) { return '<td><input type="checkbox" class="vs-c" data-u="' + esc(u) + '" data-h="' + esc(h) + '" aria-label="' + esc(u + ", DFT Hub " + h) + '"' + (acc[u].indexOf(h) >= 0 ? " checked" : "") + "></td>"; }).join("") + "</tr>";
+        }).join("") + "</table></div>";
+      if (count) count.textContent = us.filter(function (u) { return acc[u].indexOf("2.0") >= 0; }).length + " have 2.0";
+      function save(users, h, on) {
+        if (!users.length) { draw("Select at least one participant first."); return; }
+        box.querySelectorAll("button,input").forEach(function (x) { x.disabled = true; });
+        box.querySelector(".rl-msg").textContent = "Saving…";
+        call("setaccess", { token: a.token, users: users, version: h, on: on }).then(function (res) {
+          if (!res.ok) { draw(res.error); return; }
+          acc = res.access; r.access = acc;
+          draw("Saved: DFT Hub " + h + (on ? " given to " : " removed from ") + (users.length > 1 ? users.length + " participants" : users[0]) + ".");
+        }, function () { draw("Could not reach the server. Try again."); });
+      }
+      box.querySelector(".vs-all").addEventListener("change", function (e) { us.forEach(function (u) { sel[u] = e.target.checked; }); box.querySelectorAll(".vs-u").forEach(function (x) { x.checked = e.target.checked; }); });
+      box.querySelectorAll(".vs-u").forEach(function (x) { x.addEventListener("change", function () { sel[x.value] = x.checked; }); });
+      box.querySelectorAll(".vs-c").forEach(function (x) { x.addEventListener("change", function () { save([x.getAttribute("data-u")], x.getAttribute("data-h"), x.checked); }); });
+      box.querySelectorAll("button[data-h]").forEach(function (b) { b.addEventListener("click", function () { save(us.filter(function (u) { return sel[u]; }), b.getAttribute("data-h"), b.getAttribute("data-on") === "1"); }); });
     }
     draw("");
   }
@@ -613,6 +654,7 @@
     var tabs = [["progress", "Progress", r.rows.length + " participants"], ["comments", "Comments", fb.length + " responses, " + withText + " with text"],
                 ["registrations", "Registrations", nReg + " registered"],
                 ["release", "Release", hiddenList(r).length + " hidden"],
+                ["versions", "Versions", ""],
                 ["design", "Design", designName(r.design || cssDesign())]];
     out.innerHTML = '<h2 class="rv-h">Review</h2><p class="fnote">Everything participants send: their progress, their feedback on every tutorial page, ' +
       "and the details they gave at their first login. Only the instructor account sees this tab.</p>" +
@@ -624,10 +666,12 @@
       '<section class="rv-panel" role="tabpanel" id="rv-comments" aria-labelledby="rvt-comments"></section>' +
       '<section class="rv-panel" role="tabpanel" id="rv-registrations" aria-labelledby="rvt-registrations"></section>' +
       '<section class="rv-panel" role="tabpanel" id="rv-release" aria-labelledby="rvt-release"></section>' +
+      '<section class="rv-panel" role="tabpanel" id="rv-versions" aria-labelledby="rvt-versions"></section>' +
       '<section class="rv-panel" role="tabpanel" id="rv-design" aria-labelledby="rvt-design"></section>';
     commentsPanel(out.querySelector("#rv-comments"), fb, nameOf, T);
     regPanel(out.querySelector("#rv-registrations"), r, haveRegs);
     releasePanel(out.querySelector("#rv-release"), r, a, out.querySelector("#rvt-release .rv-n"));
+    versionsPanel(out.querySelector("#rv-versions"), r, a, out.querySelector("#rvt-versions .rv-n"));
     designPanel(out.querySelector("#rv-design"), r, a, out.querySelector("#rvt-design .rv-n"));
     function show(tab) {
       RV.tab = tab;
@@ -843,8 +887,24 @@
     if (!nav) return;
     nav.appendChild(el("span", { class: "ws-user" }, esc(a.user)));
     var out = el("a", { href: "login.html" }, "Log out");
-    out.addEventListener("click", function () { localStorage.removeItem(KEY); });
+    out.addEventListener("click", function () { forget(); });
     nav.appendChild(out);
+  }
+
+  // ------------------------------------------------------------ versions: DFT Hub 1.0 (this folder) and DFT Hub 2.0 (hub2/, encrypted)
+  var HUB = C.hub || "1.0";
+  function hubLinks(a) {                 // false when this account may not use the version it is looking at
+    var v = a.versions, nav = document.querySelector("header nav");
+    if (!Array.isArray(v)) return true;                   // older back end: only 1.0 exists
+    if (nav) nav.querySelectorAll(".ws-hub").forEach(function (x) { x.remove(); });
+    ["1.0", "2.0"].forEach(function (h) {
+      if (nav && h !== HUB && v.indexOf(h) >= 0) nav.appendChild(el("a", { class: "ws-hub", href: (h === "2.0" ? "hub2/" : "../") + "index.html" }, "Go to DFT Hub " + h));
+    });
+    if (v.indexOf(HUB) >= 0) return true;
+    dropKeys();
+    if (HUB === "1.0" && v.indexOf("2.0") >= 0) { location.replace("hub2/index.html"); return false; }
+    document.querySelector("main").innerHTML = "<p>Your account does not have DFT Hub " + esc(HUB) + ". Ask the instructor.</p>";
+    return false;
   }
 
   function start() {
@@ -857,6 +917,7 @@
     admin = a.role === "admin";
     var look = new URLSearchParams(location.search).get("look");
     if (admin && (look === "classic" || look === "single")) { try { sessionStorage.setItem(LOOK, look); } catch (e) {} }
+    if (!hubLinks(a)) { reveal(); return; }
     viewBar(a);
     if (page === "instructor") { release(a); reveal(); return instructorPage(a); }
     if (page === "slides") {               // lecture slides: assets/slides.js draws them once it has the login
@@ -873,7 +934,7 @@
     apply(a); release(a); roadmap(a); renderNow(a); feedbackBoxes(a); startTimer(a); reveal();
     setInterval(function () { apply(a); }, 60000);     // a page left open opens by itself at the start time
     call("progress", { token: a.token }).then(function (r) {
-      if (r.auth === false) { localStorage.removeItem(KEY); location.replace(loginUrl()); return; }
+      if (r.auth === false) { forget(); location.replace(loginUrl()); return; }
       if (r.ok) {
         a.done = r.done;
         if (r.registered === false && a.role !== "admin") { a.registered = false; put(a); location.replace(loginUrl()); return; }
@@ -883,6 +944,7 @@
         if (r.design) { a.design = r.design; design(r.design); }
         if (r.feedback) a.feedback = r.feedback;
         if (r.time) a.time = r.time;
+        if (Array.isArray(r.versions)) { a.versions = r.versions; if (!hubLinks(a)) { put(a); return; } }
         put(a); feedbackBoxes(a); setView(chosenView(a)); viewBar.refresh && viewBar.refresh(); apply(a); release(a);
       }
     }, function () {});

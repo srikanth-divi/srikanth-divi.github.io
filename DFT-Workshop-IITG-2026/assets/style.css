@@ -686,3 +686,6 @@ a.slides-link{display:inline-block;margin-left:.4em;font-size:.85em;font-weight:
 .bx-ferr{color:var(--bad)}
 .bx-ex{border:1px solid var(--line);border-radius:var(--r-lg);padding:.2rem 1rem .6rem;margin:1rem 0;background:var(--card)}
 .bx-ans pre{background:var(--soft);padding:.5rem .7rem;border-radius:var(--r);font:13px/1.45 var(--f-mono);white-space:pre-wrap}
+
+/* version label */
+.b-hub{display:inline-block;font:600 .72rem/1.5 system-ui,sans-serif;border:1px solid currentColor;border-radius:20px;padding:0 9px;margin-left:8px;vertical-align:middle;white-space:nowrap}

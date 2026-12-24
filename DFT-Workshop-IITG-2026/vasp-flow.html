@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" class="ws-guard" data-page="vasp-flow"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How a VASP run works — DFT Materials Science Workshop</title>
-<link rel="stylesheet" href="assets/style.css?v=40355fa2f1">
+<link rel="stylesheet" href="assets/style.css?v=75f245812f">
 <script>if (/[?&]embed=1/.test(location.search) && window.parent !== window) document.documentElement.classList.add("embed");
 try { var wsT = localStorage.getItem("ws2026-theme"); if (wsT) document.documentElement.setAttribute("data-theme", wsT); } catch (e) {}</script>
-<script src="assets/site.js?v=40355fa2f1" defer></script>
-<script src="assets/config.js?v=40355fa2f1"></script>
-<script src="assets/auth.js?v=40355fa2f1" defer></script>
+<script src="assets/site.js?v=75f245812f" defer></script>
+<script src="assets/config.js?v=75f245812f"></script>
+<script src="assets/auth.js?v=75f245812f" defer></script>
 <noscript><style>.ws-guard main{visibility:visible}</style></noscript>
 </head><body>
 <a class="skip" href="#main">Skip to the content</a>
 <header><div class="hdr-top"><span class="logo-tile"><img src="assets/guwahati-emblem.png" alt="IIT Guwahati logo"></span>
-<div class="brand"><span class="b-title">DFT Materials Science Workshop</span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
+<div class="brand"><span class="b-title">DFT Materials Science Workshop <span class="b-hub">DFT Hub 1.0</span></span><span class="b-org">Organised by the Department of Chemical Engineering, IIT Guwahati</span></div>
 <span class="logo-tile"><img src="assets/manipal-emblem.png" alt="Manipal Academy of Higher Education logo"></span></div>
 <nav><a href="index.html">Workshop Schedule</a><a href="roadmap.html">Workshop Roadmap</a><div class="dd on"><button type="button" aria-haspopup="true" aria-expanded="false">Tutorials <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="cu-steps.html">Master Copper</a><a href="aimd-tutorial.html">AIMD Tutorial (water)</a><a href="builder.html">Structure Builder (ASE)</a><a href="vasp-flow.html" class=on aria-current="page">How a VASP run works</a><a href="vasp-dashboard.html">VASP workflow dashboard (20 stages)</a><a href="tutorials.html">Workshop tutorials (T1–T22)</a><a href="au.html">Gold (fcc Au) tutorials</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">HPC Skills <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="hpc.html">HPC Fundamentals</a><a href="linux.html">Linux Fundamentals</a><a href="slurm.html">Running Jobs (MPI and Slurm)</a><a href="tools.html">Tools</a><a href="tools-ase.html">ASE: structures, energies, E(V) fits</a><a href="tools-py4vasp.html">py4vasp and HDF5 (vaspout.h5)</a><a href="tools-vaspkit.html">VASPKIT: menus for inputs and plots</a></div></div><div class="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Glossary <span class="caret">&#9662;</span></button><div class="dd-menu"><a href="glossary.html">VASP glossary</a><a href="dft-glossary.html">DFT glossary</a><a href="structures.html">Structures and space groups</a></div></div><a href="feedback.html">Feedback</a></nav></header>
 <main id="main" tabindex="-1"><h1>How a VASP run works</h1><p class="sub">Structure → inputs → Slurm → self-consistent loop → outputs, animated with one real run</p>
