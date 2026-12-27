@@ -78,6 +78,7 @@
   // The page design is the instructor's choice for everyone (Review > Design); the back end sends it with every answer.
   function design(d) { if (d && window.wsSetDesign) window.wsSetDesign(d); }
   function hiddenList(a) {
+    if ((C.hub || "1.0") !== "1.0") return ((a && a.hubHidden) || {})[C.hub] || [];      // an encrypted version has its own list; its pages need a key anyway
     var h = Array.isArray(a && a.hidden) ? a.hidden : (C.hiddenDefault || []);
     var known = (a && Array.isArray(a.releasable)) ? a.releasable : [];       // pages the back end can release
     var wait = (C.needsServer || []).filter(function (p) { return known.indexOf(p) < 0 && h.indexOf(p) < 0; });
@@ -106,11 +107,12 @@
     });
     var off = hid.indexOf(page) >= 0, main = document.querySelector("main"), old = document.getElementById("ws-unrel");
     if (old) old.remove();
+    if (off && !admin) dropKeys();                       // hidden again: this browser must ask for the keys afresh
     main.classList.toggle("ws-unreleased", off && !admin);
     if (off) {
       main.insertBefore(el("div", { id: "ws-unrel", class: admin ? "callout have ws-ribbon" : "callout need" }, admin ?
         '<p><b>Hidden from participants.</b> Only the instructor account sees this page. Release it in the ' +
-        '<a href="instructor.html#review-release">Release tab</a> of the instructor page.</p>' :
+        '<a href="instructor.html#review-release' + ((C.hub || "1.0") !== "1.0" ? "-" + C.hub : "") + '">Release tab</a> of the instructor page.</p>' :
         "<p><b>&#128274; Not released yet.</b> The instructor opens this page during the workshop.</p>" +
         '<p><a href="roadmap.html">Workshop Roadmap</a> · <a href="index.html">Back to the Workshop Schedule</a></p>'), main.children[1] || null);
     }
@@ -429,7 +431,7 @@
       msg.textContent = "Checking…";
       call("login", { user: f.user.value, password: f.password.value }).then(function (r) {
         if (!r.ok) { msg.textContent = r.error || "Login failed."; return; }
-        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view, design: r.design, versions: r.versions };
+        var a2 = { user: r.user, role: r.role, token: r.token, exp: r.exp, done: r.done, registered: r.registered, view: r.view, design: r.design, versions: r.versions, hidden: r.hidden, hubHidden: r.hub_hidden };
         design(r.design);
         put(a2);
         if (r.registered === false && r.role !== "admin") return askDetails(a2);    // older back ends send no flag: no form
@@ -517,46 +519,55 @@
   }
 
   // ------------------------------------------------------------ instructor page: the Review tab (progress, comments, registrations)
-  var RV = { tab: "progress", page: "", vote: "", q: "", rq: "" };
-  (function () { var m = /^#review-(progress|comments|registrations|release|versions|design)$/.exec(location.hash); if (m) RV.tab = m[1]; })();
-  function releasePanel(box, r, a, count) {    // one switch per menu tab and sub-tab: released to participants or hidden
-    var menu = C.menu || [];
+  var RV = { hub: "1.0", tab: "progress", page: "", vote: "", q: "", rq: "" };
+  (function () { var m = /^#review-(progress|comments|registrations|release|versions|design)(?:-([\d.]+))?$/.exec(location.hash); if (m) RV.tab = m[1]; if (m && m[2]) RV.hub = m[2]; })();
+  function releasePanel(box, r, a, count) {    // one switch per page: released to participants or hidden; each version has its own list
+    var hubs = r.hub_pages || {}, V = hubs[RV.hub] ? RV.hub : "1.0", one = V === "1.0";
+    var menu = one ? C.menu || [] : hubs[V];
     if (!Array.isArray(r.hidden)) {
       box.innerHTML = '<p class="callout need">The back end in use is older than this page and keeps no release list. ' +
         "Paste the new Code.gs into the Apps Script editor and deploy it again (Deploy → Manage deployments → Edit → New version).</p>";
       return;
     }
-    var hid = r.hidden.slice();
+    var hid = (one ? r.hidden : (r.hub_hidden || {})[V] || []).slice(), many = Object.keys(hubs);
     function draw(msg) {
       var all = [];
       menu.forEach(function (g) { g[1].forEach(function (x) { all.push(x[0]); }); });
-      box.innerHTML = '<p class="fnote">A hidden tab disappears from the menus of every participant, and its page shows ' +
+      box.innerHTML = (many.length ? '<div class="rv-tools" role="group" aria-label="Version">' + ["1.0"].concat(many).map(function (h) {
+          return '<button type="button" class="btn ' + (h === V ? "" : "alt") + '" data-hub="' + esc(h) + '" aria-pressed="' + (h === V) + '">DFT Hub ' + esc(h) + "</button>";
+        }).join("") + "</div>" : "") + (!one ? '<p class="fnote">Every page of DFT Hub ' + esc(V) + ' starts hidden, except its front page. Hidden pages are locked: a participant\'s browser gets the key ' +
+        "to a page only after you release it. Release works together with the <i>Versions</i> tab: a participant needs DFT Hub " + esc(V) + " there <b>and</b> the page released here. " +
+        "If you hide a page again, a browser that already opened it can keep its copy until that tab is closed.</p>" : '<p class="fnote">A hidden tab disappears from the menus of every participant, and its page shows ' +
         "<i>Not released yet</i>. You still see it, marked <span class=\"ws-hid-key\">hidden</span>. Changes reach participants the next time " +
-        "a page of theirs loads (within a minute on an open page). The Workshop Schedule is always open.</p>" +
+        "a page of theirs loads (within a minute on an open page). The Workshop Schedule is always open.</p>") +
         '<div class="rv-tools"><button type="button" class="btn" data-all="1">Release everything</button>' +
         '<button type="button" class="btn alt" data-all="0">Hide everything</button><span class="rl-msg fnote">' + esc(msg || "") + "</span></div>" +
-        menu.map(function (g) {
-          return '<div class="rv-group"><h3>' + esc(g[0]) + '</h3><table class="simple rl"><tr><th>Tab</th><th>Page</th><th>Participants see it?</th><th></th></tr>' +
+        menu.map(function (g, gi) {
+          return '<div class="rv-group"><h3>' + esc(g[0]) + "</h3>" + (g[1].length > 1 ? '<div class="rv-tools"><button type="button" class="btn" data-group="' + gi + '" data-to="1">Release this group</button>' +
+            '<button type="button" class="btn alt" data-group="' + gi + '" data-to="0">Hide this group</button></div>' : "") + '<table class="simple rl"><tr><th>Tab</th><th>Page</th><th>Participants see it?</th><th></th></tr>' +
             g[1].map(function (x) {
               var off = hid.indexOf(x[0]) >= 0;
-              return '<tr class="' + (off ? "rl-off" : "rl-on") + '"><td><a href="' + esc(x[0]) + '.html">' + esc(x[1]) + "</a></td><td><code>" + esc(x[0]) +
+              return '<tr class="' + (off ? "rl-off" : "rl-on") + '"><td><a href="' + (one ? "" : "hub" + parseInt(V, 10) + "/") + esc(x[0]) + '.html">' + esc(x[1]) + "</a></td><td><code>" + esc(x[0]) +
                 '.html</code></td><td class="' + (off ? "c-none" : "c-done") + '">' + (off ? "hidden" : "&#10003; released") + "</td>" +
                 '<td><button type="button" class="btn ' + (off ? "" : "alt") + '" data-page="' + esc(x[0]) + '" data-to="' + (off ? "1" : "0") + '">' +
                 (off ? "Release" : "Hide") + "</button></td></tr>";
             }).join("") + "</table></div>";
         }).join("");
-      if (count) count.textContent = hid.length + " hidden";
-      box.querySelectorAll("button[data-page],button[data-all]").forEach(function (b) {
+      if (count) count.textContent = r.hidden.length + " hidden" + many.map(function (h) { return "; " + h + ": " + r.hub_hidden[h].length + " hidden"; }).join("");
+      box.querySelectorAll("button[data-hub]").forEach(function (b) { b.addEventListener("click", function () { RV.hub = b.getAttribute("data-hub"); releasePanel(box, r, a, count); }); });
+      box.querySelectorAll("button[data-page],button[data-all],button[data-group]").forEach(function (b) {
         b.addEventListener("click", function () {
-          var pages = b.hasAttribute("data-all") ? all : [b.getAttribute("data-page")];
+          var g = b.getAttribute("data-group"), pages = b.hasAttribute("data-all") ? all : g !== null ? menu[+g][1].map(function (x) { return x[0]; }) : [b.getAttribute("data-page")];
           var to = (b.getAttribute("data-to") || b.getAttribute("data-all")) === "1";
-          if (b.hasAttribute("data-all") && !confirm((to ? "Release" : "Hide") + " every tab in the menu for all participants?")) return;
+          if (b.hasAttribute("data-all") && !confirm((to ? "Release" : "Hide") + " every page of DFT Hub " + V + " for all participants who have it?")) return;
           box.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
           box.querySelector(".rl-msg").textContent = "Saving…";
-          call("setrelease", { token: a.token, pages: pages, released: to }).then(function (res) {
+          call("setrelease", { token: a.token, pages: pages, released: to, version: V }).then(function (res) {
             if (!res.ok) { draw(res.error); return; }
-            hid = res.hidden; r.hidden = hid; a.hidden = hid; put(a); release(a);
-            draw("Saved: " + (to ? "released " : "hidden ") + (pages.length > 1 ? "every tab" : pages[0] + ".html") + ".");
+            hid = res.hidden;
+            if (one) { r.hidden = hid; a.hidden = hid; } else { r.hub_hidden[V] = hid; a.hubHidden = r.hub_hidden; }
+            put(a); release(a);
+            draw("Saved: " + (to ? "released " : "hidden ") + (pages.length > 1 ? pages.length + " pages" : pages[0] + ".html") + " in DFT Hub " + V + ".");
           }, function () { draw("Could not reach the server. Try again."); });
         });
       });
@@ -895,6 +906,8 @@
   var HUB = C.hub || "1.0";
   function hubLinks(a) {                 // false when this account may not use the version it is looking at
     var v = a.versions, nav = document.querySelector("header nav");
+    var title = document.querySelector(".b-title");      // the version name of the first site is for the instructor only
+    if (admin && HUB === "1.0" && title && !title.querySelector(".b-hub")) title.appendChild(el("span", { class: "b-hub" }, "DFT Hub 1.0"));
     if (!Array.isArray(v)) return true;                   // older back end: only 1.0 exists
     if (nav) nav.querySelectorAll(".ws-hub").forEach(function (x) { x.remove(); });
     ["1.0", "2.0"].forEach(function (h) {
@@ -903,7 +916,7 @@
     if (v.indexOf(HUB) >= 0) return true;
     dropKeys();
     if (HUB === "1.0" && v.indexOf("2.0") >= 0) { location.replace("hub2/index.html"); return false; }
-    document.querySelector("main").innerHTML = "<p>Your account does not have DFT Hub " + esc(HUB) + ". Ask the instructor.</p>";
+    document.querySelector("main").innerHTML = "<p>This page is not open for your account. Ask the instructor.</p>";
     return false;
   }
 
@@ -941,6 +954,7 @@
         if (r.registered === true) a.registered = true;
         if (r.view) a.view = r.view;
         if (Array.isArray(r.hidden)) a.hidden = r.hidden;
+        if (r.hub_hidden) a.hubHidden = r.hub_hidden;
         if (r.design) { a.design = r.design; design(r.design); }
         if (r.feedback) a.feedback = r.feedback;
         if (r.time) a.time = r.time;
